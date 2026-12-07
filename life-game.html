@@ -239,6 +239,21 @@
   .tl-title { font-size:13px; font-weight:600; margin-top:5px; color:#1f2937; word-break:break-word; }
   .tl-sub { font-size:12px; color:#6b7280; margin-top:3px; }
   .tl-empty { color:#9ca3af; font-size:14px; padding:6px 0; }
+
+  /* ===== 心情 ↔ 象限相關性 ===== */
+  .corr-wrap { margin-top:16px; border-top:1px solid #f1f5f9; padding-top:14px; }
+  .corr-title { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .corr-hint { font-size:12px; color:#6b7280; margin-bottom:10px; line-height:1.5; }
+  .corr-row { padding:8px 10px; border-radius:10px; background:#f8fafc; margin-bottom:6px; }
+  .corr-row .cr-head { display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:6px; }
+  .corr-row .cr-name { font-weight:700; }
+  .corr-row .cr-verdict { margin-left:auto; font-size:12px; font-weight:700; }
+  .corr-row .cr-bars { display:flex; flex-direction:column; gap:4px; }
+  .corr-mini { display:flex; align-items:center; gap:6px; font-size:11px; color:#6b7280; }
+  .corr-mini .cm-label { width:64px; flex-shrink:0; }
+  .corr-mini .cm-track { flex:1; height:7px; background:#e5e7eb; border-radius:4px; overflow:hidden; display:block; }
+  .corr-mini .cm-fill { display:block; height:100%; border-radius:4px; }
+  .corr-mini .cm-val { width:52px; text-align:right; flex-shrink:0; }
 </style>
 </head>
 <body>
@@ -315,6 +330,7 @@
     <div id="review" class="collapse">
       <div id="reviewBox"></div>
       <div id="insightBox"></div>
+      <div id="corrBox"></div>
     </div>
   </div>
 
@@ -1026,7 +1042,7 @@ function renderReview(){
   const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const weekCk = cks.filter(c => c.date >= since);
   const weekAss = ass.filter(a => a.date >= since);
-  if (!ass.length && !cks.length) { box.innerHTML = '<div class="review-empty">還沒有資料，先打一次卡或保存一次評分吧。</div>'; return; }
+  if (!ass.length && !cks.length) { box.innerHTML = '<div class="review-empty">還沒有資料，先打一次卡或保存一次評分吧。</div>'; renderMoodCorrelation(); return; }
 
   // 本週各象限平均（取自 fallback：最新 assessment）
   const latest = ass.length ? ass[ass.length-1] : null;
@@ -1065,6 +1081,83 @@ function renderReview(){
     ${issueLine}
     <div class="insight" style="margin-top:10px">${experiment}</div>`;
   renderInsights();
+  renderMoodCorrelation();
+}
+
+// ============ 心情 ↔ 象限相關性 ============
+// 用打卡的心情（1-5）與「當天是否對某象限的子維度行動（勾子維度標籤）」
+// 比對行動日 vs 非行動日的心情差異，找出「哪個象限的行動最能提振/拖累心情」。
+function renderMoodCorrelation(){
+  const el = document.getElementById('corrBox');
+  if(!el) return;
+  const cks = db.getCheckins().filter(c => c.mood);
+  if(cks.length < 2){
+    el.innerHTML = '';
+    return;
+  }
+  // 子維度 → 象限
+  const subToQuad = {};
+  QUADRANTS.forEach(q => q.subs.forEach(sub => { subToQuad[sub.key] = q; }));
+  const rows = QUADRANTS.map(q => {
+    const qSubKeys = new Set(q.subs.map(s => s.key));
+    let actMood = 0, actN = 0, restMood = 0, restN = 0;
+    cks.forEach(c => {
+      const acted = (c.subs || []).some(k => qSubKeys.has(k));
+      if(acted){ actMood += c.mood; actN++; } else { restMood += c.mood; restN++; }
+    });
+    const actAvg = actN ? actMood / actN : null;
+    const restAvg = restN ? restMood / restN : null;
+    const delta = (actAvg != null && restAvg != null) ? actAvg - restAvg : null;
+    return { q, actN, restN, actAvg, restAvg, delta };
+  });
+  const valid = rows.filter(r => r.delta != null);
+  if(!valid.length){
+    el.innerHTML = '<div class="corr-wrap"><div class="corr-title">心情 ↔ 象限相關性</div>'
+      + '<div class="corr-hint">還沒辦法計算：需要在有打卡心情的日子裡，至少有一天勾選了行動、也有沒勾選的日子，才能比較行動日 vs 非行動日的心情差異。</div></div>';
+    return;
+  }
+  // 影響最大（正或負）排前面
+  valid.sort((a,b) => Math.abs(b.delta) - Math.abs(a.delta));
+  const top = valid[0];
+  const defs = [
+    { name:'低', color:'#ef4444', emoji:'😢' },
+    { name:'偏低', color:'#f97316', emoji:'😔' },
+    { name:'中', color:'#eab308', emoji:'😐' },
+    { name:'高', color:'#22c55e', emoji:'🙂' },
+    { name:'很高', color:'#16a34a', emoji:'😄' },
+  ];
+  const moodTeX = (v) => defs[Math.max(0, Math.min(4, Math.round(v) - 1))].emoji + ' ' + v.toFixed(1);
+  const verdict = (d) => {
+    if(d >= 0.5) return ['gap-ok', '↑ 行動日心情更好'];
+    if(d <= -0.5) return ['gap-one', '↓ 行動日心情較差'];
+    return ['gap-two', '≈ 影響不明顯'];
+  };
+  const adviceCls = top.delta >= 0.5 ? 'background:#ecfdf5;border-color:#a7f3d0;color:#047857' : (top.delta <= -0.5 ? '' : '');
+  const advice = top.delta >= 0.5
+    ? `✅ 當你為 <b>${top.q.name}</b> 行動時，心情明顯更好（差 ${top.delta.toFixed(1)} 分）— 多安排一點這類行動能提振狀態。`
+    : (top.delta <= -0.5
+      ? `⚠️ 當你為 <b>${top.q.name}</b> 行動時，心情反而較差（差 ${top.delta.toFixed(1)} 分）— 也許方式太硬或消耗太大，試著減量或換方法。`
+      : '心情與行動的關聯目前還不明顯，繼續累積打卡紀錄會更準確。');
+  el.innerHTML = `<div class="corr-wrap">
+    <div class="corr-title">心情 ↔ 象限相關性</div>
+    <div class="corr-hint">比較「有為該象限行動」與「沒有行動」的打卡日心情差異（越高代表該象限行動越能提振心情）。</div>
+    ${valid.map(r => {
+      const [cls, txt] = verdict(r.delta);
+      const actW = Math.max(0, Math.min(100, (r.actAvg / 5) * 100));
+      const restW = Math.max(0, Math.min(100, (r.restAvg / 5) * 100));
+      return `<div class="corr-row">
+        <div class="cr-head">
+          <span class="cr-name" style="color:${r.q.color}">${r.q.icon} ${r.q.name}</span>
+          <span class="cr-verdict ${cls}">${r.delta >= 0 ? '+' : ''}${r.delta.toFixed(1)} · ${txt}</span>
+        </div>
+        <div class="cr-bars">
+          <div class="corr-mini"><span class="cm-label">行動日 ${r.actN}天</span><span class="cm-track"><span class="cm-fill" style="width:${actW}%;background:${r.q.color}"></span></span><span class="cm-val">${moodTeX(r.actAvg)}</span></div>
+          <div class="corr-mini"><span class="cm-label">其他 ${r.restN}天</span><span class="cm-track"><span class="cm-fill" style="width:${restW}%;background:#cbd5e1"></span></span><span class="cm-val">${moodTeX(r.restAvg)}</span></div>
+        </div>
+      </div>`;
+    }).join('')}
+    <div class="insight" style="margin-top:10px;${adviceCls}">${advice}</div>
+  </div>`;
 }
 
 // ============ 行動 ↔ 分數關聯洞察 ============
