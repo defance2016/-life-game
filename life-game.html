@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="生命遊戲">
+<title>生命遊戲框架</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', 'Noto Sans TC', sans-serif; }
+  body { background:#f4f6f8; color:#1f2937; padding:16px; max-width:520px; margin:0 auto; }
+  h1 { font-size:22px; text-align:center; margin-bottom:4px; color:#0f766e; }
+  .sub { text-align:center; color:#6b7280; font-size:13px; margin-bottom:20px; }
+
+  .card { background:#fff; border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+
+  .vision { text-align:center; font-style:italic; color:#374151; margin-bottom:16px; font-size:14px; }
+  .vision input { width:100%; border:none; border-bottom:1px dashed #d1d5db; text-align:center; padding:6px; font-size:14px; outline:none; }
+
+  .radar-wrap { display:flex; justify-content:center; }
+  canvas { max-width:100%; }
+
+  .scores { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .score-item { text-align:center; padding:10px; border-radius:12px; }
+  .score-item .val { font-size:28px; font-weight:700; }
+  .score-item .label { font-size:12px; color:#6b7280; }
+  .s-mind { background:#eff6ff; } .s-mind .val{color:#3b82f6;}
+  .s-body { background:#f0fdf4; } .s-body .val{color:#22c55e;}
+  .s-spirit{ background:#faf5ff; } .s-spirit .val{color:#a855f7;}
+  .s-voc  { background:#fff7ed; } .s-voc .val{color:#f97316;}
+
+  .btn { display:block; width:100%; padding:14px; border:none; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px; }
+  .btn-primary { background:#0f766e; color:#fff; }
+  .btn-secondary { background:#e2e8f0; color:#334155; }
+
+  .section-title { font-size:16px; font-weight:700; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+  .collapse { display:none; }
+  .collapse.open { display:block; }
+  .toggle { cursor:pointer; color:#0f766e; font-size:14px; user-select:none; }
+
+  .mood-row { display:flex; gap:8px; justify-content:center; margin:10px 0; }
+  .mood { font-size:32px; cursor:pointer; opacity:.4; transition:.2s; }
+  .mood.selected { opacity:1; transform:scale(1.2); }
+
+  .tags { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
+  .tag { padding:8px 12px; border-radius:20px; background:#f1f5f9; font-size:13px; cursor:pointer; border:2px solid transparent; }
+  .tag.selected { border-color:#0f766e; background:#ecfdf5; }
+
+  textarea, input[type=text] { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; outline:none; }
+  textarea:focus, input:focus { border-color:#0f766e; }
+
+  .slider-row { margin:12px 0; }
+  .slider-row .row-head { display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px; }
+  .slider-row .row-head .dim { font-weight:600; }
+  .slider-row .row-head .score { color:#0f766e; font-weight:700; }
+  input[type=range] { width:100%; accent-color:#0f766e; }
+
+  .quad { margin-bottom:10px; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+  .quad-head { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; cursor:pointer; user-select:none; background:#f8fafc; }
+  .quad-head .name { font-weight:700; font-size:15px; }
+  .quad-head .right { display:flex; align-items:center; gap:10px; }
+  .quad-head .quad-score { font-size:20px; font-weight:700; }
+  .quad-head .chev { color:#94a3b8; font-size:13px; transition:transform .2s; }
+  .quad.open .quad-head .chev { transform:rotate(90deg); }
+  .quad-body { display:none; padding:4px 14px 12px; }
+  .quad.open .quad-body { display:block; }
+  .sub-row { margin:10px 0; }
+  .sub-row .row-head { display:flex; justify-content:space-between; font-size:13px; margin-bottom:2px; }
+  .sub-row .row-head .sub-name { color:#475569; }
+  .sub-row .row-head .score { font-weight:700; }
+  .diary-item { padding:10px; border-bottom:1px solid #f1f5f9; cursor:pointer; }
+  .diary-item:last-child{ border-bottom:none; }
+  .diary-item .date { font-size:13px; color:#6b7280; }
+  .diary-item .text { font-size:14px; margin-top:4px; }
+  .streak { text-align:center; font-size:14px; color:#0f766e; font-weight:600; margin-top:10px; }
+  .log { font-size:12px; color:#6b7280; text-align:center; margin-top:8px; }
+
+  /* ===== 象限失衡提示 ===== */
+  .insight { margin-top:14px; padding:10px 12px; border-radius:10px; background:#fffbeb; border:1px solid #fde68a; font-size:13px; line-height:1.6; color:#92400e; }
+  .insight b { color:#b45309; }
+  .insight.none { background:#ecfdf5; border-color:#a7f3d0; color:#047857; }
+
+  /* ===== 子維度熱力圖 ===== */
+  .heat-wrap { margin-top:12px; }
+  .heat-title { font-size:13px; color:#6b7280; margin-bottom:8px; }
+  .heat-grid { display:flex; flex-direction:column; gap:6px; }
+  .heat-row { display:grid; grid-template-columns:64px 1fr 1fr 1fr; gap:6px; align-items:center; }
+  .heat-row .heat-label { font-size:12px; font-weight:600; }
+  .heat-cell { height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; cursor:pointer; transition:transform .15s; }
+  .heat-cell:hover { transform:scale(1.04); }
+
+  /* ===== 打卡：子維度標籤 ===== */
+  .tag-groups { display:flex; flex-direction:column; gap:6px; margin:10px 0; }
+  .tag-group { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .tag-group .group-label { font-size:12px; font-weight:700; width:52px; }
+  .tag.sub-tag { padding:6px 10px; font-size:12px; }
+  .tag.sub-tag.selected { border-color:currentColor; background:#fff; }
+
+  /* ===== 心情折線切換 ===== */
+  .trend-tabs { display:flex; gap:8px; margin-bottom:10px; }
+  .trend-tabs .tab { padding:6px 12px; border-radius:20px; background:#f1f5f9; font-size:13px; cursor:pointer; border:2px solid transparent; }
+  .trend-tabs .tab.active { background:#ecfdf5; border-color:#0f766e; color:#0f766e; font-weight:600; }
+
+  /* ===== 每週複盤 ===== */
+  .review-row { display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px solid #f1f5f9; }
+  .review-row:last-child { border-bottom:none; }
+  .review-row .k { color:#6b7280; }
+  .review-row .v { font-weight:700; }
+  .review-empty { color:#9ca3af; font-size:14px; padding:6px 0; }
+
+  /* ===== 快照對比 ===== */
+  .snap-selects { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .snap-selects select { flex:1; padding:8px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#fff; }
+  .snap-grid { display:flex; flex-direction:column; gap:4px; }
+  .snap-item { display:flex; align-items:center; justify-content:space-between; font-size:13px; padding:5px 8px; border-radius:8px; background:#f8fafc; }
+  .snap-item .delta { font-weight:700; }
+  .delta.up { color:#16a34a; } .delta.down { color:#dc2626; } .delta.flat { color:#9ca3af; }
+  .snap-item .from-to { color:#6b7280; font-size:12px; margin-left:8px; }
+
+  /* ===== 匯出 / 匯入 ===== */
+  .io-row { display:flex; gap:10px; }
+  .io-row .btn { margin-top:0; }
+  .goal-set { margin-top:6px; }
+  .goal-set::before { content:'目標 '; color:#9ca3af; font-size:11px; }
+  .stale-tip { font-size:12px; color:#b45309; margin-top:6px; }
+
+  /* ===== 里程碑 ===== */
+  .badges { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px; }
+  .badge { display:flex; flex-direction:column; align-items:center; width:72px; padding:10px 6px; border-radius:12px; background:#f8fafc; border:1px solid #e5e7eb; opacity:.4; }
+  .badge.unlocked { opacity:1; background:#ecfdf5; border-color:#a7f3d0; box-shadow:0 2px 8px rgba(16,185,129,.15); }
+  .badge .ico { font-size:24px; }
+  .badge .nm { font-size:11px; font-weight:700; margin-top:4px; text-align:center; }
+  .badge .req { font-size:10px; color:#9ca3af; }
+
+  /* ===== 問題追蹤 ===== */
+  .issue-add { display:flex; gap:8px; margin-bottom:12px; }
+  .issue-add input { flex:1; }
+  .issue-add button { margin-top:0; width:auto; padding:0 16px; font-size:14px; }
+  .issue-quads { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .issue-quads .quad-pill { padding:6px 12px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; border:2px solid #e5e7eb; background:#f8fafc; color:#6b7280; }
+  .issue-quads .quad-pill.active { border-color:currentColor; background:#fff; }
+  .issue-quad-badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:700; color:#fff; }
+  .issue-list { display:flex; flex-direction:column; gap:8px; }
+  .issue-item { border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px; display:flex; gap:10px; align-items:flex-start; }
+  .issue-item.done { background:#f8fafc; opacity:.75; }
+  .issue-item.done .issue-q { text-decoration:line-through; color:#94a3b8; }
+  .issue-check { width:22px; height:22px; border-radius:50%; border:2px solid #cbd5e1; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; margin-top:1px; font-size:12px; }
+  .issue-item.done .issue-check { background:#16a34a; border-color:#16a34a; color:#fff; }
+  .issue-main { flex:1; }
+  .issue-q { font-size:14px; font-weight:600; }
+  .issue-meta { font-size:11px; color:#9ca3af; margin-top:2px; }
+  .issue-exp { font-size:13px; color:#475569; margin-top:6px; }
+  .issue-del { color:#cbd5e1; cursor:pointer; font-size:16px; padding:0 4px; }
+  .issue-del:hover { color:#ef4444; }
+  .issue-empty { color:#9ca3af; font-size:14px; }
+
+  /* ===== 每日提醒 / PWA ===== */
+  .settings-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; }
+  .settings-row:last-child { border-bottom:none; }
+  .settings-row input[type=time] { padding:6px 8px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; }
+  .switch { position:relative; width:46px; height:26px; background:#cbd5e1; border-radius:20px; cursor:pointer; transition:.2s; }
+  .switch.on { background:#0f766e; }
+  .switch::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch.on::after { left:23px; }
+  .settings-note { font-size:12px; color:#9ca3af; margin-top:8px; line-height:1.6; }
+</style>
+</head>
+<body>
+
+  <h1>生命遊戲框架</h1>
+  <div class="sub">Life Game Framework · HUMAN 3.0</div>
+
+  <!-- 願景 -->
+  <div class="card">
+    <div class="vision">
+      <input id="vision" placeholder="寫下你的一句話願景…">
+    </div>
+  </div>
+
+  <!-- 雷達圖 + 分數 -->
+  <div class="card">
+    <div class="radar-wrap"><canvas id="radar" height="240"></canvas></div>
+    <div class="scores">
+      <div class="score-item s-mind"><div class="val" id="sv-mind">5</div><div class="label">心 Mind</div></div>
+      <div class="score-item s-body"><div class="val" id="sv-body">5</div><div class="label">身 Body</div></div>
+      <div class="score-item s-spirit"><div class="val" id="sv-spirit">5</div><div class="label">靈 Spirit</div></div>
+      <div class="score-item s-voc"><div class="val" id="sv-voc">5</div><div class="label">志業 Vocation</div></div>
+    </div>
+    <!-- 象限失衡提示 -->
+    <div class="insight" id="insight"></div>
+    <!-- 子維度熱力圖 -->
+    <div class="heat-wrap">
+      <div class="heat-title">12 子維度熱力圖（點格子可跳到該滑桿）</div>
+      <div class="heat-grid" id="heatGrid"></div>
+    </div>
+  </div>
+
+  <!-- 今日打卡 -->
+  <div class="card">
+    <div class="section-title">今日打卡
+      <span class="toggle" onclick="toggleSec('checkin')">展開 ▾</span>
+    </div>
+    <div id="checkin" class="collapse">
+      <div>今天心情如何？</div>
+      <div class="mood-row">
+        <span class="mood" data-mood="5" onclick="pickMood(5)">😄</span>
+        <span class="mood" data-mood="4" onclick="pickMood(4)">🙂</span>
+        <span class="mood" data-mood="3" onclick="pickMood(3)">😐</span>
+        <span class="mood" data-mood="2" onclick="pickMood(2)">😔</span>
+        <span class="mood" data-mood="1" onclick="pickMood(1)">😢</span>
+      </div>
+      <div>今天為哪些子維度做了行動？（可多選）</div>
+      <div class="tag-groups" id="tagRow"></div>
+      <div>一句話日記（選填）</div>
+      <textarea id="diaryText" rows="2" placeholder="記錄今天的一點…"></textarea>
+      <button class="btn btn-primary" onclick="saveCheckin()">保存打卡</button>
+      <div class="streak" id="streak"></div>
+    </div>
+  </div>
+
+  <!-- 重新評分 -->
+  <div class="card">
+    <div class="section-title">四象限評分
+      <span class="toggle" onclick="toggleSec('rate')">展開 ▾</span>
+    </div>
+    <div id="rate" class="collapse">
+      <div id="quadrantList"></div>
+      <button class="btn btn-primary" onclick="saveScores()">保存評分</button>
+      <div class="stale-tip" id="staleTip"></div>
+    </div>
+  </div>
+
+  <!-- 每週複盤 -->
+  <div class="card">
+    <div class="section-title">每週複盤
+      <span class="toggle" onclick="toggleSec('review')">展開 ▾</span>
+    </div>
+    <div id="review" class="collapse">
+      <div id="reviewBox"></div>
+    </div>
+  </div>
+
+  <!-- 快照對比 -->
+  <div class="card">
+    <div class="section-title">評分快照對比
+      <span class="toggle" onclick="toggleSec('compare')">展開 ▾</span>
+    </div>
+    <div id="compare" class="collapse">
+      <div class="snap-selects">
+        <select id="snapFrom"></select>
+        <span style="color:#9ca3af">→</span>
+        <select id="snapTo"></select>
+      </div>
+      <div class="snap-grid" id="snapGrid"></div>
+    </div>
+  </div>
+
+  <!-- 趨勢 -->
+  <div class="card">
+    <div class="section-title">趨勢
+      <span class="toggle" onclick="toggleSec('trend')">展開 ▾</span>
+    </div>
+    <div id="trend" class="collapse">
+      <div class="trend-tabs" id="trendTabs">
+        <span class="tab active" data-view="quad" onclick="setTrendView('quad')">四象限</span>
+        <span class="tab" data-view="sub" onclick="setTrendView('sub')">子維度</span>
+        <span class="tab" data-view="mood" onclick="setTrendView('mood')">心情</span>
+      </div>
+      <canvas id="line" height="160"></canvas>
+    </div>
+  </div>
+
+  <!-- 我的日記 -->
+  <div class="card">
+    <div class="section-title">我的日記
+      <span class="toggle" onclick="toggleSec('diary')">展開 ▾</span>
+    </div>
+    <div id="diary" class="collapse">
+      <div id="diaryList"></div>
+    </div>
+  </div>
+
+  <!-- 里程碑 -->
+  <div class="card">
+    <div class="section-title">里程碑
+      <span class="toggle" onclick="toggleSec('badges')">展開 ▾</span>
+    </div>
+    <div id="badges" class="collapse">
+      <div class="badges" id="badgeList"></div>
+    </div>
+  </div>
+
+  <!-- 問題追蹤 -->
+  <div class="card">
+    <div class="section-title">問題追蹤
+      <span class="toggle" onclick="toggleSec('issues')">展開 ▾</span>
+    </div>
+    <div id="issues" class="collapse">
+      <div class="issue-add">
+        <input id="issueInput" type="text" placeholder="寫下一個正在解的問題，例如：如何穩定早起？">
+        <button class="btn btn-primary" onclick="addIssue()">新增</button>
+      </div>
+      <div class="issue-quads" id="issueQuads"></div>
+      <div class="issue-list" id="issueList"></div>
+    </div>
+  </div>
+
+  <!-- 每日提醒 -->
+  <div class="card">
+    <div class="section-title">每日提醒</div>
+    <div class="settings-row">
+      <span>開啟提醒</span>
+      <div class="switch" id="remindSwitch" onclick="toggleReminder()"></div>
+    </div>
+    <div class="settings-row">
+      <span>提醒時間</span>
+      <input type="time" id="remindTime" value="21:00" onchange="setRemindTime(this.value)">
+    </div>
+    <div class="settings-note" id="remindNote"></div>
+    <button class="btn btn-primary" id="installBtn" style="display:none; margin-top:12px" onclick="installApp()">加到主畫面 / 安裝 App</button>
+  </div>
+
+  <!-- 資料備份 -->
+  <div class="card">
+    <div class="section-title">資料備份</div>
+    <div class="io-row">
+      <button class="btn btn-secondary" onclick="exportData()">匯出 JSON</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">匯入 JSON</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)">
+  </div>
+
+  <div class="log" id="log"></div>
+
+<script>
+// ============================================================
+// 資料服務層（Data Service Layer）
+// 現在用 LocalStorage，未來換 Supabase 只改這裡，畫面不動
+// ============================================================
+const db = {
+  get(key, def) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+    catch(e){ return def; }
+  },
+  set(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  },
+  // 評分
+  // 評分：scores 是四象限分（由子維度平均算出），subs 是各子維度原始分
+  getLatestScores() {
+    return quadrantScores(this.getLatestSubs());
+  },
+  getLatestSubs() {
+    const all = this.get('assessments', []);
+    return all.length ? { ...defaultSubs(), ...normalizedSubs(all[all.length-1]).subs } : defaultSubs();
+  },
+  saveAssessment(scores, subs) {
+    const all = this.get('assessments', []);
+    all.push({ date: today(), scores, subs });
+    this.set('assessments', all);
+    return all;
+  },
+  getAssessments() { return this.get('assessments', []).map(normalizedSubs); },
+  // 打卡
+  getCheckins() { return this.get('checkins', []); },
+  saveCheckin(data) {
+    const all = this.get('checkins', []);
+    all.push(data);
+    this.set('checkins', all);
+    return all;
+  },
+  getVision(){ return this.get('vision',''); },
+  setVision(v){ this.set('vision', v); },
+  // 目標分（每象限理想值）
+  getGoals(){ return this.get('goals', {}); },
+  setGoal(key, v){ const g = this.getGoals(); g[key] = v; this.set('goals', g); return g; },
+  // 問題追蹤（HUMAN 3.0：以問題驅動實驗）
+  // 每題可關聯到一個象限（quad），用於在複盤時給出針對性建議
+  getIssues(){ return this.get('issues', []); },
+  addIssue(text, quad){
+    const all = this.getIssues();
+    all.unshift({ id: Date.now(), text, done: false, created: today(), experiment: '', quad: quad || null });
+    this.set('issues', all); return all;
+  },
+  updateIssue(id, patch){
+    const all = this.getIssues().map(it => it.id === id ? { ...it, ...patch } : it);
+    this.set('issues', all); return all;
+  },
+  removeIssue(id){ const all = this.getIssues().filter(it => it.id !== id); this.set('issues', all); return all; },
+  // 每日提醒設定
+  getReminder(){ return this.get('reminder', { on:false, time:'21:00' }); },
+  setReminder(r){ this.set('reminder', r); },
+  // 備份：整包資料匯出 / 匯入
+  exportAll(){
+    const keys = ['vision','assessments','checkins','goals','issues','reminder'];
+    const out = {};
+    const def = { assessments:[], checkins:[], goals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'' };
+    keys.forEach(k => { out[k] = this.get(k, def[k]); });
+    return out;
+  },
+  importAll(data){
+    Object.keys(data).forEach(k => { if (data[k] !== undefined) this.set(k, data[k]); });
+  }
+};
+
+// 工具
+function today(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// ============================================================
+// 維度結構：4 象限 → 每象限 3 子維度
+// 象限分 = 該象限子維度平均（四舍五入到整數，雷達圖/趨勢/舊資料兼容都用它）
+// ============================================================
+const QUADRANTS = [
+  { key:'mind',   name:'心 Mind',     icon:'🧠', color:'#3b82f6', subs:[
+    { key:'mindLearn',   name:'認知 / 學習' },
+    { key:'mindFocus',   name:'專注力' },
+    { key:'mindEmotion', name:'情緒調節' },
+  ]},
+  { key:'body',   name:'身 Body',      icon:'💪', color:'#22c55e', subs:[
+    { key:'bodyFitness', name:'體能' },
+    { key:'bodyDiet',    name:'飲食 / 睡眠' },
+    { key:'bodyRecover', name:'恢復 / 狀態' },
+  ]},
+  { key:'spirit', name:'靈 Spirit',    icon:'🙏', color:'#a855f7', subs:[
+    { key:'spiritMeaning',  name:'意義感' },
+    { key:'spiritValues',   name:'價值觀一致' },
+    { key:'spiritCalm',     name:'內在平靜' },
+  ]},
+  { key:'voc',    name:'志業 Vocation', icon:'💼', color:'#f97316', subs:[
+    { key:'vocSkill',    name:'專業技能' },
+    { key:'vocOutput',   name:'價值 / 產出' },
+    { key:'vocFinance',  name:'財務健康' },
+  ]},
+];
+
+const DIM_ORDER = QUADRANTS.map(q => q.key);
+
+function defaultSubs(){
+  const s = {};
+  QUADRANTS.forEach(q => q.subs.forEach(sub => { s[sub.key] = 5; }));
+  return s;
+}
+
+// 由 4 象限分反推子維度（舊資料 migrate：每個子維度 = 該象限分）
+function subsFromQuadrantScores(qs){
+  const out = {};
+  QUADRANTS.forEach(q => q.subs.forEach(sub => { out[sub.key] = qs && qs[q.key] != null ? qs[q.key] : 5; }));
+  return out;
+}
+
+// 由子維度算回 4 象限分（= 子項平均，四舍五入）
+function quadrantScores(subs){
+  const out = {};
+  QUADRANTS.forEach(q => {
+    const vals = q.subs.map(sub => subs && subs[sub.key] != null ? Number(subs[sub.key]) : 5);
+    out[q.key] = Math.round(vals.reduce((a,b)=>a+b,0) / vals.length);
+  });
+  return out;
+}
+
+// 標準化一筆 assessment：補齊 subs / scores（舊資料自動遷移）
+function normalizedSubs(entry){
+  const subs = entry.subs && Object.keys(entry.subs).length ? entry.subs : subsFromQuadrantScores(entry.scores);
+  return { ...entry, subs, scores: quadrantScores(subs) };
+}
+
+// 狀態
+let currentScores = db.getLatestScores();
+let currentSubs = db.getLatestSubs();
+let selectedMood = 0;
+let radarChart, lineChart;
+
+// ============ 雷達圖 ============
+// 每個方向對應的顏色（與分數卡片一致）
+const DIM_COLORS = Object.fromEntries(QUADRANTS.map(q => [q.key, q.color]));
+
+function renderRadar(){
+  const ctx = document.getElementById('radar');
+  if (radarChart) radarChart.destroy();
+  const colors = DIM_ORDER.map(d => DIM_COLORS[d]);
+  const goals = db.getGoals();
+  const hasGoals = DIM_ORDER.some(d => goals[d] != null);
+  // Chart.js 雷達圖一條線只能一個顏色，所以用一個自訂 plugin 按方向逐段描邊：
+  // 在每個"軸"方向上重新描一遍，從原點到該軸的頂點，用該方向的顏色。
+  // （包圍的多邊形仍用統一顏色，避免線條顯得支離破碎）
+  const coloredAxes = {
+    id: 'coloredAxes',
+    afterDatasetsDraw(chart){
+      const { ctx, chartArea } = chart;
+      const scale = chart.scales.r;
+      const meta = chart.getDatasetMeta(0);
+      const points = meta && meta.data;
+      if (!scale || !points) return;
+      const center = { x: scale.xCenter, y: scale.yCenter };
+      ctx.save();
+      points.forEach((pt, i)=>{
+        if (pt.skip || pt.hidden) return;
+        ctx.beginPath();
+        ctx.moveTo(center.x, center.y);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.strokeStyle = colors[i % 4];
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      });
+      ctx.restore();
+      void chartArea;
+    }
+  };
+  radarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['心 Mind','身 Body','靈 Spirit','志業'],
+      datasets: [
+        {
+          label:'分數',
+          data: DIM_ORDER.map(d => currentScores[d]),
+          borderColor: '#0f766e',
+          borderWidth: 2,
+          backgroundColor: 'rgba(15,118,110,.10)',
+          pointBackgroundColor: colors,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+        },
+        ...(hasGoals ? [{
+          label:'目標',
+          data: DIM_ORDER.map(d => goals[d] != null ? goals[d] : currentScores[d]),
+          borderColor: 'rgba(148,163,184,.9)',
+          borderDash: [5,4], borderWidth: 1.5,
+          backgroundColor: 'transparent',
+          pointRadius: 0, fill: false,
+        }] : []),
+      ],
+    },
+    plugins: [coloredAxes],
+    options: {
+      scales:{
+        r:{
+          min:0, max:10,
+          ticks:{stepSize:2},
+          pointLabels:{ color:(ctx)=>colors[ctx.index % 4], font:{ weight:'600' } },
+          grid:{ color:'rgba(0,0,0,.06)' },
+          angleLines:{ color:'rgba(0,0,0,.10)' }
+        }
+      },
+      plugins:{
+        coloredAxes: {},
+        legend:{display: hasGoals, position:'bottom'},
+        tooltip:{ callbacks:{ label:(c)=>`${c.dataset.label}·${c.chart.data.labels[c.dataIndex]}：${c.parsed.r}` } }
+      }
+    }
+  });
+  // 更新分數卡片
+  document.getElementById('sv-mind').textContent = currentScores.mind;
+  document.getElementById('sv-body').textContent = currentScores.body;
+  document.getElementById('sv-spirit').textContent = currentScores.spirit;
+  document.getElementById('sv-voc').textContent = currentScores.voc;
+  renderInsight();
+  renderHeatmap();
+}
+
+// ============ 象限失衡提示 ============
+function renderInsight(){
+  const el = document.getElementById('insight');
+  const vals = { mind: currentScores.mind, body: currentScores.body, spirit: currentScores.spirit, voc: currentScores.voc };
+  const avg = DIM_ORDER.reduce((a,d)=>a+vals[d],0) / 4;
+  // 找最低象限
+  let lowKey = DIM_ORDER[0], highKey = DIM_ORDER[0];
+  DIM_ORDER.forEach(d => { if (vals[d] < vals[lowKey]) lowKey = d; if (vals[d] > vals[highKey]) highKey = d; });
+  const lowQ = QUADRANTS.find(q => q.key === lowKey);
+  const highQ = QUADRANTS.find(q => q.key === highKey);
+  const gap = vals[highKey] - vals[lowKey];
+  // 找最低子維度
+  let lowSub = null;
+  QUADRANTS.forEach(q => q.subs.forEach(sub => {
+    const v = currentSubs[sub.key];
+    if (!lowSub || v < lowSub.v) lowSub = { q, sub, v };
+  }));
+
+  if (gap <= 1) {
+    el.className = 'insight none';
+    el.innerHTML = `✅ 四象限相當均衡（${avg.toFixed(1)} 分）。下一步可以均勻提升，或為每個象限設定更高目標。`;
+    return;
+  }
+  el.className = 'insight';
+  el.innerHTML = `⚠️ <b>${lowQ.icon} ${lowQ.name}</b> 是你的瓶頸（${vals[lowKey]} 分，比最高的 ${highQ.name} 低 ${gap} 分）。`
+    + `<br>最具體的著力點：<b>${lowSub.sub.name}</b>（${lowSub.v} 分）。`;
+}
+
+// ============ 子維度熱力圖 ============
+// 分數 → 顏色：低分紅、中分黃、高分綠
+function heatColor(v){
+  if (v <= 3) return '#ef4444';
+  if (v <= 5) return '#f59e0b';
+  if (v <= 7) return '#84cc16';
+  return '#16a34a';
+}
+function renderHeatmap(){
+  const grid = document.getElementById('heatGrid');
+  grid.innerHTML = QUADRANTS.map(q => `
+    <div class="heat-row">
+      <span class="heat-label" style="color:${q.color}">${q.icon} ${q.name.split(' ')[0]}</span>
+      ${q.subs.map(sub => {
+        const v = currentSubs[sub.key];
+        return `<div class="heat-cell" style="background:${heatColor(v)}" title="${sub.name}"
+          onclick="jumpToSub('${q.key}','${sub.key}')">${sub.name.split(' / ')[0]}<br>${v}</div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+// 點熱力圖格子：展開對應象限並滾動定位
+function jumpToSub(quadKey, subKey){
+  const sec = document.getElementById('rate');
+  if (!sec.classList.contains('open')) toggleSec('rate');
+  const quad = document.getElementById('quad-' + quadKey);
+  if (quad && !quad.classList.contains('open')) quad.classList.add('open');
+  const row = document.getElementById('sub-' + quadKey + '-' + subKey + '-val');
+  if (row) row.closest('.sub-row').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+// ============ 子維度評分 ============
+// 動態生成 4 象限 × 3 子維度的可展開滑桿
+function renderQuadrants(){
+  const wrap = document.getElementById('quadrantList');
+  wrap.innerHTML = QUADRANTS.map(q => {
+    const rows = q.subs.map(sub => `
+      <div class="sub-row">
+        <div class="row-head">
+          <span class="sub-name">${sub.name}</span>
+          <span class="score" id="sub-${q.key}-${sub.key}-val" style="color:${q.color}">${currentSubs[sub.key]}</span>
+        </div>
+        <input type="range" min="1" max="10" value="${currentSubs[sub.key]}"
+          style="accent-color:${q.color}"
+          oninput="setSub('${q.key}','${sub.key}',this.value)">
+      </div>`).join('');
+    const goal = db.getGoals()[q.key];
+    const goalRow = `
+      <div class="sub-row goal-set">
+        <div class="row-head">
+          <span class="sub-name">目標分</span>
+          <span class="score" id="goal-${q.key}-val" style="color:#94a3b8">${goal != null ? goal : '—'}</span>
+        </div>
+        <input type="range" min="1" max="10" value="${goal != null ? goal : 5}"
+          style="accent-color:#cbd5e1"
+          oninput="setGoal('${q.key}',this.value)">
+      </div>`;
+    return `
+      <div class="quad" id="quad-${q.key}">
+        <div class="quad-head" onclick="toggleQuad('${q.key}')">
+          <span class="name" style="color:${q.color}">${q.icon} ${q.name}</span>
+          <span class="right">
+            <span class="quad-score" id="quad-${q.key}-score" style="color:${q.color}">${currentScores[q.key]}</span>
+            <span class="chev">▶</span>
+          </span>
+        </div>
+        <div class="quad-body">${rows}${goalRow}</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleQuad(key){
+  document.getElementById('quad-'+key).classList.toggle('open');
+}
+
+// 拖動某個子項滑桿：更新子項 → 重算象限分 → 即時更新雷達圖/卡片/象限分數字
+function setSub(quadKey, subKey, val){
+  currentSubs[subKey] = parseInt(val);
+  document.getElementById('sub-'+quadKey+'-'+subKey+'-val').textContent = val;
+  currentScores = quadrantScores(currentSubs);
+  document.getElementById('quad-'+quadKey+'-score').textContent = currentScores[quadKey];
+  markStale();
+  renderRadar();
+}
+
+// 設定某象限的目標分（畫在雷達圖上的虛線圈）
+function setGoal(quadKey, val){
+  db.setGoal(quadKey, parseInt(val));
+  document.getElementById('goal-'+quadKey+'-val').textContent = val;
+  renderRadar();
+}
+
+// 子項變動 ≠ 已保存：提示用戶記得按「保存評分」
+let dirty = false;
+function markStale(){
+  dirty = true;
+  const tip = document.getElementById('staleTip');
+  if (tip) tip.textContent = '有未保存的調整，記得按「保存評分」';
+}
+function clearStale(){
+  dirty = false;
+  const tip = document.getElementById('staleTip');
+  if (tip) tip.textContent = '';
+}
+
+function saveScores(){
+  db.saveAssessment(quadrantScores(currentSubs), { ...currentSubs });
+  clearStale();
+  renderTrend();
+  renderReview();
+  renderSnapshots();
+  log('✅ 評分已保存');
+}
+
+// ============ 打卡 ============
+let selectedSubTags = new Set();
+
+// 動態生成打卡用子維度標籤（4 組 × 3 子維度）
+function renderTagGroups(){
+  const wrap = document.getElementById('tagRow');
+  wrap.innerHTML = QUADRANTS.map(q => `
+    <div class="tag-group">
+      <span class="group-label" style="color:${q.color}">${q.icon}</span>
+      ${q.subs.map(sub => `<span class="tag sub-tag" data-sub="${sub.key}" data-color="${q.color}"
+        style="color:${q.color}" onclick="toggleSubTag(this)">${sub.name.split(' / ')[0]}</span>`).join('')}
+    </div>`).join('');
+}
+function pickMood(m){
+  selectedMood = m;
+  document.querySelectorAll('.mood').forEach(el=>el.classList.toggle('selected', parseInt(el.dataset.mood)===m));
+}
+function toggleSubTag(el){
+  const t = el.dataset.sub;
+  if(selectedSubTags.has(t)){ selectedSubTags.delete(t); el.classList.remove('selected'); }
+  else { selectedSubTags.add(t); el.classList.add('selected'); }
+}
+function saveCheckin(){
+  const entry = document.getElementById('diaryText').value;
+  db.saveCheckin({
+    date: today(), mood: selectedMood, subs: [...selectedSubTags], entry
+  });
+  log('✅ 打卡已保存');
+  document.getElementById('diaryText').value='';
+  selectedMood=0; selectedSubTags.clear();
+  document.querySelectorAll('.mood').forEach(el=>el.classList.remove('selected'));
+  document.querySelectorAll('.tag.sub-tag').forEach(el=>el.classList.remove('selected'));
+  updateStreak();
+  renderDiary();
+  renderTrend();
+  renderReview();
+  renderBadges();
+}
+
+// Streak
+function updateStreak(){
+  const checkins = db.getCheckins();
+  const dates = checkins.map(c=>c.date).sort();
+  let streak = 0;
+  const d = new Date();
+  for(let i=0;i<365;i++){
+    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if(dates.includes(ds)){ streak++; }
+    else break;
+    d.setDate(d.getDate()-1);
+  }
+  document.getElementById('streak').textContent = streak>0 ? `🔥 連續打卡 ${streak} 天` : '今天還沒打卡';
+}
+
+// ============ 趨勢圖 ============
+let trendView = 'quad';
+function setTrendView(v){
+  trendView = v;
+  document.querySelectorAll('#trendTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+  renderTrend();
+}
+function renderTrend(){
+  const ctx = document.getElementById('line');
+  if(lineChart){ lineChart.destroy(); lineChart = null; }
+
+  if (trendView === 'mood') {
+    // 心情：每個打卡日一條折線（同一天多筆取平均）
+    const cks = db.getCheckins().filter(c => c.mood);
+    if(cks.length === 0) return;
+    const byDate = {};
+    cks.forEach(c => { (byDate[c.date] = byDate[c.date] || []).push(c.mood); });
+    const labels = Object.keys(byDate).sort();
+    const data = labels.map(d => Math.round(byDate[d].reduce((a,b)=>a+b,0)/byDate[d].length*10)/10);
+    lineChart = new Chart(ctx, {
+      type:'line',
+      data:{ labels, datasets:[{ label:'心情', data, borderColor:'#0f766e', backgroundColor:'rgba(15,118,110,.10)', fill:true, tension:.3, pointRadius:3 }] },
+      options:{ scales:{ y:{ min:0, max:5, ticks:{ stepSize:1 } } }, plugins:{ legend:{ display:false } } }
+    });
+    return;
+  }
+
+  const ass = db.getAssessments();
+  if(ass.length < 1) return;
+  const labels = ass.map(a=>a.date);
+  let ds;
+  if (trendView === 'sub') {
+    // 子維度：12 條細線，顏色用所屬象限色的深淺變化
+    const shades = ['#60a5fa','#3b82f6','#1d4ed8'];
+    const needle = ['#86efac','#22c55e','#15803d'];
+    const spirit = ['#d8b4fe','#a855f7','#7e22ce'];
+    const voc = ['#fdba74','#f97316','#c2410c'];
+    const palettes = [shades, needle, spirit, voc];
+    ds = [];
+    QUADRANTS.forEach((q, qi) => q.subs.forEach((sub, si) => {
+      ds.push({ label: sub.name, data: ass.map(a => a.subs[sub.key]), borderColor: palettes[qi][si], borderWidth:1.5, pointRadius:1.5, tension:.3 });
+    }));
+  } else {
+    ds = QUADRANTS.map(q => ({
+      label: q.name, data: ass.map(a=>a.scores[q.key]), borderColor:q.color, borderWidth:2, pointRadius:2, tension:.3
+    }));
+  }
+  lineChart = new Chart(ctx, {
+    type:'line',
+    data:{ labels, datasets: ds },
+    options:{ scales:{y:{min:0,max:10}}, plugins:{legend:{display:true, position:'bottom', labels:{ boxWidth:10, font:{ size:10 } }}} }
+  });
+}
+
+// ============ 每週複盤 ============
+// 近 7 天：平均象限分、打卡天數、最弱子維度、建議一個實驗
+function renderReview(){
+  const box = document.getElementById('reviewBox');
+  const ass = db.getAssessments();
+  const cks = db.getCheckins();
+  const d = new Date(); d.setDate(d.getDate() - 6);
+  const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const weekCk = cks.filter(c => c.date >= since);
+  const weekAss = ass.filter(a => a.date >= since);
+  if (!ass.length && !cks.length) { box.innerHTML = '<div class="review-empty">還沒有資料，先打一次卡或保存一次評分吧。</div>'; return; }
+
+  // 本週各象限平均（取自 fallback：最新 assessment）
+  const latest = ass.length ? ass[ass.length-1] : null;
+  const scores = latest ? latest.scores : quadrantScores(currentSubs);
+  const subVals = latest ? latest.subs : currentSubs;
+  let lowSub = null;
+  QUADRANTS.forEach(q => q.subs.forEach(sub => {
+    const v = subVals[sub.key];
+    if (!lowSub || v < lowSub.v) lowSub = { sub, v, q };
+  }));
+  const days = new Set(weekCk.map(c=>c.date)).size;
+  const avgMood = weekCk.filter(c=>c.mood).length ? (weekCk.filter(c=>c.mood).reduce((a,c)=>a+c.mood,0)/weekCk.filter(c=>c.mood).length).toFixed(1) : '—';
+  const quadLine = QUADRANTS.map(q => `<span style="color:${q.color};font-weight:700">${q.name.split(' ')[0]} ${scores[q.key]}</span>`).join(' · ');
+
+  // 問題 ↔ 象限：優先推薦「最弱象限」底下未解的問題
+  const openIssues = db.getIssues().filter(it => !it.done);
+  const linked = openIssues.filter(it => it.quad === lowSub.q.key);
+  const pick = linked.length ? linked : openIssues.filter(it => !it.quad);
+  let experiment;
+  if (pick.length) {
+    const it = pick[0];
+    experiment = `💡 下週實驗：把問題 <b>「${escapeHtml(it.text)}」</b> 拆成一個每天 10 分鐘的微行動，並在打卡時勾選 <b>${lowSub.sub.name}</b>。`;
+  } else {
+    experiment = `💡 下週實驗：針對 <b>${lowSub.sub.name}</b> 設定一個每天 10 分鐘的微行動，並在打卡時勾選它。`;
+    if (!openIssues.length) experiment += '（也可以在「問題追蹤」記下你想解的問題。）';
+  }
+  const issueLine = openIssues.length
+    ? `<div class="review-row"><span class="k">待解問題</span><span class="v">${openIssues.length} 個</span></div>`
+    : '';
+
+  box.innerHTML = `
+    <div class="review-row"><span class="k">本週打卡</span><span class="v">${days} / 7 天</span></div>
+    <div class="review-row"><span class="k">平均心情</span><span class="v">${avgMood}</span></div>
+    <div class="review-row"><span class="k">象限現況</span><span class="v">${quadLine}</span></div>
+    <div class="review-row"><span class="k">最弱子維度</span><span class="v" style="color:${lowSub.q.color}">${lowSub.sub.name}（${lowSub.v}）</span></div>
+    ${issueLine}
+    <div class="insight" style="margin-top:10px">${experiment}</div>`;
+}
+
+// ============ 評分快照對比 ============
+// 兩次 assessment 之間，12 個子維度的升降
+function renderSnapshots(){
+  const ass = db.getAssessments();
+  const fromSel = document.getElementById('snapFrom');
+  const toSel = document.getElementById('snapTo');
+  const grid = document.getElementById('snapGrid');
+  if (ass.length < 2) {
+    fromSel.innerHTML = toSel.innerHTML = '';
+    grid.innerHTML = '<div class="review-empty">至少保存 2 次評分，才能看出進步。</div>';
+    return;
+  }
+  const opts = ass.map((a,i) => `<option value="${i}">${a.date} #${i+1}</option>`).join('');
+  const prevFrom = fromSel.value, prevTo = toSel.value;
+  fromSel.innerHTML = opts; toSel.innerHTML = opts;
+  fromSel.value = prevFrom !== '' && prevFrom < ass.length ? prevFrom : String(ass.length - 2);
+  toSel.value = prevTo !== '' && prevTo < ass.length ? prevTo : String(ass.length - 1);
+  drawSnapshot();
+}
+function drawSnapshot(){
+  const ass = db.getAssessments();
+  const a = ass[parseInt(document.getElementById('snapFrom').value)];
+  const b = ass[parseInt(document.getElementById('snapTo').value)];
+  const grid = document.getElementById('snapGrid');
+  if (!a || !b) return;
+  grid.innerHTML = QUADRANTS.map(q => q.subs.map(sub => {
+    const from = a.subs[sub.key], to = b.subs[sub.key];
+    const dlt = to - from;
+    const cls = dlt > 0 ? 'up' : dlt < 0 ? 'down' : 'flat';
+    const arrow = dlt > 0 ? '↑' : dlt < 0 ? '↓' : '→';
+    return `<div class="snap-item">
+      <span style="color:${q.color};font-weight:600">${sub.name}</span>
+      <span><span class="from-to">${from} → ${to}</span>
+      <span class="delta ${cls}" style="margin-left:6px">${arrow}${dlt !== 0 ? Math.abs(dlt) : ''}</span></span>
+    </div>`;
+  }).join('')).join('');
+}
+
+// ============ 日記列表 ============
+function renderDiary(){
+  const list = db.getCheckins().slice().reverse();
+  const el = document.getElementById('diaryList');
+  if(list.length===0){ el.innerHTML='<div style="color:#9ca3af;font-size:14px">尚無日記</div>'; return; }
+  // 子維度 key → {name, color} 查表
+  const subMap = {};
+  QUADRANTS.forEach(q => q.subs.forEach(sub => { subMap[sub.key] = { name: sub.name.split(' / ')[0], color: q.color }; }));
+  el.innerHTML = list.map(c=>{
+    const mood = ['','😢','😔','😐','🙂','😄'][c.mood] || '';
+    const subs = (c.subs || []).map(k => subMap[k] ? `<span style="color:${subMap[k].color};font-weight:600">${subMap[k].name}</span>` : k).join(' · ');
+    // 相容舊資料：tags（象限 key）
+    const legacy = !(c.subs||[]).length && (c.tags||[]).length ? c.tags.join(', ') : '';
+    const tagLine = subs || legacy;
+    return `<div class="diary-item">
+      <div class="date">${c.date} ${mood}</div>
+      <div class="text">${c.entry || '(未填日記)'}</div>
+      ${tagLine ? `<div style="font-size:11px;color:#9ca3af;margin-top:2px">${tagLine}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ============ 里程碑（連続打卡嶽章） ============
+const BADGES = [
+  { days:1,   ico:'🌱', nm:'起步' },
+  { days:3,   ico:'🌿', nm:'養成' },
+  { days:7,   ico:'🔥', nm:'一週' },
+  { days:30,  ico:'🏆', nm:'一月' },
+  { days:100, ico:'👑', nm:'百日' },
+];
+function currentStreak(){
+  const checkins = db.getCheckins();
+  const dates = checkins.map(c=>c.date);
+  let streak = 0;
+  const d = new Date();
+  for(let i=0;i<365;i++){
+    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if(dates.includes(ds)){ streak++; }
+    else break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+function renderBadges(){
+  const s = currentStreak();
+  const el = document.getElementById('badgeList');
+  el.innerHTML = BADGES.map(b => `
+    <div class="badge ${s >= b.days ? 'unlocked' : ''}">
+      <div class="ico">${b.ico}</div>
+      <div class="nm">${b.nm}</div>
+      <div class="req">${b.days} 天</div>
+    </div>`).join('');
+}
+
+// ============ 資料備份：匯出 / 匯入 ============
+function exportData(){
+  const data = db.exportAll();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `life-game-backup-${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  log('✅ 已匯出備份');
+}
+function importData(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try { data = JSON.parse(reader.result); }
+    catch(e){ log('❌ 檔案不是有效的 JSON'); return; }
+    db.importAll(data);
+    reloadAppState();
+    log('✅ 已匯入備份');
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+      // ============ 問題追蹤 ============
+      // HUMAN 3.0：以「問題」驅動實驗。每個問題可關聯到一個象限。
+      let selectedIssueQuad = null;
+
+      function renderIssueQuads(){
+        const el = document.getElementById('issueQuads');
+        el.innerHTML = QUADRANTS.map(q => `
+          <span class="quad-pill ${selectedIssueQuad === q.key ? 'active' : ''}" style="color:${q.color}"
+            data-quad="${q.key}" onclick="pickIssueQuad('${q.key}')">${q.icon} ${q.name.split(' ')[0]}</span>`).join('');
+      }
+      function pickIssueQuad(key){
+        selectedIssueQuad = (selectedIssueQuad === key) ? null : key;
+        renderIssueQuads();
+      }
+      function renderIssues(){
+        const el = document.getElementById('issueList');
+        const list = db.getIssues();
+        if(list.length === 0){ el.innerHTML = '<div class="issue-empty">還沒有問題。先寫下一個你正想解決的問題吧。</div>'; return; }
+        el.innerHTML = list.map(it => {
+          const q = QUADRANTS.find(x => x.key === it.quad);
+          const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="cycleIssueQuad(${it.id})" title="點擊切換象限">${q.icon} ${q.name.split(' ')[0]}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="cycleIssueQuad(${it.id})" title="點擊指定象限">未分類</span> `;
+          return `
+          <div class="issue-item ${it.done ? 'done' : ''}">
+            <div class="issue-check" onclick="toggleIssue(${it.id})">${it.done ? '✓' : ''}</div>
+            <div class="issue-main">
+              <div class="issue-q">${escapeHtml(it.text)}</div>
+              <div class="issue-meta">${badge}建立於 ${it.created}${it.done ? ' · 已解決' : ''}${it.experiment ? ' · 實驗：' + escapeHtml(it.experiment) : ''}</div>
+            </div>
+            <span class="issue-del" title="刪除" onclick="deleteIssue(${it.id})">✕</span>
+          </div>`;
+        }).join('');
+      }
+      // 切換問題所屬象限：未分類 → mind → body → spirit → voc → 未分類
+      function cycleIssueQuad(id){
+        const it = db.getIssues().find(x => x.id === id);
+        const order = [null, ...DIM_ORDER];
+        const next = order[(order.indexOf(it.quad) + 1) % order.length];
+        db.updateIssue(id, { quad: next });
+        renderIssues();
+      }
+      function addIssue(){
+        const input = document.getElementById('issueInput');
+        const text = input.value.trim();
+        if(!text){ log('❌ 請先輸入問題'); return; }
+        db.addIssue(text, selectedIssueQuad);
+        input.value = '';
+        selectedIssueQuad = null;
+        renderIssueQuads();
+        renderIssues();
+        renderReview();
+        log('✅ 已新增問題');
+      }
+      function toggleIssue(id){
+        const it = db.getIssues().find(x => x.id === id);
+        db.updateIssue(id, { done: !it.done });
+        renderIssues();
+        renderReview();
+      }
+      function deleteIssue(id){
+        db.removeIssue(id);
+        renderIssues();
+        renderReview();
+        log('已刪除問題');
+      }
+      function escapeHtml(s){
+        return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+
+      // ============ 每日提醒 / PWA ============
+      let remindTimer = null;
+      function renderReminder(){
+        const r = db.getReminder();
+        document.getElementById('remindSwitch').classList.toggle('on', !!r.on);
+        document.getElementById('remindTime').value = r.time || '21:00';
+        const note = document.getElementById('remindNote');
+        if(!('Notification' in window)){ note.textContent = '此瀏覽器不支援通知，但提醒邏輯仍會在頁面開啟時運作。'; }
+        else if(Notification.permission === 'denied'){ note.textContent = '通知已被封鎖，請到瀏覽器設定允許本網站通知。'; }
+        else if(r.on){ note.textContent = `已開啟：每天 ${r.time} 提醒你打卡（需保持頁面在背景或已加到主畫面）。`; }
+        else { note.textContent = '開啟後，到了設定時間會提醒你完成當日打卡。'; }
+        scheduleReminder();
+      }
+      async function toggleReminder(){
+        const r = db.getReminder();
+        if(!r.on && 'Notification' in window && Notification.permission === 'default'){
+          try { await Notification.requestPermission(); } catch(e){}
+        }
+        r.on = !r.on;
+        db.setReminder(r);
+        renderReminder();
+      }
+      function setRemindTime(v){
+        const r = db.getReminder(); r.time = v; db.setReminder(r); renderReminder();
+      }
+      // 每分鐘檢查一次是否到提醒時間，一天只提醒一次
+      function scheduleReminder(){
+        if(remindTimer) clearInterval(remindTimer);
+        const r = db.getReminder();
+        if(!r.on) return;
+        remindTimer = setInterval(checkReminder, 60 * 1000);
+        checkReminder();
+      }
+      function checkReminder(){
+        const r = db.getReminder();
+        if(!r.on) return;
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        if(hhmm !== r.time) return;
+        const todayStr = today();
+        if(localStorage.getItem('reminderLast') === todayStr) return;
+        if(db.getCheckins().some(c => c.date === todayStr)) return;
+        localStorage.setItem('reminderLast', todayStr);
+        const msg = '該打卡了！記錄今天的心情與行動，持續往前。';
+        if('Notification' in window && Notification.permission === 'granted'){
+          try { new Notification('生命遊戲框架 · 每日提醒', { body: msg, icon: PWA_ICON }); } catch(e){}
+        }
+        log('🔔 ' + msg);
+      }
+
+      // ============ 願景 ============
+      function initVision(){
+        const v = db.getVision();
+        const input = document.getElementById('vision');
+        input.value = v;
+        input.addEventListener('change', ()=>{
+          db.setVision(input.value);
+          log('✅ 願景已保存');
+        });
+      }
+
+      // ============ 區塊收合 ============
+      function toggleSec(id){
+        const el = document.getElementById(id);
+        el.classList.toggle('open');
+        const t = el.closest('.card').querySelector('.toggle');
+        t.textContent = el.classList.contains('open') ? '收合 ▴' : '展開 ▾';
+      }
+
+      // ============ 訊息 ============
+      function log(msg){
+        const l = document.getElementById('log');
+        l.textContent = msg;
+        setTimeout(()=>{ l.textContent=''; }, 2000);
+      }
+
+      // ============ PWA：動態 manifest + 圖標 + 安裝 ============
+      // 單一 HTML 檔無法放獨立 sw.js / icon，因此用 SVG data URI 生成圖標，
+      // 並用 Blob 動態建立 manifest（需 HTTP 環境）。
+      function pwaIconSvg(size){
+        const r = Math.round(size * 0.22);
+        const fs = Math.round(size * 0.5);
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`
+          + `<rect width="${size}" height="${size}" rx="${r}" fill="#0f766e"/>`
+          + `<text x="50%" y="54%" font-size="${fs}" text-anchor="middle" dominant-baseline="middle">🌱</text></svg>`;
+      }
+      const PWA_ICON = 'data:image/svg+xml,' + encodeURIComponent(pwaIconSvg(192));
+      let deferredInstall = null;
+
+      function setupPWA(){
+        // 加入圖標
+        ['icon','apple-touch-icon'].forEach(rel => {
+          const l = document.createElement('link');
+          l.rel = rel; l.href = PWA_ICON; document.head.appendChild(l);
+        });
+        // 動態 manifest
+        try {
+          const manifest = {
+            name: '生命遊戲框架',
+            short_name: '生命遊戲',
+            start_url: location.pathname,
+            display: 'standalone',
+            background_color: '#f4f6f8',
+            theme_color: '#0f766e',
+            icons: [
+              { src: pwaIconSvg(192), sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: pwaIconSvg(512), sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+            ],
+          };
+          // 把內嵌 SVG 轉成 data URI，manifest 才能引用
+          manifest.icons = manifest.icons.map(i => ({ ...i, src: 'data:image/svg+xml,' + encodeURIComponent(i.src) }));
+          const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+          const link = document.createElement('link');
+          link.rel = 'manifest'; link.href = blobUrl;
+          document.head.appendChild(link);
+        } catch(e){}
+
+        // 註冊 service worker（離線可開）；單檔模式下用 Blob 註冊會受限，所以只嘗試一般 SW
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('/life-sw.js').catch(() => {});
+        }
+
+        // 捕獲安裝事件，出現安裝按鈕
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstall = e;
+          const btn = document.getElementById('installBtn');
+          if (btn) btn.style.display = 'block';
+        });
+      }
+      async function installApp(){
+        if (!deferredInstall) {
+          log('ℹ️ 請從瀏覽器選單選「加到主畫面」');
+          return;
+        }
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall = null;
+        document.getElementById('installBtn').style.display = 'none';
+      }
+
+      // ============ 初始化 ============
+      function reloadAppState(){
+        currentSubs = db.getLatestSubs();
+        currentScores = quadrantScores(currentSubs);
+        renderQuadrants();
+        renderRadar();
+        renderTrend();
+        renderReview();
+        renderSnapshots();
+        renderDiary();
+        renderBadges();
+        renderIssues();
+        renderReminder();
+        updateStreak();
+        document.getElementById('vision').value = db.getVision();
+      }
+      reloadAppState();
+      initVision();
+      renderTagGroups();
+      renderIssueQuads();
+      setupPWA();
+      document.getElementById('snapFrom').onchange = drawSnapshot;
+      document.getElementById('snapTo').onchange = drawSnapshot;
+      </script>
+      </body>
+      </html>
