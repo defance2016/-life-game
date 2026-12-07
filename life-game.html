@@ -193,6 +193,35 @@
   .exp-card .exp-del { color:#cbd5e1; cursor:pointer; }
   .exp-card .exp-del:hover { color:#ef4444; }
   .exp-empty { color:#9ca3af; font-size:13px; padding:4px 0; }
+  .verdict-row { display:flex; gap:6px; align-items:center; margin:8px 0 4px; flex-wrap:wrap; }
+  .verdict-row .vhint { font-size:12px; color:#6b7280; }
+  .verdict-btn { padding:5px 9px; border-radius:16px; font-size:12px; cursor:pointer; border:1.5px solid #e5e7eb; background:#f8fafc; color:#6b7280; }
+  .verdict-btn.active-effective { border-color:#16a34a; background:#ecfdf5; color:#166534; }
+  .verdict-btn.active-ineffective { border-color:#dc2626; background:#fef2f2; color:#991b1b; }
+  .verdict-btn.active-pending { border-color:#f59e0b; background:#fffbeb; color:#92400e; }
+  .exp-verdict { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:700; color:#fff; margin-right:6px; }
+  .v-effective { background:#16a34a; } .v-ineffective { background:#dc2626; } .v-pending { background:#f59e0b; }
+  .exp-tohabit { font-size:12px; color:#0f766e; font-weight:700; cursor:pointer; margin-top:6px; display:inline-block; }
+  .exp-tohabit.done { color:#9ca3af; cursor:default; }
+
+  /* ===== 習慣清單（打卡內） ===== */
+  .habit-wrap { margin:12px 0; }
+  .habit-head { font-size:13px; color:#6b7280; margin-bottom:6px; }
+  .habit-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:#f8fafc; margin-bottom:6px; cursor:pointer; }
+  .habit-row.checked { background:#ecfdf5; }
+  .habit-box { width:20px; height:20px; border-radius:6px; border:2px solid #cbd5e1; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; flex-shrink:0; }
+  .habit-row.checked .habit-box { background:#16a34a; border-color:#16a34a; }
+  .habit-row .habit-text { flex:1; font-size:13px; }
+  .habit-row.checked .habit-text { color:#166534; }
+  .habit-row .habit-quad { font-size:11px; font-weight:700; }
+  .habit-row.off { background:#f8fafc; }
+
+  /* ===== 行動↔分數洞察 ===== */
+  .insight-row { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:6px 8px; border-radius:8px; margin-bottom:4px; background:#f8fafc; }
+  .insight-row .bar-wrap { flex:1; height:8px; background:#e5e7eb; border-radius:4px; margin:0 10px; overflow:hidden; display:block; }
+  .insight-row .bar { display:block; height:100%; border-radius:4px; }
+  .insight-gap { font-size:12px; font-weight:700; }
+  .gap-one { color:#dc2626; } .gap-two { color:#f59e0b; } .gap-ok { color:#16a34a; }
 </style>
 </head>
 <body>
@@ -241,6 +270,7 @@
       </div>
       <div>今天為哪些子維度做了行動？（可多選）</div>
       <div class="tag-groups" id="tagRow"></div>
+      <div class="habit-wrap" id="habitWrap"></div>
       <div>一句話日記（選填）</div>
       <textarea id="diaryText" rows="2" placeholder="記錄今天的一點…"></textarea>
       <button class="btn btn-primary" onclick="saveCheckin()">保存打卡</button>
@@ -267,6 +297,7 @@
     </div>
     <div id="review" class="collapse">
       <div id="reviewBox"></div>
+      <div id="insightBox"></div>
     </div>
   </div>
 
@@ -332,6 +363,17 @@
       </div>
       <div class="issue-quads" id="issueQuads"></div>
       <div class="issue-list" id="issueList"></div>
+    </div>
+  </div>
+
+  <!-- 習慣清單 -->
+  <div class="card">
+    <div class="section-title">習慣清單
+      <span class="toggle" onclick="toggleSec('habitSec')">展開 ▾</span>
+    </div>
+    <div id="habitSec" class="collapse">
+      <div style="font-size:13px;color:#6b7280;margin-bottom:10px">把有效的實驗變成每天的小習慣，打卡時就會出現在清單中。</div>
+      <div id="habitList"></div>
     </div>
   </div>
 
@@ -415,6 +457,19 @@ const db = {
   // 目標分（每象限理想值）
   getGoals(){ return this.get('goals', {}); },
   setGoal(key, v){ const g = this.getGoals(); g[key] = v; this.set('goals', g); return g; },
+  // 習慣清單（由有效實驗轉成，打卡時勾選）
+  // habit: { id, text, quad, sub, created, active }
+  getHabits(){ return this.get('habits', []); },
+  addHabit(h){
+    const all = this.getHabits();
+    all.unshift({ id: Date.now(), created: today(), active: true, ...h });
+    this.set('habits', all); return all;
+  },
+  updateHabit(id, patch){
+    const all = this.getHabits().map(h => h.id === id ? { ...h, ...patch } : h);
+    this.set('habits', all); return all;
+  },
+  removeHabit(id){ const all = this.getHabits().filter(h => h.id !== id); this.set('habits', all); return all; },
   // 問題追蹤（HUMAN 3.0：以問題驅動實驗）
   // 每題可關聯到一個象限（quad），用於在複盤時給出針對性建議
   getIssues(){ return this.get('issues', []); },
@@ -429,9 +484,10 @@ const db = {
   },
   removeIssue(id){ const all = this.getIssues().filter(it => it.id !== id); this.set('issues', all); return all; },
   // 實驗紀錄：每支實驗記錄假設 → 步驟 → 結果 → 結論
+  // 結論可標記 verdict：'effective' / 'ineffective' / 'pending'
   addExperiment(issueId, exp){
     const all = this.getIssues().map(it => it.id === issueId
-      ? { ...it, experiments: [ { id: Date.now(), date: today(), ...exp }, ...(it.experiments || []) ] }
+      ? { ...it, experiments: [ { id: Date.now(), date: today(), verdict: '', ...exp }, ...(it.experiments || []) ] }
       : it);
     this.set('issues', all); return all;
   },
@@ -452,9 +508,9 @@ const db = {
   setReminder(r){ this.set('reminder', r); },
   // 備份：整包資料匯出 / 匯入
   exportAll(){
-    const keys = ['vision','assessments','checkins','goals','issues','reminder'];
+    const keys = ['vision','assessments','checkins','goals','issues','reminder','habits'];
     const out = {};
-    const def = { assessments:[], checkins:[], goals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'' };
+    const def = { assessments:[], checkins:[], goals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'', habits:[] };
     keys.forEach(k => { out[k] = this.get(k, def[k]); });
     return out;
   },
@@ -768,6 +824,7 @@ function saveScores(){
 
 // ============ 打卡 ============
 let selectedSubTags = new Set();
+let checkedHabits = new Set();
 
 // 動態生成打卡用子維度標籤（4 組 × 3 子維度）
 function renderTagGroups(){
@@ -778,6 +835,55 @@ function renderTagGroups(){
       ${q.subs.map(sub => `<span class="tag sub-tag" data-sub="${sub.key}" data-color="${q.color}"
         style="color:${q.color}" onclick="toggleSubTag(this)">${sub.name.split(' / ')[0]}</span>`).join('')}
     </div>`).join('');
+}
+
+// 習慣清單（打卡時勾選）。沒有習慣時隱藏。
+function renderHabits(){
+  const wrap = document.getElementById('habitWrap');
+  const habits = db.getHabits().filter(h => h.active);
+  if(!habits.length){ wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `
+    <div class="habit-head">今天完成的習慣（${habits.length} 項）</div>
+    ${habits.map(h => {
+      const q = QUADRANTS.find(x => x.key === h.quad);
+      const on = checkedHabits.has(h.id);
+      return `<div class="habit-row ${on ? 'checked' : ''}" onclick="toggleHabit(${h.id})">
+        <div class="habit-box">${on ? '✓' : ''}</div>
+        <span class="habit-text">${escapeHtml(h.text)}</span>
+        ${q ? `<span class="habit-quad" style="color:${q.color}">${q.icon}</span>` : ''}
+      </div>`;
+    }).join('')}`;
+}
+// 習慣管理（可啟用/停用、刪除）
+function renderHabitList(){
+  const el = document.getElementById('habitList');
+  if(!el) return;
+  const habits = db.getHabits();
+  if(!habits.length){ el.innerHTML = '<div class="issue-empty">還沒有習慣。在「問題詳情」把有效實驗轉為習慣，就會出現在這裡。</div>'; return; }
+  el.innerHTML = habits.map(h => {
+    const q = QUADRANTS.find(x => x.key === h.quad);
+    return `<div class="habit-row ${h.active ? '' : 'off'}" style="cursor:default">
+      <span class="habit-text" style="${h.active ? '' : 'color:#9ca3af;text-decoration:line-through'}">${escapeHtml(h.text)}</span>
+      ${q ? `<span class="habit-quad" style="color:${q.color}">${q.icon}</span>` : ''}
+      <span class="verdict-btn" onclick="toggleHabitActive(${h.id})">${h.active ? '停用' : '啟用'}</span>
+      <span class="issue-del" onclick="deleteHabit(${h.id})">✕</span>
+    </div>`;
+  }).join('');
+}
+function toggleHabitActive(id){
+  const h = db.getHabits().find(x => x.id === id);
+  db.updateHabit(id, { active: !h.active });
+  renderHabitList(); renderHabits();
+}
+function deleteHabit(id){
+  db.removeHabit(id);
+  checkedHabits.delete(id);
+  renderHabitList(); renderHabits();
+  log('已刪除習慣');
+}
+function toggleHabit(id){
+  if(checkedHabits.has(id)) checkedHabits.delete(id); else checkedHabits.add(id);
+  renderHabits();
 }
 function pickMood(m){
   selectedMood = m;
@@ -790,14 +896,18 @@ function toggleSubTag(el){
 }
 function saveCheckin(){
   const entry = document.getElementById('diaryText').value;
+  // 打了勾的習慣 → 自動加入對應子維度標籤
+  const habitSubs = db.getHabits().filter(h => checkedHabits.has(h.id) && h.sub).map(h => h.sub);
+  const subs = new Set([...selectedSubTags, ...habitSubs]);
   db.saveCheckin({
-    date: today(), mood: selectedMood, subs: [...selectedSubTags], entry
+    date: today(), mood: selectedMood, subs: [...subs], habits: [...checkedHabits], entry
   });
   log('✅ 打卡已保存');
   document.getElementById('diaryText').value='';
-  selectedMood=0; selectedSubTags.clear();
+  selectedMood=0; selectedSubTags.clear(); checkedHabits.clear();
   document.querySelectorAll('.mood').forEach(el=>el.classList.remove('selected'));
   document.querySelectorAll('.tag.sub-tag').forEach(el=>el.classList.remove('selected'));
+  renderHabits();
   updateStreak();
   renderDiary();
   renderTrend();
@@ -922,6 +1032,57 @@ function renderReview(){
     <div class="review-row"><span class="k">最弱子維度</span><span class="v" style="color:${lowSub.q.color}">${lowSub.sub.name}（${lowSub.v}）</span></div>
     ${issueLine}
     <div class="insight" style="margin-top:10px">${experiment}</div>`;
+  renderInsights();
+}
+
+// ============ 行動 ↔ 分數關聯洞察 ============
+// 統計近 30 天打卡中，各子維度被「行動標籤」餵養的次數，與目前分數對比，
+// 找出「很努力但分數沒動」或「沒在動但分數偏低」的落差。
+function renderInsights(){
+  const el = document.getElementById('insightBox');
+  if(!el) return;
+  const cks = db.getCheckins();
+  const ass = db.getAssessments();
+  const subVals = ass.length ? ass[ass.length-1].subs : currentSubs;
+  // 近 30 天
+  const d = new Date(); d.setDate(d.getDate() - 29);
+  const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const recent = cks.filter(c => c.date >= since);
+  const counts = {};
+  recent.forEach(c => (c.subs || []).forEach(k => { counts[k] = (counts[k] || 0) + 1; }));
+  if(!recent.length){
+    el.innerHTML = '<div class="review-empty" style="margin-top:14px">近 30 天還沒有打卡，洞察會在打卡後出現。</div>';
+    return;
+  }
+  const maxCount = Math.max(1, ...Object.values(counts));
+  // 針對每個子維度算「行動次數」vs「分數」差距：分數低但行動多 = 努力沒 effect
+  const rows = [];
+  QUADRANTS.forEach(q => q.subs.forEach(sub => {
+    const n = counts[sub.key] || 0;
+    const v = subVals[sub.key];
+    rows.push({ q, sub, n, v, pressure: n * 10 - v * 1.0 });
+  }));
+  // 排序：行動多且分數低的最該注意（pressure 大）
+  const hot = rows.slice().sort((a,b) => b.pressure - a.pressure)[0];
+  const cold = rows.slice().sort((a,b) => a.pressure - b.pressure).find(r => r.v <= 5);
+
+  let advice = '';
+  if(hot.n > 0 && hot.v <= 5) advice = `⚠️ <b>${hot.sub.name}</b> 近 30 天行動了 ${hot.n} 次，但分數仍只有 ${hot.v} — 試試換方法鏈結或縮小實驗。`;
+  else if(cold) advice = `💡 <b>${cold.sub.name}</b> 分數偏低（${cold.v}）但幾乎沒有行動紀錄 — 這是下一步最值得推進的。`;
+  else advice = '✅ 行動與分數大致匹配，保持目前節奏。';
+
+  el.innerHTML = `
+    <div style="font-size:13px;color:#6b7280;margin:16px 0 8px">行動 ↔ 分數（近 30 天）</div>
+    ${rows.filter(r => r.n > 0 || r.v <= 5).sort((a,b)=>b.n-a.n).slice(0,6).map(r => {
+      const gapCls = r.n > 0 && r.v <= 4 ? 'gap-one' : (r.v <= 5 ? 'gap-two' : 'gap-ok');
+      return `<div class="insight-row">
+        <span style="min-width:78px;color:${r.q.color};font-weight:600">${r.sub.name.split(' / ')[0]}</span>
+        <span style="min-width:44px;color:#6b7280">${r.n} 次</span>
+        <span class="bar-wrap"><span class="bar" style="width:${r.n>0 ? Math.max(3, r.n / maxCount * 100).toFixed(0) : 0}%;background:${r.q.color}"></span></span>
+        <span style="min-width:30px;text-align:right" class="insight-gap ${gapCls}">${r.v}分</span>
+      </div>`;
+    }).join('')}
+    <div class="insight" style="margin-top:10px;${advice.startsWith('✅') ? 'background:#ecfdf5;border-color:#a7f3d0;color:#047857' : ''}">${advice}</div>`;
 }
 
 // ============ 評分快照對比 ============
@@ -1096,17 +1257,33 @@ function importData(input){
         const q = QUADRANTS.find(x => x.key === it.quad);
         document.getElementById('modalTitle').textContent = it.text;
         const exps = it.experiments || [];
+        const VERDICTS = [
+          { k:'effective', ico:'✅', label:'有效' },
+          { k:'ineffective', ico:'❌', label:'無效' },
+          { k:'pending', ico:'⏳', label:'待觀察' },
+        ];
+        const nEff = exps.filter(e => e.verdict === 'effective').length;
+        const nIneff = exps.filter(e => e.verdict === 'ineffective').length;
+        const statLine = exps.length ? `<div class="issue-meta" style="margin-bottom:10px">共 ${exps.length} 支實驗 · 有效 ${nEff} · 無效 ${nIneff}</div>` : '';
+        const verdictLabel = (v) => (VERDICTS.find(x => x.k === v) || {}).label || '';
         const expHtml = exps.length
           ? exps.map(e => {
               const sec = (label, val) => val ? `<div class="exp-sec"><b>${label}</b><span>${escapeHtml(val)}</span></div>` : '';
+              const vBtns = VERDICTS.map(v => `<span class="verdict-btn ${e.verdict === v.k ? 'active-' + v.k : ''}" onclick="setVerdict(${it.id},${e.id},'${v.k}')">${v.ico} ${v.label}</span>`).join('');
+              const toHabit = e.verdict === 'effective' && e.steps
+                ? `<span class="exp-tohabit ${e.habitId ? 'done' : ''}" onclick="${e.habitId ? '' : `makeHabit(${it.id},${e.id})`}">${e.habitId ? '✓ 已加入習慣清單' : '➕ 轉為習慣'}</span>`
+                : '';
               return `<div class="exp-card">
-                <div class="exp-date"><span>${e.date}</span><span class="exp-del" onclick="deleteExperiment(${it.id},${e.id})" title="刪除">✕</span></div>
+                <div class="exp-date"><span>${e.date}${e.verdict ? ` · <span style="color:#475569;font-weight:700">${verdictLabel(e.verdict)}</span>` : ''}</span><span class="exp-del" onclick="deleteExperiment(${it.id},${e.id})" title="刪除">✕</span></div>
                 ${sec('假設', e.hypothesis)}${sec('步驟', e.steps)}${sec('結果', e.result)}${sec('結論', e.conclusion)}
+                <div class="verdict-row"><span class="vhint">結論：</span>${vBtns}</div>
+                ${toHabit}
               </div>`;
             }).join('')
           : '<div class="exp-empty">還沒有實驗紀錄。用下面的表單記下你的假設 → 步驟 → 結果 → 結論。</div>';
         document.getElementById('modalBody').innerHTML = `
           <div class="modal-quad">${q ? `<span class="issue-quad-badge" style="background:${q.color}">${q.icon} ${q.name}</span>` : '<span class="issue-quad-badge" style="background:#cbd5e1">未分類</span>'}${it.done ? ' <span style="color:#16a34a;font-weight:700;font-size:12px">已解決</span>' : ''}</div>
+          ${statLine}
           <div class="exp-form">
             <h4>新增實驗紀錄</h4>
             <div class="exp-field"><label>假設（我認為原因是…）</label><textarea id="expHypo" rows="2" placeholder="例：早睡 30 分鐘會讓我早上更有精神"></textarea></div>
@@ -1131,6 +1308,28 @@ function importData(input){
         renderIssueModal();
         renderIssues();
         log('已刪除實驗');
+      }
+      // 標記實驗結論：有效 / 無效 / 待觀察（再點一次取消）
+      function setVerdict(issueId, expId, verdict){
+        const it = db.getIssues().find(x => x.id === issueId);
+        const e = (it.experiments || []).find(x => x.id === expId);
+        const next = e && e.verdict === verdict ? '' : verdict;
+        db.updateExperiment(issueId, expId, { verdict: next });
+        renderIssueModal();
+        renderIssues();
+      }
+      // 把有效實驗的步驟轉成習慣（歸屬問題的象限／子維度）
+      function makeHabit(issueId, expId){
+        const it = db.getIssues().find(x => x.id === issueId);
+        const e = (it.experiments || []).find(x => x.id === expId);
+        if(!it || !e) return;
+        const habit = db.addHabit({ text: e.steps || e.hypothesis || it.text, quad: it.quad || null, sub: null, fromIssue: it.text });
+        db.updateExperiment(issueId, expId, { habitId: habit[0].id });
+        renderIssueModal();
+        renderIssues();
+        renderHabits();
+        renderHabitList();
+        log('✅ 已加入習慣清單');
       }
       // 切換問題所屬象限：未分類 → mind → body → spirit → voc → 未分類
       function cycleIssueQuad(id){
@@ -1321,6 +1520,7 @@ function importData(input){
         renderDiary();
         renderBadges();
         renderIssues();
+        renderHabitList();
         renderReminder();
         updateStreak();
         document.getElementById('vision').value = db.getVision();
@@ -1329,6 +1529,8 @@ function importData(input){
       initVision();
       renderTagGroups();
       renderIssueQuads();
+      renderHabitList();
+      renderHabits();
       setupPWA();
       document.getElementById('snapFrom').onchange = drawSnapshot;
       document.getElementById('snapTo').onchange = drawSnapshot;
