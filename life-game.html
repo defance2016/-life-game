@@ -166,6 +166,33 @@
   .switch::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:.2s; }
   .switch.on::after { left:23px; }
   .settings-note { font-size:12px; color:#9ca3af; margin-top:8px; line-height:1.6; }
+
+  /* ===== 問題詳情 / 實驗紀錄（彈層） ===== */
+  .issue-item { cursor:pointer; }
+  .modal-mask { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:100; padding:16px; overflow-y:auto; }
+  .modal-mask.open { display:flex; justify-content:center; align-items:flex-start; }
+  .modal { background:#fff; border-radius:16px; width:100%; max-width:520px; margin:auto; box-shadow:0 10px 40px rgba(0,0,0,.25); }
+  .modal-head { display:flex; justify-content:space-between; align-items:center; padding:16px 18px; border-bottom:1px solid #f1f5f9; position:sticky; top:0; background:#fff; border-radius:16px 16px 0 0; }
+  .modal-title { font-size:16px; font-weight:700; }
+  .modal-close { cursor:pointer; color:#94a3b8; font-size:18px; padding:2px 6px; }
+  .modal-close:hover { color:#ef4444; }
+  .modal-body { padding:16px 18px 22px; }
+  .modal-quad { margin-bottom:14px; }
+  .exp-form { background:#f8fafc; border-radius:12px; padding:12px 14px; margin-bottom:14px; }
+  .exp-form h4 { font-size:13px; color:#0f766e; margin-bottom:8px; }
+  .exp-field { margin-bottom:8px; }
+  .exp-field label { display:block; font-size:12px; color:#6b7280; margin-bottom:3px; }
+  .exp-field textarea { width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; resize:vertical; outline:none; font-family:inherit; }
+  .exp-field textarea:focus { border-color:#0f766e; }
+  .exp-list { display:flex; flex-direction:column; gap:10px; }
+  .exp-card { border:1px solid #e5e7eb; border-radius:12px; padding:12px 14px; }
+  .exp-card .exp-date { font-size:12px; color:#9ca3af; margin-bottom:6px; display:flex; justify-content:space-between; }
+  .exp-card .exp-sec { font-size:13px; margin-bottom:6px; line-height:1.55; }
+  .exp-card .exp-sec b { color:#475569; display:inline-block; min-width:52px; }
+  .exp-card .exp-sec span { white-space:pre-wrap; color:#1f2937; }
+  .exp-card .exp-del { color:#cbd5e1; cursor:pointer; }
+  .exp-card .exp-del:hover { color:#ef4444; }
+  .exp-empty { color:#9ca3af; font-size:13px; padding:4px 0; }
 </style>
 </head>
 <body>
@@ -335,6 +362,17 @@
 
   <div class="log" id="log"></div>
 
+  <!-- 問題詳情 / 實驗紀錄（彈層） -->
+  <div class="modal-mask" id="issueModal" onclick="if(event.target===this)closeIssueModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title" id="modalTitle">問題詳情</span>
+        <span class="modal-close" onclick="closeIssueModal()">✕</span>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
 <script>
 // ============================================================
 // 資料服務層（Data Service Layer）
@@ -382,7 +420,7 @@ const db = {
   getIssues(){ return this.get('issues', []); },
   addIssue(text, quad){
     const all = this.getIssues();
-    all.unshift({ id: Date.now(), text, done: false, created: today(), experiment: '', quad: quad || null });
+    all.unshift({ id: Date.now(), text, done: false, created: today(), experiment: '', quad: quad || null, experiments: [] });
     this.set('issues', all); return all;
   },
   updateIssue(id, patch){
@@ -390,6 +428,25 @@ const db = {
     this.set('issues', all); return all;
   },
   removeIssue(id){ const all = this.getIssues().filter(it => it.id !== id); this.set('issues', all); return all; },
+  // 實驗紀錄：每支實驗記錄假設 → 步驟 → 結果 → 結論
+  addExperiment(issueId, exp){
+    const all = this.getIssues().map(it => it.id === issueId
+      ? { ...it, experiments: [ { id: Date.now(), date: today(), ...exp }, ...(it.experiments || []) ] }
+      : it);
+    this.set('issues', all); return all;
+  },
+  updateExperiment(issueId, expId, patch){
+    const all = this.getIssues().map(it => it.id === issueId
+      ? { ...it, experiments: (it.experiments || []).map(e => e.id === expId ? { ...e, ...patch } : e) }
+      : it);
+    this.set('issues', all); return all;
+  },
+  removeExperiment(issueId, expId){
+    const all = this.getIssues().map(it => it.id === issueId
+      ? { ...it, experiments: (it.experiments || []).filter(e => e.id !== expId) }
+      : it);
+    this.set('issues', all); return all;
+  },
   // 每日提醒設定
   getReminder(){ return this.get('reminder', { on:false, time:'21:00' }); },
   setReminder(r){ this.set('reminder', r); },
@@ -1007,17 +1064,73 @@ function importData(input){
         if(list.length === 0){ el.innerHTML = '<div class="issue-empty">還沒有問題。先寫下一個你正想解決的問題吧。</div>'; return; }
         el.innerHTML = list.map(it => {
           const q = QUADRANTS.find(x => x.key === it.quad);
-          const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="cycleIssueQuad(${it.id})" title="點擊切換象限">${q.icon} ${q.name.split(' ')[0]}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="cycleIssueQuad(${it.id})" title="點擊指定象限">未分類</span> `;
+          const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊切換象限">${q.icon} ${q.name.split(' ')[0]}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊指定象限">未分類</span> `;
+          const expCount = (it.experiments || []).length;
+          const expTag = expCount ? ` · 🧪 ${expCount} 支實驗` : '';
           return `
-          <div class="issue-item ${it.done ? 'done' : ''}">
-            <div class="issue-check" onclick="toggleIssue(${it.id})">${it.done ? '✓' : ''}</div>
+          <div class="issue-item ${it.done ? 'done' : ''}" onclick="openIssueModal(${it.id})">
+            <div class="issue-check" onclick="event.stopPropagation();toggleIssue(${it.id})">${it.done ? '✓' : ''}</div>
             <div class="issue-main">
               <div class="issue-q">${escapeHtml(it.text)}</div>
-              <div class="issue-meta">${badge}建立於 ${it.created}${it.done ? ' · 已解決' : ''}${it.experiment ? ' · 實驗：' + escapeHtml(it.experiment) : ''}</div>
+              <div class="issue-meta">${badge}建立於 ${it.created}${it.done ? ' · 已解決' : ''}${expTag}</div>
             </div>
-            <span class="issue-del" title="刪除" onclick="deleteIssue(${it.id})">✕</span>
+            <span class="issue-del" title="刪除" onclick="event.stopPropagation();deleteIssue(${it.id})">✕</span>
           </div>`;
         }).join('');
+      }
+
+      // ============ 問題詳情 / 實驗紀錄 ============
+      let activeIssueId = null;
+      function openIssueModal(id){
+        activeIssueId = id;
+        renderIssueModal();
+        document.getElementById('issueModal').classList.add('open');
+      }
+      function closeIssueModal(){
+        document.getElementById('issueModal').classList.remove('open');
+        activeIssueId = null;
+      }
+      function renderIssueModal(){
+        const it = db.getIssues().find(x => x.id === activeIssueId);
+        if(!it) { closeIssueModal(); return; }
+        const q = QUADRANTS.find(x => x.key === it.quad);
+        document.getElementById('modalTitle').textContent = it.text;
+        const exps = it.experiments || [];
+        const expHtml = exps.length
+          ? exps.map(e => {
+              const sec = (label, val) => val ? `<div class="exp-sec"><b>${label}</b><span>${escapeHtml(val)}</span></div>` : '';
+              return `<div class="exp-card">
+                <div class="exp-date"><span>${e.date}</span><span class="exp-del" onclick="deleteExperiment(${it.id},${e.id})" title="刪除">✕</span></div>
+                ${sec('假設', e.hypothesis)}${sec('步驟', e.steps)}${sec('結果', e.result)}${sec('結論', e.conclusion)}
+              </div>`;
+            }).join('')
+          : '<div class="exp-empty">還沒有實驗紀錄。用下面的表單記下你的假設 → 步驟 → 結果 → 結論。</div>';
+        document.getElementById('modalBody').innerHTML = `
+          <div class="modal-quad">${q ? `<span class="issue-quad-badge" style="background:${q.color}">${q.icon} ${q.name}</span>` : '<span class="issue-quad-badge" style="background:#cbd5e1">未分類</span>'}${it.done ? ' <span style="color:#16a34a;font-weight:700;font-size:12px">已解決</span>' : ''}</div>
+          <div class="exp-form">
+            <h4>新增實驗紀錄</h4>
+            <div class="exp-field"><label>假設（我認為原因是…）</label><textarea id="expHypo" rows="2" placeholder="例：早睡 30 分鐘會讓我早上更有精神"></textarea></div>
+            <div class="exp-field"><label>實驗步驟（我做了什麼）</label><textarea id="expSteps" rows="2" placeholder="例：連續 5 天 23:00 前上床"></textarea></div>
+            <div class="exp-field"><label>結果（我觀察到什麼）</label><textarea id="expResult" rows="2" placeholder="例：起床時間提早 40 分鐘，白天精神變好"></textarea></div>
+            <div class="exp-field"><label>結論（學到什麼／下一步）</label><textarea id="expConcl" rows="2" placeholder="例：有效，繼續保持；下一步加入睡前不看手機"></textarea></div>
+            <button class="btn btn-primary" style="margin-top:6px" onclick="saveExperiment(${it.id})">記錄這支實驗</button>
+          </div>
+          <div class="exp-list">${expHtml}</div>`;
+      }
+      function saveExperiment(issueId){
+        const get = (id) => (document.getElementById(id)?.value || '').trim();
+        const exp = { hypothesis: get('expHypo'), steps: get('expSteps'), result: get('expResult'), conclusion: get('expConcl') };
+        if(!exp.hypothesis && !exp.steps && !exp.result && !exp.conclusion){ log('❌ 請至少填一欄'); return; }
+        db.addExperiment(issueId, exp);
+        renderIssueModal();
+        renderIssues();
+        log('✅ 實驗已記錄');
+      }
+      function deleteExperiment(issueId, expId){
+        db.removeExperiment(issueId, expId);
+        renderIssueModal();
+        renderIssues();
+        log('已刪除實驗');
       }
       // 切換問題所屬象限：未分類 → mind → body → spirit → voc → 未分類
       function cycleIssueQuad(id){
