@@ -222,6 +222,23 @@
   .insight-row .bar { display:block; height:100%; border-radius:4px; }
   .insight-gap { font-size:12px; font-weight:700; }
   .gap-one { color:#dc2626; } .gap-two { color:#f59e0b; } .gap-ok { color:#16a34a; }
+
+  /* ===== 問題→實驗→學習 時間軸 ===== */
+  .tl-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:#6b7280; margin-bottom:14px; }
+  .tl-legend span { display:flex; align-items:center; gap:5px; }
+  .tl-legend i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .tl-wrap { position:relative; padding-left:20px; }
+  .tl-wrap::before { content:''; position:absolute; left:6px; top:4px; bottom:4px; width:2px; background:#e5e7eb; }
+  .tl-date { font-size:12px; font-weight:700; color:#374151; margin:14px 0 8px -2px; }
+  .tl-date:first-child { margin-top:0; }
+  .tl-item { position:relative; padding:8px 10px; border-radius:10px; background:#f8fafc; margin-bottom:8px; cursor:pointer; }
+  .tl-item:hover { background:#f1f5f9; }
+  .tl-item::before { content:''; position:absolute; left:-19px; top:12px; width:12px; height:12px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 2px currentColor; background:currentColor; }
+  .tl-kind { font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border-radius:10px; color:#fff; }
+  .tl-k-issue { background:#0f766e; } .tl-k-exp { background:#6366f1; } .tl-k-learn { background:#16a34a; }
+  .tl-title { font-size:13px; font-weight:600; margin-top:5px; color:#1f2937; word-break:break-word; }
+  .tl-sub { font-size:12px; color:#6b7280; margin-top:3px; }
+  .tl-empty { color:#9ca3af; font-size:14px; padding:6px 0; }
 </style>
 </head>
 <body>
@@ -363,6 +380,21 @@
       </div>
       <div class="issue-quads" id="issueQuads"></div>
       <div class="issue-list" id="issueList"></div>
+    </div>
+  </div>
+
+  <!-- 問題 → 實驗 → 學習 時間軸 -->
+  <div class="card">
+    <div class="section-title">問題 → 實驗 → 學習
+      <span class="toggle" onclick="toggleSec('timelineSec')">展開 ▾</span>
+    </div>
+    <div id="timelineSec" class="collapse">
+      <div class="tl-legend">
+        <span><i style="background:#0f766e"></i>問題</span>
+        <span><i style="background:#6366f1"></i>實驗</span>
+        <span><i style="background:#16a34a"></i>學習（轉為習慣）</span>
+      </div>
+      <div class="tl-wrap" id="timeline"></div>
     </div>
   </div>
 
@@ -878,7 +910,7 @@ function toggleHabitActive(id){
 function deleteHabit(id){
   db.removeHabit(id);
   checkedHabits.delete(id);
-  renderHabitList(); renderHabits();
+  renderHabitList(); renderHabits(); renderTimeline();
   log('已刪除習慣');
 }
 function toggleHabit(id){
@@ -1222,7 +1254,7 @@ function importData(input){
       function renderIssues(){
         const el = document.getElementById('issueList');
         const list = db.getIssues();
-        if(list.length === 0){ el.innerHTML = '<div class="issue-empty">還沒有問題。先寫下一個你正想解決的問題吧。</div>'; return; }
+        if(list.length === 0){ el.innerHTML = '<div class="issue-empty">還沒有問題。先寫下一個你正想解決的問題吧。</div>'; renderTimeline(); return; }
         el.innerHTML = list.map(it => {
           const q = QUADRANTS.find(x => x.key === it.quad);
           const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊切換象限">${q.icon} ${q.name.split(' ')[0]}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊指定象限">未分類</span> `;
@@ -1238,6 +1270,53 @@ function importData(input){
             <span class="issue-del" title="刪除" onclick="event.stopPropagation();deleteIssue(${it.id})">✕</span>
           </div>`;
         }).join('');
+        renderTimeline();
+      }
+
+      // ============ 問題 → 實驗 → 學習 時間軸 ============
+      // 把問題、每支實驗、轉成的習慣組成時間軸事件，依日期分組，最近的在上
+      function renderTimeline(){
+        const el = document.getElementById('timeline');
+        if(!el) return;
+        const issues = db.getIssues();
+        const habits = db.getHabits ? db.getHabits() : [];
+        const events = [];
+        issues.forEach(it => {
+          const q = QUADRANTS.find(x => x.key === it.quad);
+          const color = q ? q.color : '#94a3b8';
+          events.push({ date: it.created, kind: 'issue', color, quad: q, issueId: it.id,
+            title: it.text, sub: it.done ? '已解決' : '進行中' + ((it.experiments||[]).length ? ` · 🧪 ${it.experiments.length} 支實驗` : '') });
+          (it.experiments || []).forEach(e => {
+            const vmap = { effective:'✅ 有效', ineffective:'❌ 無效', pending:'⏳ 待觀察' };
+            events.push({ date: e.date, kind: 'exp', color, quad: q, issueId: it.id,
+              title: e.hypothesis || e.steps || '（實驗）',
+              sub: (vmap[e.verdict] ? vmap[e.verdict] + ' · ' : '') + '來自問題：' + it.text });
+          });
+        });
+        habits.forEach(h => {
+          if(!h.fromIssue) return;
+          const q = QUADRANTS.find(x => x.key === h.quad);
+          events.push({ date: h.created, kind: 'learn', color: q ? q.color : '#94a3b8', quad: q, issueId: null,
+            title: h.text, sub: '習慣 · 源自問題：' + h.fromIssue });
+        });
+        if(events.length === 0){ el.innerHTML = '<div class="tl-empty">還沒有紀錄。新增問題、記錄實驗後，這裡會自動串起你的「問題 → 實驗 → 學習」歷程。</div>'; return; }
+        // 新 → 舊
+        events.sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+        const KIND = { issue:['tl-k-issue','❓ 問題'], exp:['tl-k-exp','🧪 實驗'], learn:['tl-k-learn','🌱 學習'] };
+        let html = '';
+        let curDate = null;
+        events.forEach(ev => {
+          if(ev.date !== curDate){ curDate = ev.date; html += `<div class="tl-date">${ev.date}</div>`; }
+          const [kcls, klabel] = KIND[ev.kind];
+          const qTag = ev.quad ? `<span style="font-size:11px;font-weight:700;color:${ev.color};margin-left:6px">${ev.quad.icon}${ev.quad.name.split(' ')[0]}</span>` : '';
+          const click = ev.issueId ? ` onclick="openIssueModal(${ev.issueId})"` : '';
+          html += `<div class="tl-item" style="color:${ev.color}"${click}>
+            <span class="tl-kind ${kcls}">${klabel}</span>${qTag}
+            <div class="tl-title">${escapeHtml(ev.title)}</div>
+            <div class="tl-sub">${escapeHtml(ev.sub)}</div>
+          </div>`;
+        });
+        el.innerHTML = html;
       }
 
       // ============ 問題詳情 / 實驗紀錄 ============
