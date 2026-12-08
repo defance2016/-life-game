@@ -470,7 +470,7 @@
       </div>
       <div class="prof-field">
         <label>預期壽命（年）— 用於計算人生進度</label>
-        <input id="profLifeExpect" type="number" min="1" max="150" step="1" placeholder="80" onchange="saveProfileField('lifeExpectancy', this.value)">
+        <input id="profLifeExpect" type="number" min="1" max="150" step="1" placeholder="100" onchange="saveProfileField('lifeExpectancy', this.value)">
       </div>
       <div class="prof-note" id="profNote"></div>
     </div>
@@ -2145,8 +2145,8 @@ function importData(input){
       }
 
       // ============ 個人資料 / Header 人生進度 ============
-      // 預期壽命可設定（預設 80 年），用來計算人生進度百分比
-      const DEFAULT_LIFE_EXPECTANCY = 80;
+      // 預期壽命可設定（預設 100 年），用來計算人生進度百分比
+      const DEFAULT_LIFE_EXPECTANCY = 100;
       function lifeExpectancy(){
         const v = Number(getProfile().lifeExpectancy);
         return v > 0 && isFinite(v) ? Math.min(150, Math.max(1, v)) : DEFAULT_LIFE_EXPECTANCY;
