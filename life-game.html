@@ -733,13 +733,105 @@ window.addEventListener('unhandledrejection', (e) => {
 // 資料服務層（Data Service Layer）
 // 現在用 LocalStorage，未來換 Supabase 只改這裡，畫面不動
 // ============================================================
+
+// ---- Schema 版本化 ----
+// 目前資料版本。任何「資料結構」變更（新增/改名/刪除欄位、改寫值域）都要 +1，
+// 並在 MIGRATIONS 補上對應的「上一版 → 這一版」轉換函式。
+const SCHEMA_VERSION = 1;
+const SCHEMA_KEY = '__schemaVersion';
+
+// 遷移表：MIGRATIONS[n] 負責把資料從第 n 版轉到第 n+1 版（就地修改後回傳）
+// 注意：只能用純粹的字鈴/陣列操作，不要依賴 DOM 或圖表。
+const MIGRATIONS = [
+  // v0 → v1：早期資料沒有版本標記。把散落各處的「讀取時補丁」集中在這裡：
+  //   - assessments 只有四象限 scores → 補齊 12 子維度 subs
+  //   - checkins.tags（象限 key）→ subs（該象限的子維度）
+  //   - issues[].experiment（舊單一實驗字串）→ 併入 experiments[]
+  //   - 廢棄的 issue.experiment 欄位清除
+  (data) => {
+    // assessments：舊資料每個子維度 = 該象限分
+    data.assessments = (data.assessments || []).map(a => {
+      const subs = a.subs && Object.keys(a.subs).length ? a.subs : subsFromQuadrantScores(a.scores);
+      return { ...a, subs, scores: quadrantScores(subs) };
+    });
+    // checkins：舊資料 tags 是象限 key；subs 已是子維度 key 不動
+    data.checkins = (data.checkins || []).map(c => ({
+      date: c.date,
+      mood: c.mood || 0,
+      subs: c.subs || subsFromQuadrantKeys(c.tags),
+      habits: c.habits || [],
+      entry: c.entry || '',
+    }));
+    // habits / issues：舊資料可能有字串或 UUID id，而畫面用整數 id 做內聯事件參數
+    let seed = Date.now();
+    data.habits = (data.habits || []).map(h => {
+      if (typeof h.id === 'number' && Number.isFinite(h.id)) return h;
+      return { ...h, id: seed++ };
+    });
+    data.issues = (data.issues || []).map(it => {
+      const { experiment, ...rest } = it;
+      let experiments = (it.experiments || []).slice();
+      if (experiment && !experiments.length) {
+        experiments.push({ id: 0, date: it.created || '', verdict: '', hypothesis: '', steps: experiment, result: '', conclusion: '' });
+      }
+      experiments = experiments.map(e =>
+        (typeof e.id === 'number' && Number.isFinite(e.id) && e.id > 0) ? e : { ...e, id: seed++ });
+      const id = (typeof rest.id === 'number' && Number.isFinite(rest.id) && rest.id > 0) ? rest.id : seed++;
+      return { ...rest, id, experiments };
+    });
+    return data;
+  },
+];
+
+// 把任意版本的資料包升級到 SCHEMA_VERSION（純函式，不改 localStorage）
+function migrateSchema(data){
+  if (!data || typeof data !== 'object') return data;
+  let v = Number(data[SCHEMA_KEY]);
+  if (!Number.isFinite(v) || v < 0 || v > SCHEMA_VERSION) v = 0;
+  while (v < SCHEMA_VERSION) {
+    const fn = MIGRATIONS[v];
+    if (!fn) break;
+    data = fn(data) || data;
+    v++;
+  }
+  data[SCHEMA_KEY] = v;
+  return data;
+}
+
+// App 啟動時：把 LocalStorage 裡的資料升級並寫回
+// 全新使用者（沒有任何資料 key）只寫版本號，不會把所有 key 填成預設值
+function migrateStorage(){
+  const current = db.get(SCHEMA_KEY, null);
+  if (Number(current) === SCHEMA_VERSION) return false;
+  const hasData = db.DATA_KEYS.some(k => localStorage.getItem(k) !== null);
+  if (!hasData) {
+    db.set(SCHEMA_KEY, SCHEMA_VERSION);
+    return false;
+  }
+  const raw = db.exportAll();
+  raw[SCHEMA_KEY] = Number(current) || 0;
+  const next = migrateSchema(raw);
+  next[SCHEMA_KEY] = SCHEMA_VERSION;
+  db.importAll(next);
+  return true;
+}
+
 const db = {
+  // 可存入 localStorage 的資料 key（版本號另存，不重複寫兩份）
+  DATA_KEYS: ['vision','assessments','checkins','goals','subGoals','issues','reminder','habits','profile','guideDismissed'],
   get(key, def) {
+    if (key === SCHEMA_KEY) {
+      const v = Number(localStorage.getItem(SCHEMA_KEY));
+      return Number.isFinite(v) ? v : def;
+    }
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
     catch(e){ console.warn('讀取資料失敗：', key, e); return def; }
   },
   set(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); }
+    try {
+      if (key === SCHEMA_KEY) { localStorage.setItem(SCHEMA_KEY, String(val)); return; }
+      localStorage.setItem(key, JSON.stringify(val));
+    }
     catch(e){
       // 容量爆滿或私覽模式：提示使用者並保留記憶體中的結果不丟資料
       console.error('儲存失敗：', key, e);
@@ -840,16 +932,20 @@ const db = {
   // 每日提醒設定
   getReminder(){ return this.get('reminder', { on:false, time:'21:00' }); },
   setReminder(r){ this.set('reminder', r); },
-  // 備份：整包資料匯出 / 匯入
+  // 備份：整包資料匯出 / 匯入（匯出含版本號；匯入先遷移再寫入）
   exportAll(){
-    const keys = ['vision','assessments','checkins','goals','issues','reminder','habits'];
     const out = {};
-    const def = { assessments:[], checkins:[], goals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'', habits:[] };
-    keys.forEach(k => { out[k] = this.get(k, def[k]); });
+    const def = { assessments:[], checkins:[], goals:{}, subGoals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'', habits:[], profile:{}, guideDismissed:false };
+    this.DATA_KEYS.forEach(k => { out[k] = this.get(k, def[k]); });
+    out[SCHEMA_KEY] = Number(this.get(SCHEMA_KEY, SCHEMA_VERSION)) || SCHEMA_VERSION;
     return out;
   },
   importAll(data){
-    Object.keys(data).forEach(k => { if (data[k] !== undefined) this.set(k, data[k]); });
+    // 先升級到目前版本，再寫入（不論來源是舊版匯出檔或舊 LocalStorage）
+    const next = migrateSchema({ ...data });
+    next[SCHEMA_KEY] = SCHEMA_VERSION;
+    this.DATA_KEYS.forEach(k => { if (next[k] !== undefined) this.set(k, next[k]); });
+    this.set(SCHEMA_KEY, SCHEMA_VERSION);
   }
 };
 
@@ -901,6 +997,14 @@ function subsFromQuadrantScores(qs){
   return out;
 }
 
+// 由舊打卡的 tags（象限 key）轉出對應的子維度 key（用於遷移）
+function subsFromQuadrantKeys(tags){
+  if (!Array.isArray(tags) || !tags.length) return [];
+  const out = [];
+  QUADRANTS.forEach(q => { if (tags.includes(q.key)) out.push(...q.subs.map(s => s.key)); });
+  return out;
+}
+
 // 由子維度算回 4 象限分（= 子項平均，四舍五入）
 function quadrantScores(subs){
   const out = {};
@@ -911,9 +1015,9 @@ function quadrantScores(subs){
   return out;
 }
 
-// 標準化一筆 assessment：補齊 subs / scores（舊資料自動遷移）
+// 標準化一筆 assessment：補齊 subs / scores（防禦性，主要遷移已在 migrateSchema 完成）
 function normalizedSubs(entry){
-  const subs = entry.subs && Object.keys(entry.subs).length ? entry.subs : subsFromQuadrantScores(entry.scores);
+  const subs = (entry.subs && Object.keys(entry.subs).length) ? { ...defaultSubs(), ...entry.subs } : subsFromQuadrantScores(entry.scores);
   return { ...entry, subs, scores: quadrantScores(subs) };
 }
 
@@ -1771,9 +1875,7 @@ function renderDiary(){
   el.innerHTML = filterBar + shown.map(c=>{
     const mood = ['','😢','😔','😐','🙂','😄'][c.mood] || '';
     const subs = (c.subs || []).map(k => subMap[k] ? `<span style="color:${subMap[k].color};font-weight:600">${subMap[k].name}</span>` : k).join(' · ');
-    // 相容舊資料：tags（象限 key）
-    const legacy = !(c.subs||[]).length && (c.tags||[]).length ? c.tags.join(', ') : '';
-    const tagLine = subs || legacy;
+    const tagLine = subs;
     // 當天達成的策略組合
     const syn = synergiesOf(c);
     return `<div class="diary-item">
@@ -2573,6 +2675,7 @@ function importData(input){
 
       // ============ 初始化 ============
       function reloadAppState(){
+        migrateStorage();
         currentSubs = db.getLatestSubs();
         currentScores = quadrantScores(currentSubs);
         renderQuadrants();
@@ -2588,6 +2691,8 @@ function importData(input){
         updateStreak();
         document.getElementById('vision').value = db.getVision();
       }
+      // 明確啟動遷移：首次開啟／舊版資料升級，完成後才建圖表
+      migrateStorage();
       reloadAppState();
       initProfile();
       initVision();
