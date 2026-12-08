@@ -20,6 +20,32 @@
   .vision { text-align:center; font-style:italic; color:#374151; margin-bottom:16px; font-size:14px; }
   .vision input { width:100%; border:none; border-bottom:1px dashed #d1d5db; text-align:center; padding:6px; font-size:14px; outline:none; }
 
+  .pillar-goal { margin-top:8px; padding-top:10px; border-top:1px dashed #e5e7eb; }
+  .pillar-goal-bar { height:6px; border-radius:4px; background:#e5e7eb; overflow:hidden; margin:6px 0; }
+  .pillar-goal-bar > i { display:block; height:100%; border-radius:4px; transition:width .4s; }
+  .pillar-goal-row { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12px; }
+  .pillar-goal-row input { flex:1; accent-color:#0f766e; }
+  .pillar-goal-row .chip { font-size:11px; padding:3px 8px; border-radius:20px; border:1px solid #e5e7eb; cursor:pointer; color:#374151; background:#fff; }
+  .pillar-goal-row .chip.active { background:#ecfdf5; border-color:#0f766e; color:#0f766e; }
+  .pillar-goal-txt { font-size:12px; margin-top:4px; }
+  .pillar-goal-txt.ok { color:#047857; font-weight:600; }
+  .pillar-goal-txt.todo { color:#b45309; }
+
+  /* ===== Header：問候語 + 人生進度 ===== */
+  .header { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .header .hello { font-size:15px; font-weight:700; color:#0f766e; text-align:center; }
+  .header .hello .pct { color:#f97316; }
+  .lifebar { height:10px; border-radius:6px; background:#e5e7eb; overflow:hidden; }
+  .lifebar > i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#0f766e,#22c55e,#f97316); transition:width .4s; }
+  .lifebar-hide { display:none; }
+
+  /* ===== 個人資料 ===== */
+  .prof-field { margin-bottom:12px; }
+  .prof-field label { display:block; font-size:12px; color:#6b7280; margin-bottom:4px; }
+  .prof-field input, .prof-field textarea { width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; font-size:14px; outline:none; }
+  .prof-field input:focus, .prof-field textarea:focus { border-color:#0f766e; }
+  .prof-note { font-size:12px; color:#9ca3af; }
+
   .radar-wrap { display:flex; justify-content:center; }
   canvas { max-width:100%; }
 
@@ -74,7 +100,17 @@
   .diary-item { padding:10px; border-bottom:1px solid #f1f5f9; cursor:pointer; }
   .diary-item:last-child{ border-bottom:none; }
   .diary-item .date { font-size:13px; color:#6b7280; }
-  .diary-item .text { font-size:14px; margin-top:4px; }
+  .diary-item .text { font-size:14px; margin-top:4px; white-space:pre-wrap; word-break:break-word; }
+
+  /* ===== 日記篩選 / 分頁 ===== */
+  .diary-filters { margin-bottom:10px; }
+  .df-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .df-chip { font-size:12px; padding:4px 10px; border-radius:20px; border:1px solid #e5e7eb; color:#6b7280; cursor:pointer; background:#fff; }
+  .df-chip.active { border-color:var(--c,#0f766e); color:var(--c,#0f766e); background:#ecfdf5; font-weight:600; }
+  .df-search { width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:7px 10px; font-size:13px; outline:none; }
+  .df-search:focus { border-color:#0f766e; }
+  .diary-more { text-align:center; font-size:13px; color:#0f766e; font-weight:600; padding:10px; cursor:pointer; border-radius:10px; background:#f0fdfa; margin-top:8px; }
+  .diary-count { text-align:center; font-size:12px; color:#9ca3af; padding-top:8px; }
   .streak { text-align:center; font-size:14px; color:#0f766e; font-weight:600; margin-top:10px; }
   .log { font-size:12px; color:#6b7280; text-align:center; margin-top:8px; }
 
@@ -91,6 +127,21 @@
   .heat-row .heat-label { font-size:12px; font-weight:600; }
   .heat-cell { height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; cursor:pointer; transition:transform .15s; }
   .heat-cell:hover { transform:scale(1.04); }
+  .heat-cell.longpress { outline:2px solid #0f766e; outline-offset:1px; }
+
+  /* ===== 子維度詳情彈窗 ===== */
+  .subdetail-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .subdetail-head .dt { font-size:16px; font-weight:700; }
+  .subdetail-sec { font-size:12px; color:#6b7280; margin:14px 0 6px; font-weight:600; }
+  .subdetail-empty { font-size:13px; color:#9ca3af; }
+  .entry-list { max-height:220px; overflow-y:auto; border:1px solid #f1f5f9; border-radius:10px; }
+  .entry-row { display:flex; justify-content:space-between; padding:7px 10px; font-size:13px; border-bottom:1px solid #f1f5f9; }
+  .entry-row:last-child { border-bottom:none; }
+  .entry-row .ed { color:#374151; }
+  .entry-row .es { font-weight:700; }
+  .phase-step { display:flex; gap:8px; align-items:flex-start; font-size:13px; padding:5px 0; }
+  .phase-step .pdot { width:8px; height:8px; border-radius:50%; margin-top:6px; flex:none; }
+  .chip-row { display:flex; flex-wrap:wrap; gap:6px; }
 
   /* ===== 打卡：子維度標籤 ===== */
   .tag-groups { display:flex; flex-direction:column; gap:6px; margin:10px 0; }
@@ -240,6 +291,15 @@
   .tl-sub { font-size:12px; color:#6b7280; margin-top:3px; }
   .tl-empty { color:#9ca3af; font-size:14px; padding:6px 0; }
 
+  /* ===== 跨象限策略組合 ===== */
+  .synergy-hint { margin:2px 0 6px; }
+  .syn-hit { font-size:12px; padding:6px 10px; border-radius:8px; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; margin-bottom:4px; }
+  .syn-miss { font-size:12px; padding:6px 10px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#b45309; }
+  .syn-xp-row { display:flex; gap:8px; margin:4px 0 10px; }
+  .syn-xp { flex:1; text-align:center; padding:8px 4px; border-radius:10px; background:#f8fafc; }
+  .syn-xp .v { font-size:20px; font-weight:800; color:#1f2937; }
+  .syn-xp .k { font-size:11px; color:#6b7280; margin-top:2px; }
+
   /* ===== 心情 ↔ 象限相關性 ===== */
   .corr-wrap { margin-top:16px; border-top:1px solid #f1f5f9; padding-top:14px; }
   .corr-title { font-size:14px; font-weight:700; margin-bottom:4px; }
@@ -302,6 +362,11 @@
 
     .diary-item { border-bottom-color:#334155; }
     .diary-item .date { color:#94a3b8; }
+    .df-chip { background:#273449; border-color:#334155; color:#94a3b8; }
+    .df-chip.active { background:#134e4a; border-color:var(--c,#2dd4bf); color:var(--c,#5eead4); }
+    .df-search { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    .diary-more { background:#134e4a; color:#5eead4; }
+    .diary-count { color:#64748b; }
 
     .insight { background:#3a2e12; border-color:#78560f; color:#fcd34d; }
     .insight b { color:#fbbf24; }
@@ -347,6 +412,25 @@
     .stale-tip { color:#fbbf24; }
     .goal-set::before { color:#64748b; }
 
+    .pillar-goal { border-top-color:#334155; }
+    .pillar-goal-bar { background:#334155; }
+    .pillar-goal-row .chip { background:#273449; border-color:#334155; color:#cbd5e1; }
+    .pillar-goal-row .chip.active { background:#134e4a; border-color:#2dd4bf; color:#5eead4; }
+    .pillar-goal-txt.ok { color:#6ee7b7; }
+    .pillar-goal-txt.todo { color:#fbbf24; }
+    .prof-field label, .subdetail-sec { color:#94a3b8; }
+    .prof-field input, .prof-field textarea { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    .lifebar { background:#334155; }
+    .entry-list { border-color:#334155; }
+    .entry-row { border-bottom-color:#334155; }
+    .entry-row .ed { color:#cbd5e1; }
+
+    .syn-hit { background:#0f2e26; border-color:#14532d; color:#6ee7b7; }
+    .syn-miss { background:#3a2e12; border-color:#78560f; color:#fcd34d; }
+    .syn-xp { background:#273449; }
+    .syn-xp .v { color:#e2e8f0; }
+    .syn-xp .k { color:#94a3b8; }
+
     .guide { background:linear-gradient(135deg,#0f2e26,#0f172a); border-color:#14532d; }
     .guide-title { color:#5eead4; }
     .guide-desc { color:#94a3b8; }
@@ -357,8 +441,40 @@
 </head>
 <body>
 
+  <!-- 個人資訊（Header） -->
+  <div class="header" id="appHeader">
+    <div class="hello" id="hello"></div>
+    <div class="lifebar" id="lifebar" title="以平均餘命 80 年計算的人生進度"></div>
+  </div>
+
   <h1>生命遊戲框架</h1>
   <div class="sub">Life Game Framework · HUMAN 3.0</div>
+
+  <!-- 個人資料 -->
+  <div class="card">
+    <div class="section-title">我的資料
+      <span class="toggle" onclick="toggleSec('profile')">展開 ▾</span>
+    </div>
+    <div id="profile" class="collapse">
+      <div class="prof-field">
+        <label>名字</label>
+        <input id="profName" placeholder="你的名字" oninput="saveProfileField('name', this.value)">
+      </div>
+      <div class="prof-field">
+        <label>生日</label>
+        <input id="profBirth" type="date" onchange="saveProfileField('birth', this.value)">
+      </div>
+      <div class="prof-field">
+        <label>使命宣言</label>
+        <textarea id="profMission" rows="2" placeholder="我希望為世界帶來…" oninput="saveProfileField('mission', this.value)"></textarea>
+      </div>
+      <div class="prof-field">
+        <label>預期壽命（年）— 用於計算人生進度</label>
+        <input id="profLifeExpect" type="number" min="1" max="150" step="1" placeholder="100" onchange="saveProfileField('lifeExpectancy', this.value)">
+      </div>
+      <div class="prof-note" id="profNote"></div>
+    </div>
+  </div>
 
   <!-- 願景 -->
   <div class="card">
@@ -402,10 +518,13 @@
     </div>
     <!-- 象限失衡提示 -->
     <div class="insight" id="insight"></div>
+    <!-- 子維度目標進度 -->
+    <div class="insight" id="goalSummary" style="display:block;background:transparent;border:none;padding:0"></div>
     <!-- 子維度熱力圖 -->
     <div class="heat-wrap">
       <div class="heat-title">12 子維度熱力圖（點格子可跳到該滑桿）</div>
       <div class="heat-grid" id="heatGrid"></div>
+      <div class="heat-title" style="margin-top:8px;font-size:12px">提示：點格子跳到滑桿 · 長按查看子維度詳情</div>
     </div>
     <button class="btn btn-secondary" style="margin-top:16px" onclick="shareCard()">📸 分享成圖片</button>
   </div>
@@ -426,6 +545,7 @@
       </div>
       <div>今天為哪些子維度做了行動？（可多選）</div>
       <div class="tag-groups" id="tagRow"></div>
+      <div class="synergy-hint" id="synergyHint"></div>
       <div class="habit-wrap" id="habitWrap"></div>
       <div>一句話日記（選填）</div>
       <textarea id="diaryText" rows="2" placeholder="記錄今天的一點…"></textarea>
@@ -455,6 +575,7 @@
       <div id="reviewBox"></div>
       <div id="insightBox"></div>
       <div id="corrBox"></div>
+      <div id="synergyBox"></div>
     </div>
   </div>
 
@@ -575,6 +696,17 @@
   </div>
 
   <div class="log" id="log"></div>
+
+  <!-- 子維度詳情（彈層） -->
+  <div class="modal-mask" id="subModal" onclick="if(event.target===this)closeSubDetail()">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title" id="subModalTitle">子維度詳情</span>
+        <span class="modal-close" onclick="closeSubDetail()">✕</span>
+      </div>
+      <div class="modal-body" id="subModalBody"></div>
+    </div>
+  </div>
 
   <!-- 問題詳情 / 實驗紀錄（彈層） -->
   <div class="modal-mask" id="issueModal" onclick="if(event.target===this)closeIssueModal()">
@@ -934,10 +1066,32 @@ function renderHeatmap(){
       <span class="heat-label" style="color:${q.color}">${q.icon} ${q.name.split(' ')[0]}</span>
       ${q.subs.map(sub => {
         const v = currentSubs[sub.key];
-        return `<div class="heat-cell" style="background:${heatColor(v)}" title="${sub.name}"
-          onclick="jumpToSub('${q.key}','${sub.key}')">${sub.name.split(' / ')[0]}<br>${v}</div>`;
+        return `<div class="heat-cell" data-quad="${q.key}" data-sub="${sub.key}" style="background:${heatColor(v)}" title="${sub.name}（長按看詳情）"
+          onclick="onHeatClick(this)" oncontextmenu="event.preventDefault();openSubDetail(this.dataset.quad,this.dataset.sub)">${sub.name.split(' / ')[0]}<br>${v}</div>`;
       }).join('')}
     </div>`).join('');
+  bindLongPress(grid);
+}
+
+// 長按熱力圖格子 → 開子維度詳情；短按 → 跳到滑桿
+let heatLongPressed = false;
+function onHeatClick(el){
+  if (heatLongPressed) { heatLongPressed = false; return; }
+  jumpToSub(el.dataset.quad, el.dataset.sub);
+}
+function bindLongPress(root){
+  root.querySelectorAll('.heat-cell').forEach(el => {
+    let t = null;
+    const start = () => {
+      heatLongPressed = false;
+      t = setTimeout(() => { heatLongPressed = true; openSubDetail(el.dataset.quad, el.dataset.sub); }, 550);
+    };
+    const cancel = () => { clearTimeout(t); };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', cancel);
+    el.addEventListener('pointerleave', cancel);
+    el.addEventListener('pointercancel', cancel);
+  });
 }
 
 // 點熱力圖格子：展開對應象限並滾動定位
@@ -956,20 +1110,21 @@ function renderQuadrants(){
   const wrap = document.getElementById('quadrantList');
   wrap.innerHTML = QUADRANTS.map(q => {
     const rows = q.subs.map(sub => `
-      <div class="sub-row">
-        <div class="row-head">
+      <div class="sub-row" id="subrow-${q.key}-${sub.key}">
+        <div class="row-head" onclick="openSubDetail('${q.key}','${sub.key}')">
           <span class="sub-name">${sub.name}</span>
           <span class="score" id="sub-${q.key}-${sub.key}-val" style="color:${q.color}">${currentSubs[sub.key]}</span>
         </div>
         <input type="range" min="1" max="10" value="${currentSubs[sub.key]}"
           style="accent-color:${q.color}"
           oninput="setSub('${q.key}','${sub.key}',this.value)">
+        <div class="pillar-goal" data-goal="${sub.key}"></div>
       </div>`).join('');
     const goal = db.getGoals()[q.key];
     const goalRow = `
       <div class="sub-row goal-set">
         <div class="row-head">
-          <span class="sub-name">目標分</span>
+          <span class="sub-name">象限目標分（虛線圈）</span>
           <span class="score" id="goal-${q.key}-val" style="color:#94a3b8">${goal != null ? goal : '—'}</span>
         </div>
         <input type="range" min="1" max="10" value="${goal != null ? goal : 5}"
@@ -988,6 +1143,70 @@ function renderQuadrants(){
         <div class="quad-body">${rows}${goalRow}</div>
       </div>`;
   }).join('');
+  renderPillarGoals();
+}
+
+// ============ 子維度目標（以行動次數計算，雷達圖下方結論）============
+// 目標：在近 30 天內為該子維度累計 N 次行動（打卡或習慣）
+const PILLAR_GOAL_PRESETS = [3, 5, 10, 15];
+function subActionDates(subKey){
+  const out = new Set();
+  db.getCheckins().forEach(c => { if ((c.subs||[]).includes(subKey)) out.add(c.date); });
+  return out;
+}
+// 近 N 天內有行動的「天數」
+function recentActionCount(subKey, days = 30){
+  const d = new Date(); d.setDate(d.getDate() - (days - 1));
+  const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return [...subActionDates(subKey)].filter(x => x >= since).length;
+}
+function setPillarGoal(subKey, v){
+  const g = db.get('subGoals', {});
+  if (v == null) delete g[subKey]; else g[subKey] = Number(v);
+  db.set('subGoals', g);
+  renderPillarGoals();
+}
+function renderPillarGoals(){
+  const g = db.get('subGoals', {});
+  document.querySelectorAll('.pillar-goal').forEach(el => {
+    const subKey = el.dataset.goal;
+    let q; QUADRANTS.forEach(x => x.subs.forEach(s => { if (s.key === subKey) q = x; }));
+    const goal = g[subKey] || 0;
+    const cnt = recentActionCount(subKey);
+    const pct = goal > 0 ? Math.min(100, Math.round(cnt / goal * 100)) : 0;
+    let txt, cls;
+    if (!goal) { txt = `近 30 天行動 ${cnt} 次 · 設定目標 →`; cls = ''; }
+    else if (cnt >= goal) { txt = `✅ 達標！近 30 天 ${cnt} / ${goal} 次`; cls = 'ok'; }
+    else { txt = `距 ${goal} 次還需 ${goal - cnt} 次（目前 ${cnt}）`; cls = 'todo'; }
+    el.innerHTML = `
+      <div class="pillar-goal-bar"><i style="width:${pct}%;background:${q.color}"></i></div>
+      <div class="pillar-goal-row">
+        ${PILLAR_GOAL_PRESETS.map(n => `<span class="chip ${goal===n?'active':''}" onclick="setPillarGoal('${subKey}',${n})">${n}次</span>`).join('')}
+        ${goal ? `<span class="chip" style="color:#9ca3af" onclick="setPillarGoal('${subKey}',null)">清除</span>` : ''}
+      </div>
+      <div class="pillar-goal-txt ${cls}">${txt}</div>`;
+  });
+  renderGoalSummary();
+}
+function renderGoalSummary(){
+  const el = document.getElementById('goalSummary');
+  if(!el) return;
+  const g = db.get('subGoals', {});
+  const items = Object.keys(g).filter(k => g[k] > 0).map(k => {
+    let q, sub; QUADRANTS.forEach(x => x.subs.forEach(s => { if (s.key === k) { q = x; sub = s; } }));
+    return { q, sub, goal: g[k], cnt: recentActionCount(k) };
+  });
+  if (!items.length) { el.innerHTML = ''; return; }
+  const done = items.filter(i => i.cnt >= i.goal).length;
+  el.innerHTML = items.map(i => {
+    const val = currentSubs[i.sub.key];
+    const ok = i.cnt >= i.goal;
+    return `<div class="insight-row" style="cursor:pointer" onclick="openSubDetail('${i.q.key}','${i.sub.key}')">
+      <span class="k" style="color:${i.q.color};width:96px">${i.sub.name.split(' / ')[0]}</span>
+      <span class="bar-wrap"><span class="bar" style="width:${Math.min(100,i.cnt/i.goal*100)}%;background:${ok?'#16a34a':i.q.color}"></span></span>
+      <span style="width:70px;text-align:right;font-size:12px;color:#6b7280">${i.cnt}/${i.goal}${ok?' ✅':''}</span>
+    </div>`;
+  }).join('') + `<div style="font-size:12px;color:#9ca3af;margin-top:6px">近 30 天 · 已達標 ${done}/${items.length} 個子維度</div>`;
 }
 
 function toggleQuad(key){
@@ -1105,6 +1324,7 @@ function toggleSubTag(el){
   const t = el.dataset.sub;
   if(selectedSubTags.has(t)){ selectedSubTags.delete(t); el.classList.remove('selected'); }
   else { selectedSubTags.add(t); el.classList.add('selected'); }
+  renderSynergyPreview();
 }
 function saveCheckin(){
   const entry = document.getElementById('diaryText').value;
@@ -1120,6 +1340,7 @@ function saveCheckin(){
   document.querySelectorAll('.mood').forEach(el=>el.classList.remove('selected'));
   document.querySelectorAll('.tag.sub-tag').forEach(el=>el.classList.remove('selected'));
   renderHabits();
+  renderSynergyPreview();
   updateStreak();
   renderDiary();
   renderTrend();
@@ -1207,7 +1428,7 @@ function renderReview(){
   const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const weekCk = cks.filter(c => c.date >= since);
   const weekAss = ass.filter(a => a.date >= since);
-  if (!ass.length && !cks.length) { box.innerHTML = '<div class="review-empty">還沒有資料，先打一次卡或保存一次評分吧。</div>'; renderMoodCorrelation(); return; }
+  if (!ass.length && !cks.length) { box.innerHTML = '<div class="review-empty">還沒有資料，先打一次卡或保存一次評分吧。</div>'; renderMoodCorrelation(); renderSynergyReport(); return; }
 
   // 本週各象限平均（取自 fallback：最新 assessment）
   const latest = ass.length ? ass[ass.length-1] : null;
@@ -1247,6 +1468,7 @@ function renderReview(){
     <div class="insight" style="margin-top:10px">${experiment}</div>`;
   renderInsights();
   renderMoodCorrelation();
+  renderSynergyReport();
 }
 
 // ============ 心情 ↔ 象限相關性 ============
@@ -1322,6 +1544,101 @@ function renderMoodCorrelation(){
       </div>`;
     }).join('')}
     <div class="insight" style="margin-top:10px;${adviceCls}">${advice}</div>
+  </div>`;
+}
+
+// ============ 跨象限聯動（策略組合）============
+// 概念：單一象限的行動只能推動自己；同時服務多個象限的「組合」能產生額外加乘。
+// 判定窗口：同一天打卡勾選的標籤中，若涵蓋多個象限即視為一組策略。
+const SYNERGIES = [
+  { quads:['body','spirit'], xp:2, name:'身心共振', hint:'運動／睡眠 搭配 冥想／價值觀反思' },
+  { quads:['mind','body'],   xp:2, name:'心身同頻', hint:'學習／專注 搭配 運動／飲食' },
+  { quads:['mind','voc'],    xp:2, name:'學以致用', hint:'學習／專注 搭配 產出／專業技能' },
+  { quads:['spirit','voc'],  xp:2, name:'意義驅動', hint:'價值觀／意義 搭配 產出／財務' },
+  { quads:['mind','spirit'], xp:1, name:'內外一致', hint:'反思／情緒調節 搭配 冥想／意義' },
+  { quads:['body','voc'],    xp:1, name:'體力即生產力', hint:'體能／恢復 搭配 專業技能／產出' },
+];
+// 當天打卡涵蓋的象限集合
+function quadsOfCheckin(c){
+  const set = new Set();
+  QUADRANTS.forEach(q => { if (q.subs.some(s => (c.subs || []).includes(s.key))) set.add(q.key); });
+  return [...set];
+}
+// 找出某天達成的聯動組合
+function synergiesOf(c){
+  const qs = quadsOfCheckin(c);
+  return SYNERGIES.filter(s => s.quads.every(q => qs.includes(q)));
+}
+// 累計 XP 與組合統計（可限定近 N 天）
+function synergyStats(days){
+  let cks = db.getCheckins();
+  if (days) {
+    const d = new Date(); d.setDate(d.getDate() - (days - 1));
+    const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    cks = cks.filter(c => c.date >= since);
+  }
+  const hit = {}; // 組合名 → 次數
+  let xp = 0, comboDays = 0;
+  cks.forEach(c => {
+    const ss = synergiesOf(c);
+    if (ss.length) comboDays++;
+    ss.forEach(s => { xp += s.xp; hit[s.name] = (hit[s.name] || 0) + 1; });
+  });
+  // 單獨行動的基礎 XP：每個勾選的象限 +1（讓對比看得出組合的價值）
+  const baseXp = cks.reduce((a, c) => a + quadsOfCheckin(c).length, 0);
+  return { xp, baseXp, total: xp + baseXp, comboDays, days: cks.length, hit };
+}
+
+// 今日打卡的即時組合提示（勾選標籤時出現）
+function renderSynergyPreview(){
+  const el = document.getElementById('synergyHint');
+  if(!el) return;
+  const qs = new Set();
+  QUADRANTS.forEach(q => { if (q.subs.some(s => selectedSubTags.has(s.key))) qs.add(q.key); });
+  const arr = [...qs];
+  const active = SYNERGIES.filter(s => s.quads.every(q => arr.includes(q)));
+  const missing = SYNERGIES.filter(s => !s.quads.every(q => arr.includes(q)) && s.quads.some(q => arr.includes(q)))
+    .sort((a, b) => b.quads.filter(q => arr.includes(q)).length - a.quads.filter(q => arr.includes(q)).length);
+  if (!active.length && !missing.length) { el.innerHTML = ''; return; }
+  const nameOf = k => QUADRANTS.find(x => x.key === k);
+  let html = '';
+  if (active.length) {
+    html += active.map(s => `<div class="syn-hit">✨ 組合達成：<b>${s.name}</b>（${s.quads.map(q => nameOf(q).icon).join(' + ')}）+${s.xp} XP</div>`).join('');
+  }
+  if (!active.length && missing.length) {
+    const s = missing[0];
+    const lack = s.quads.filter(q => !arr.includes(q)).map(q => nameOf(q).name);
+    html += `<div class="syn-miss">再勾一個「${lack.join(' / ')}」就組成 <b>${s.name}</b>（+${s.xp} XP）</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// 每週複盤區塊：組合里程碑與各組合命中次數
+function renderSynergyReport(){
+  const el = document.getElementById('synergyBox');
+  if(!el) return;
+  const week = synergyStats(7);
+  const all = synergyStats(null);
+  if (!all.days) { el.innerHTML = ''; return; }
+  const nameOf = k => QUADRANTS.find(x => x.key === k);
+  const hitted = Object.keys(all.hit).sort((a, b) => all.hit[b] - all.hit[a]);
+  el.innerHTML = `<div class="corr-wrap">
+    <div class="corr-title">🔗 跨象限策略組合</div>
+    <div class="corr-hint">同一天同時服務兩個象限，就觸發聯動加乘 XP。組合越多，越不容易「單邊失衡」。</div>
+    <div class="syn-xp-row">
+      <div class="syn-xp"><div class="v">${all.total}</div><div class="k">累計 XP</div></div>
+      <div class="syn-xp"><div class="v" style="color:#0f766e">${week.xp}</div><div class="k">本週組合 XP</div></div>
+      <div class="syn-xp"><div class="v">${all.comboDays}</div><div class="k">組合打卡天數</div></div>
+    </div>
+    ${hitted.length ? hitted.map(n => {
+      const s = SYNERGIES.find(x => x.name === n);
+      return `<div class="insight-row" style="background:transparent;padding:4px 0">
+        <span class="k" style="width:110px">${s.quads.map(q => nameOf(q).icon).join('+')} ${n}</span>
+        <span class="bar-wrap"><span class="bar" style="width:${Math.min(100, all.hit[n] / all.comboDays * 100)}%;background:#0f766e"></span></span>
+        <span style="width:52px;text-align:right;font-size:12px;color:#6b7280">${all.hit[n]} 次</span>
+      </div>`;
+    }).join('') : '<div class="corr-hint" style="margin:0">還沒有組成任何組合。試著在同一天勾選兩個不同象限的標籤，例如「運動 + 冥想」。</div>'}
+    <div class="corr-hint" style="margin-top:8px;margin-bottom:0">💡 組合靈感：${SYNERGIES.slice(0, 3).map(s => `<b>${s.name}</b>（${s.hint}）`).join(' / ')}</div>
   </div>`;
 }
 
@@ -1415,25 +1732,82 @@ function drawSnapshot(){
 
 // ============ 日記列表 ============
 function renderDiary(){
-  const list = db.getCheckins().slice().reverse();
   const el = document.getElementById('diaryList');
-  if(list.length===0){ el.innerHTML='<div style="color:#9ca3af;font-size:14px">尚無日記</div>'; return; }
+  const all = db.getCheckins().slice().reverse();
+  if(!all.length){ el.innerHTML='<div style="color:#9ca3af;font-size:14px">尚無日記</div>'; return; }
   // 子維度 key → {name, color} 查表
   const subMap = {};
   QUADRANTS.forEach(q => q.subs.forEach(sub => { subMap[sub.key] = { name: sub.name.split(' / ')[0], color: q.color }; }));
-  el.innerHTML = list.map(c=>{
+  // 篩選：全部 / 有寫日記 / 含特定象限行動
+  const f = diaryFilter;
+  let list = all;
+  if (f.mode === 'entry') list = all.filter(c => (c.entry || '').trim());
+  else if (f.mode === 'quad' && f.quad) {
+    const q = QUADRANTS.find(x => x.key === f.quad);
+    const keys = new Set(q.subs.map(s => s.key));
+    list = all.filter(c => (c.subs || []).some(k => keys.has(k)));
+  }
+  if (f.q) {
+    const kw = f.q.toLowerCase();
+    list = list.filter(c => {
+      const subNames = (c.subs || []).map(k => subMap[k] ? subMap[k].name : k).join(' ');
+      return (c.entry || '').toLowerCase().includes(kw) || c.date.includes(kw) || subNames.toLowerCase().includes(kw);
+    });
+  }
+  const shown = list.slice(0, diaryLimit);
+  const filterBar = `
+    <div class="diary-filters">
+      <div class="df-chips">
+        <span class="df-chip ${f.mode==='all'?'active':''}" onclick="setDiaryFilter('all')">全部 ${all.length}</span>
+        <span class="df-chip ${f.mode==='entry'?'active':''}" onclick="setDiaryFilter('entry')">有寫日記</span>
+        ${QUADRANTS.map(q => `<span class="df-chip ${f.mode==='quad'&&f.quad===q.key?'active':''}" style="--c:${q.color}" onclick="setDiaryFilter('quad','${q.key}')">${q.icon}</span>`).join('')}
+      </div>
+      <input class="df-search" placeholder="搜尋日記 / 日期…" value="${escapeHtml(f.q || '')}" oninput="setDiaryQuery(this.value)">
+    </div>`;
+  if (!list.length) {
+    el.innerHTML = filterBar + '<div style="color:#9ca3af;font-size:14px">沒有符合條件的紀錄</div>';
+    return;
+  }
+  el.innerHTML = filterBar + shown.map(c=>{
     const mood = ['','😢','😔','😐','🙂','😄'][c.mood] || '';
     const subs = (c.subs || []).map(k => subMap[k] ? `<span style="color:${subMap[k].color};font-weight:600">${subMap[k].name}</span>` : k).join(' · ');
     // 相容舊資料：tags（象限 key）
     const legacy = !(c.subs||[]).length && (c.tags||[]).length ? c.tags.join(', ') : '';
     const tagLine = subs || legacy;
+    // 當天達成的策略組合
+    const syn = synergiesOf(c);
     return `<div class="diary-item">
-      <div class="date">${c.date} ${mood}</div>
-      <div class="text">${c.entry || '(未填日記)'}</div>
+      <div class="date">${c.date} ${mood}${syn.length ? ` <span style="color:#0f766e;font-size:11px">🔗 ${syn.map(s=>s.name).join('、')} +${syn.reduce((a,s)=>a+s.xp,0)}XP</span>` : ''}</div>
+      <div class="text">${escapeHtml(c.entry || '(未填日記)')}</div>
       ${tagLine ? `<div style="font-size:11px;color:#9ca3af;margin-top:2px">${tagLine}</div>` : ''}
     </div>`;
-  }).join('');
+  }).join('')
+    + (list.length > shown.length
+      ? `<div class="diary-more" onclick="loadMoreDiary()">載入更多（還有 ${list.length - shown.length} 筆）▾</div>`
+      : `<div class="diary-count">共 ${list.length} 筆${f.mode!=='all'||f.q?'（篩選後）':''}</div>`);
 }
+
+// 日記篩選 / 分頁狀態
+let diaryFilter = { mode:'all', quad:null, q:'' };
+let diaryLimit = 12;
+function setDiaryFilter(mode, quad){
+  if (mode === diaryFilter.mode && (!quad || quad === diaryFilter.quad)) { mode = 'all'; quad = null; }
+  diaryFilter = { ...diaryFilter, mode, quad: quad || null };
+  diaryLimit = 12;
+  renderDiary();
+}
+let diaryQueryTimer = null;
+function setDiaryQuery(v){
+  clearTimeout(diaryQueryTimer);
+  diaryQueryTimer = setTimeout(() => {
+    diaryFilter.q = v;
+    diaryLimit = 12;
+    renderDiary();
+    const inp = document.querySelector('.df-search');
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }, 250);
+}
+function loadMoreDiary(){ diaryLimit += 12; renderDiary(); }
 
 // ============ 里程碑（連続打卡嶽章） ============
 const BADGES = [
@@ -1770,6 +2144,133 @@ function importData(input){
         el.innerHTML = html;
       }
 
+      // ============ 個人資料 / Header 人生進度 ============
+      // 預期壽命可設定（預設 100 年），用來計算人生進度百分比
+      const DEFAULT_LIFE_EXPECTANCY = 100;
+      function lifeExpectancy(){
+        const v = Number(getProfile().lifeExpectancy);
+        return v > 0 && isFinite(v) ? Math.min(150, Math.max(1, v)) : DEFAULT_LIFE_EXPECTANCY;
+      }
+      function getProfile(){ return db.get('profile', { name:'', birth:'', mission:'' }); }
+      function ageInfo(){
+        const p = getProfile();
+        if(!p.birth) return null;
+        const b = new Date(p.birth + 'T00:00:00');
+        if(isNaN(b.getTime())) return null;
+        const now = new Date();
+        const ms = now - b;
+        if(ms < 0) return null;
+        const years = ms / (365.2425 * 24 * 3600 * 1000);
+        return { years, age: Math.floor(years), pct: Math.min(100, years / lifeExpectancy() * 100) };
+      }
+      function renderHeader(){
+        const p = getProfile();
+        const hello = document.getElementById('hello');
+        const bar = document.getElementById('lifebar');
+        const info = ageInfo();
+        const name = (p.name || '').trim();
+        if(!name && !info){
+          hello.textContent = '👋 在「我的資料」填入名字與生日，開啟你的人生儀表板';
+          bar.classList.add('lifebar-hide');
+          return;
+        }
+        const parts = [];
+        parts.push(name ? `Hi, ${escapeHtml(name)}` : 'Hi');
+        if(info) parts.push(`${info.age} 歲 · 人生進度 <span class="pct">${Math.floor(info.pct)}%</span>`);
+        hello.innerHTML = parts.join(' · ');
+        if(info){
+          bar.classList.remove('lifebar-hide');
+          bar.innerHTML = `<i style="width:${info.pct.toFixed(1)}%"></i>`;
+          bar.title = `已度過 ${info.years.toFixed(1)} 年 / 以 ${lifeExpectancy()} 年計`;
+        } else {
+          bar.classList.add('lifebar-hide');
+        }
+      }
+      function saveProfileField(key, val){
+        const p = getProfile();
+        p[key] = val;
+        db.set('profile', p);
+        renderHeader();
+        renderProfileNote();
+      }
+      function renderProfileNote(){
+        const p = getProfile();
+        const note = document.getElementById('profNote');
+        if(!note) return;
+        const info = ageInfo();
+        if(info) note.textContent = `已走過 ${info.years.toFixed(1)} 年人生（約 ${Math.round(info.years * 365.25)} 天），還有 ${Math.max(0, lifeExpectancy() - info.age)} 年可以好好活（以 ${lifeExpectancy()} 年計）。`;
+        else if(p.birth) note.textContent = '生日格式無法解析，請重新選擇。';
+        else note.textContent = '填入生日後，標題會顯示你的年齡與人生進度。';
+        void p.mission;
+      }
+      function initProfile(){
+        const p = getProfile();
+        document.getElementById('profName').value = p.name || '';
+        document.getElementById('profBirth').value = p.birth || '';
+        document.getElementById('profMission').value = p.mission || '';
+        document.getElementById('profLifeExpect').value = p.lifeExpectancy || '';
+        renderHeader();
+        renderProfileNote();
+      }
+
+      // ============ 子維度詳情（長按或點名稱） ============
+      function subScoreHistory(subKey){
+        // 從所有 assessment 中抽出該子維度的分數序列
+        return db.getAssessments()
+          .map(a => ({ date: a.date, val: a.subs[subKey] }))
+          .filter(x => x.val != null);
+      }
+      function openSubDetail(quadKey, subKey){
+        const q = QUADRANTS.find(x => x.key === quadKey);
+        const sub = q.subs.find(s => s.key === subKey);
+        if(!sub) return;
+        document.getElementById('subModalTitle').innerHTML = `<span style="color:${q.color}">${q.icon} ${sub.name}</span>`;
+        const hist = subScoreHistory(subKey);
+        const val = currentSubs[subKey];
+        const goal = db.get('subGoals', {})[subKey] || 0;
+        const actions = subActionDates(subKey);
+        const actionDays = [...actions].sort().reverse();
+        // 分數變化歷程
+        const histHtml = hist.length
+          ? `<div class="entry-list">${hist.slice().reverse().map(h => `<div class="entry-row"><span class="ed">${h.date}</span><span class="es" style="color:${q.color}">${h.val}</span></div>`).join('')}</div>`
+          : '<div class="subdetail-empty">還沒有評分紀錄，先到「四象限評分」保存一次。</div>';
+        // 行動日歷程
+        const actHtml = actionDays.length
+          ? `<div class="entry-list">${actionDays.map(d => `<div class="entry-row"><span class="ed">${d}</span><span class="es" style="color:${q.color}">有行動</span></div>`).join('')}</div>`
+          : '<div class="subdetail-empty">還沒有為此子維度打過卡。</div>';
+        // 相關徽章
+        const s = currentStreak();
+        const chips = BADGES.map(b => {
+          const on = s >= b.days;
+          return `<span class="chip" style="font-size:11px;padding:4px 9px;border-radius:20px;border:1px solid ${on?q.color:'#e5e7eb'};color:${on?q.color:'#9ca3af'};background:${on?'rgba(0,0,0,0)':'transparent'}">${b.ico} ${b.nm} ${b.days}天</span>`;
+        }).join('');
+        // 相關習慣
+        const relHabits = db.getHabits().filter(h => h.sub === subKey || (h.quad === quadKey && !h.sub));
+        const habitHtml = relHabits.length
+          ? relHabits.map(h => `<div class="entry-row"><span class="ed">${escapeHtml(h.text)}</span><span class="es" style="color:${h.active?q.color:'#9ca3af'}">${h.active?'啟用中':'已停用'}</span></div>`).join('')
+          : '<div class="subdetail-empty">尚無關聯習慣</div>';
+        const goalTxt = goal ? `近 30 天 ${recentActionCount(subKey)} / ${goal} 次${recentActionCount(subKey) >= goal ? ' ✅ 已達標' : ''}` : '未設定目標';
+        document.getElementById('subModalBody').innerHTML = `
+          <div style="display:flex;gap:16px;margin-bottom:6px">
+            <div><div class="subdetail-sec" style="margin:0">目前分數</div><div style="font-size:30px;font-weight:800;color:${q.color}">${val}</div></div>
+            <div><div class="subdetail-sec" style="margin:0">行動日</div><div style="font-size:30px;font-weight:800;color:${q.color}">${actions.size}</div></div>
+            <div><div class="subdetail-sec" style="margin:0">評分次數</div><div style="font-size:30px;font-weight:800;color:${q.color}">${hist.length}</div></div>
+          </div>
+          <div class="chip-row" style="margin-bottom:6px">
+            <span class="chip">🎯 ${goalTxt}</span>
+          </div>
+          <div class="subdetail-sec">📈 分數變化（新 → 舊）</div>
+          ${histHtml}
+          <div class="subdetail-sec">📅 行動日（新 → 舊）</div>
+          ${actHtml}
+          <div class="subdetail-sec">🏅 相關徽章</div>
+          <div class="chip-row">${chips}</div>
+          <div class="subdetail-sec">🔁 相關習慣</div>
+          ${habitHtml}`;
+        document.getElementById('subModal').classList.add('open');
+      }
+      function closeSubDetail(){ document.getElementById('subModal').classList.remove('open'); }
+
       // ============ 問題詳情 / 實驗紀錄 ============
       let activeIssueId = null;
       function openIssueModal(id){
@@ -2088,7 +2589,13 @@ function importData(input){
         document.getElementById('vision').value = db.getVision();
       }
       reloadAppState();
+      initProfile();
       initVision();
+      renderSynergyPreview();
+      // 保存評分／打卡後，子維度目標進度須重算
+      const _saveScores = saveScores, _saveCheckin = saveCheckin;
+      saveScores = function(){ _saveScores.apply(this, arguments); renderPillarGoals(); };
+      saveCheckin = function(){ _saveCheckin.apply(this, arguments); renderPillarGoals(); };
       renderTagGroups();
       renderIssueQuads();
       renderHabitList();
