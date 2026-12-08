@@ -464,6 +464,15 @@
   </div>
 
 <script>
+// 全域錯誤兜底：渲染出錯時不要白屏，並提示使用者資料還在
+window.addEventListener('error', (e) => {
+  console.error('未捕捉錯誤：', e.error || e.message);
+  try { log('⚠️ 發生錯誤，但你的資料仍在。請重新整理；如持續發生請先匯出備份。'); } catch(_){}
+});
+window.addEventListener('unhandledrejection', (e) => {
+  console.error('未處理的 Promise 錯誤：', e.reason);
+});
+
 // ============================================================
 // 資料服務層（Data Service Layer）
 // 現在用 LocalStorage，未來換 Supabase 只改這裡，畫面不動
@@ -471,10 +480,24 @@
 const db = {
   get(key, def) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
-    catch(e){ return def; }
+    catch(e){ console.warn('讀取資料失敗：', key, e); return def; }
   },
   set(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
+    try { localStorage.setItem(key, JSON.stringify(val)); }
+    catch(e){
+      // 容量爆滿或私覽模式：提示使用者並保留記憶體中的結果不丟資料
+      console.error('儲存失敗：', key, e);
+      try { log('⚠️ 儲存失敗（可能空間不足或私覽模式），請先匯出備份'); } catch(_){}
+      throw e;
+    }
+  },
+  // 產生唯一整數 id（避免同毫秒 Date.now() 撞號；單調遞增，跨刷新也安全）
+  uid(){
+    const now = Date.now();
+    const prev = Number(db._lastId) || 0;
+    const next = now > prev ? now : prev + 1;
+    db._lastId = next;
+    return next;
   },
   // 評分
   // 評分：scores 是四象限分（由子維度平均算出），subs 是各子維度原始分
@@ -487,7 +510,11 @@ const db = {
   },
   saveAssessment(scores, subs) {
     const all = this.get('assessments', []);
-    all.push({ date: today(), scores, subs });
+    // 同一天再存一次評分就覆蓋，避免趨勢/快照出現同日重複點
+    const idx = all.findIndex(a => a.date === today());
+    const rec = { date: today(), scores, subs };
+    if(idx >= 0) all[idx] = rec;
+    else all.push(rec);
     this.set('assessments', all);
     return all;
   },
@@ -496,7 +523,10 @@ const db = {
   getCheckins() { return this.get('checkins', []); },
   saveCheckin(data) {
     const all = this.get('checkins', []);
-    all.push(data);
+    // 同一天只保留一筆（每日打卡語意）：已存在則覆蓋，否則新增
+    const idx = all.findIndex(c => c.date === data.date);
+    if(idx >= 0) all[idx] = data;
+    else all.push(data);
     this.set('checkins', all);
     return all;
   },
@@ -510,7 +540,7 @@ const db = {
   getHabits(){ return this.get('habits', []); },
   addHabit(h){
     const all = this.getHabits();
-    all.unshift({ id: Date.now(), created: today(), active: true, ...h });
+    all.unshift({ id: this.uid(), created: today(), active: true, ...h });
     this.set('habits', all); return all;
   },
   updateHabit(id, patch){
@@ -523,7 +553,7 @@ const db = {
   getIssues(){ return this.get('issues', []); },
   addIssue(text, quad){
     const all = this.getIssues();
-    all.unshift({ id: Date.now(), text, done: false, created: today(), experiment: '', quad: quad || null, experiments: [] });
+    all.unshift({ id: this.uid(), text, done: false, created: today(), experiment: '', quad: quad || null, experiments: [] });
     this.set('issues', all); return all;
   },
   updateIssue(id, patch){
@@ -535,7 +565,7 @@ const db = {
   // 結論可標記 verdict：'effective' / 'ineffective' / 'pending'
   addExperiment(issueId, exp){
     const all = this.getIssues().map(it => it.id === issueId
-      ? { ...it, experiments: [ { id: Date.now(), date: today(), verdict: '', ...exp }, ...(it.experiments || []) ] }
+      ? { ...it, experiments: [ { id: this.uid(), date: today(), verdict: '', ...exp }, ...(it.experiments || []) ] }
       : it);
     this.set('issues', all); return all;
   },
@@ -1322,7 +1352,15 @@ function importData(input){
     let data;
     try { data = JSON.parse(reader.result); }
     catch(e){ log('❌ 檔案不是有效的 JSON'); return; }
-    db.importAll(data);
+    if(!data || typeof data !== 'object' || Array.isArray(data)){ log('❌ 備份格式不正確'); return; }
+    // 驗證：只接受物件，且各欄位型別正確才匯入（避免壞檔弄錯資料）
+    const arrayKeys = ['assessments','checkins','issues','habits'];
+    for(const k of arrayKeys){
+      if(data[k] !== undefined && !Array.isArray(data[k])){ log(`❌ 備份的 ${k} 格式不正確`); return; }
+    }
+    if(data.vision !== undefined && typeof data.vision !== 'string'){ log('❌ 備份的願景格式不正確'); return; }
+    try { db.importAll(data); }
+    catch(e){ log('❌ 匯入失敗（資料可能過大或損壞）'); return; }
     reloadAppState();
     log('✅ 已匯入備份');
   };
