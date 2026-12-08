@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# 本機備份 / 暫存
+backup*/
+*.bak
+
+# 測試暫存
+.test/
