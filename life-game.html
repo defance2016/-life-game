@@ -100,7 +100,17 @@
   .diary-item { padding:10px; border-bottom:1px solid #f1f5f9; cursor:pointer; }
   .diary-item:last-child{ border-bottom:none; }
   .diary-item .date { font-size:13px; color:#6b7280; }
-  .diary-item .text { font-size:14px; margin-top:4px; }
+  .diary-item .text { font-size:14px; margin-top:4px; white-space:pre-wrap; word-break:break-word; }
+
+  /* ===== 日記篩選 / 分頁 ===== */
+  .diary-filters { margin-bottom:10px; }
+  .df-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .df-chip { font-size:12px; padding:4px 10px; border-radius:20px; border:1px solid #e5e7eb; color:#6b7280; cursor:pointer; background:#fff; }
+  .df-chip.active { border-color:var(--c,#0f766e); color:var(--c,#0f766e); background:#ecfdf5; font-weight:600; }
+  .df-search { width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:7px 10px; font-size:13px; outline:none; }
+  .df-search:focus { border-color:#0f766e; }
+  .diary-more { text-align:center; font-size:13px; color:#0f766e; font-weight:600; padding:10px; cursor:pointer; border-radius:10px; background:#f0fdfa; margin-top:8px; }
+  .diary-count { text-align:center; font-size:12px; color:#9ca3af; padding-top:8px; }
   .streak { text-align:center; font-size:14px; color:#0f766e; font-weight:600; margin-top:10px; }
   .log { font-size:12px; color:#6b7280; text-align:center; margin-top:8px; }
 
@@ -352,6 +362,11 @@
 
     .diary-item { border-bottom-color:#334155; }
     .diary-item .date { color:#94a3b8; }
+    .df-chip { background:#273449; border-color:#334155; color:#94a3b8; }
+    .df-chip.active { background:#134e4a; border-color:var(--c,#2dd4bf); color:var(--c,#5eead4); }
+    .df-search { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    .diary-more { background:#134e4a; color:#5eead4; }
+    .diary-count { color:#64748b; }
 
     .insight { background:#3a2e12; border-color:#78560f; color:#fcd34d; }
     .insight b { color:#fbbf24; }
@@ -1713,25 +1728,82 @@ function drawSnapshot(){
 
 // ============ 日記列表 ============
 function renderDiary(){
-  const list = db.getCheckins().slice().reverse();
   const el = document.getElementById('diaryList');
-  if(list.length===0){ el.innerHTML='<div style="color:#9ca3af;font-size:14px">尚無日記</div>'; return; }
+  const all = db.getCheckins().slice().reverse();
+  if(!all.length){ el.innerHTML='<div style="color:#9ca3af;font-size:14px">尚無日記</div>'; return; }
   // 子維度 key → {name, color} 查表
   const subMap = {};
   QUADRANTS.forEach(q => q.subs.forEach(sub => { subMap[sub.key] = { name: sub.name.split(' / ')[0], color: q.color }; }));
-  el.innerHTML = list.map(c=>{
+  // 篩選：全部 / 有寫日記 / 含特定象限行動
+  const f = diaryFilter;
+  let list = all;
+  if (f.mode === 'entry') list = all.filter(c => (c.entry || '').trim());
+  else if (f.mode === 'quad' && f.quad) {
+    const q = QUADRANTS.find(x => x.key === f.quad);
+    const keys = new Set(q.subs.map(s => s.key));
+    list = all.filter(c => (c.subs || []).some(k => keys.has(k)));
+  }
+  if (f.q) {
+    const kw = f.q.toLowerCase();
+    list = list.filter(c => {
+      const subNames = (c.subs || []).map(k => subMap[k] ? subMap[k].name : k).join(' ');
+      return (c.entry || '').toLowerCase().includes(kw) || c.date.includes(kw) || subNames.toLowerCase().includes(kw);
+    });
+  }
+  const shown = list.slice(0, diaryLimit);
+  const filterBar = `
+    <div class="diary-filters">
+      <div class="df-chips">
+        <span class="df-chip ${f.mode==='all'?'active':''}" onclick="setDiaryFilter('all')">全部 ${all.length}</span>
+        <span class="df-chip ${f.mode==='entry'?'active':''}" onclick="setDiaryFilter('entry')">有寫日記</span>
+        ${QUADRANTS.map(q => `<span class="df-chip ${f.mode==='quad'&&f.quad===q.key?'active':''}" style="--c:${q.color}" onclick="setDiaryFilter('quad','${q.key}')">${q.icon}</span>`).join('')}
+      </div>
+      <input class="df-search" placeholder="搜尋日記 / 日期…" value="${escapeHtml(f.q || '')}" oninput="setDiaryQuery(this.value)">
+    </div>`;
+  if (!list.length) {
+    el.innerHTML = filterBar + '<div style="color:#9ca3af;font-size:14px">沒有符合條件的紀錄</div>';
+    return;
+  }
+  el.innerHTML = filterBar + shown.map(c=>{
     const mood = ['','😢','😔','😐','🙂','😄'][c.mood] || '';
     const subs = (c.subs || []).map(k => subMap[k] ? `<span style="color:${subMap[k].color};font-weight:600">${subMap[k].name}</span>` : k).join(' · ');
     // 相容舊資料：tags（象限 key）
     const legacy = !(c.subs||[]).length && (c.tags||[]).length ? c.tags.join(', ') : '';
     const tagLine = subs || legacy;
+    // 當天達成的策略組合
+    const syn = synergiesOf(c);
     return `<div class="diary-item">
-      <div class="date">${c.date} ${mood}</div>
-      <div class="text">${c.entry || '(未填日記)'}</div>
+      <div class="date">${c.date} ${mood}${syn.length ? ` <span style="color:#0f766e;font-size:11px">🔗 ${syn.map(s=>s.name).join('、')} +${syn.reduce((a,s)=>a+s.xp,0)}XP</span>` : ''}</div>
+      <div class="text">${escapeHtml(c.entry || '(未填日記)')}</div>
       ${tagLine ? `<div style="font-size:11px;color:#9ca3af;margin-top:2px">${tagLine}</div>` : ''}
     </div>`;
-  }).join('');
+  }).join('')
+    + (list.length > shown.length
+      ? `<div class="diary-more" onclick="loadMoreDiary()">載入更多（還有 ${list.length - shown.length} 筆）▾</div>`
+      : `<div class="diary-count">共 ${list.length} 筆${f.mode!=='all'||f.q?'（篩選後）':''}</div>`);
 }
+
+// 日記篩選 / 分頁狀態
+let diaryFilter = { mode:'all', quad:null, q:'' };
+let diaryLimit = 12;
+function setDiaryFilter(mode, quad){
+  if (mode === diaryFilter.mode && (!quad || quad === diaryFilter.quad)) { mode = 'all'; quad = null; }
+  diaryFilter = { ...diaryFilter, mode, quad: quad || null };
+  diaryLimit = 12;
+  renderDiary();
+}
+let diaryQueryTimer = null;
+function setDiaryQuery(v){
+  clearTimeout(diaryQueryTimer);
+  diaryQueryTimer = setTimeout(() => {
+    diaryFilter.q = v;
+    diaryLimit = 12;
+    renderDiary();
+    const inp = document.querySelector('.df-search');
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }, 250);
+}
+function loadMoreDiary(){ diaryLimit += 12; renderDiary(); }
 
 // ============ 里程碑（連続打卡嶽章） ============
 const BADGES = [
