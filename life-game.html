@@ -35,6 +35,7 @@
   .header { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
   .header .hello { font-size:15px; font-weight:700; color:#0f766e; text-align:center; }
   .header .hello .pct { color:#f97316; }
+  .header-mission { text-align:center; font-size:12px; font-style:italic; color:#6b7280; padding:0 12px; }
   .lifebar { height:10px; border-radius:6px; background:#e5e7eb; overflow:hidden; }
   .lifebar > i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#0f766e,#22c55e,#f97316); transition:width .4s; }
   .lifebar-hide { display:none; }
@@ -421,6 +422,7 @@
     .prof-field label, .subdetail-sec { color:#94a3b8; }
     .prof-field input, .prof-field textarea { background:#0f172a; color:#e2e8f0; border-color:#334155; }
     .lifebar { background:#334155; }
+    .header-mission { color:#94a3b8; }
     .entry-list { border-color:#334155; }
     .entry-row { border-bottom-color:#334155; }
     .entry-row .ed { color:#cbd5e1; }
@@ -444,7 +446,8 @@
   <!-- 個人資訊（Header） -->
   <div class="header" id="appHeader">
     <div class="hello" id="hello"></div>
-    <div class="lifebar" id="lifebar" title="以平均餘命 80 年計算的人生進度"></div>
+    <div class="header-mission" id="headerMission" style="display:none"></div>
+    <div class="lifebar" id="lifebar"></div>
   </div>
 
   <h1>生命遊戲框架</h1>
@@ -1346,6 +1349,13 @@ function clearStale(){
   const tip = document.getElementById('staleTip');
   if (tip) tip.textContent = '';
 }
+// 有未保存的評分時，關頁／刷新先攔一下
+window.addEventListener('beforeunload', (e) => {
+  if(!dirty) return;
+  e.preventDefault();
+  e.returnValue = '有未保存的評分調整，確定要離開嗎？';
+  return e.returnValue;
+});
 
 function saveScores(){
   db.saveAssessment(quadrantScores(currentSubs), { ...currentSubs });
@@ -1358,6 +1368,16 @@ function saveScores(){
 }
 
 // ============ 打卡 ============
+// 一筆打卡是否「有效」：至少要有心情、日記、行動子維度或勾選習慣
+function isMeaningfulCheckin(c){
+  if(!c) return false;
+  return !!c.mood || !!String(c.entry || '').trim()
+    || (c.subs || []).length > 0 || (c.habits || []).length > 0;
+}
+// 歷史上的有效打卡日期集合
+function validCheckinDates(){
+  return new Set(db.getCheckins().filter(isMeaningfulCheckin).map(c => c.date));
+}
 let selectedSubTags = new Set();
 let checkedHabits = new Set();
 
@@ -1435,6 +1455,11 @@ function saveCheckin(){
   // 打了勾的習慣 → 自動加入對應子維度標籤
   const habitSubs = db.getHabits().filter(h => checkedHabits.has(h.id) && h.sub).map(h => h.sub);
   const subs = new Set([...selectedSubTags, ...habitSubs]);
+  // 空打卡校驗：不寫入空紀錄，避免污染連續天數、趨勢與引導進度
+  if(!isMeaningfulCheckin({ mood: selectedMood, subs: [...subs], habits: [...checkedHabits], entry })){
+    log('⚠️ 請至少選心情、勾行動標籤或寫一句日記');
+    return;
+  }
   db.saveCheckin({
     date: today(), mood: selectedMood, subs: [...subs], habits: [...checkedHabits], entry
   });
@@ -1453,19 +1478,31 @@ function saveCheckin(){
   renderGuide();
 }
 
-// Streak
-function updateStreak(){
-  const checkins = db.getCheckins();
-  const dates = checkins.map(c=>c.date).sort();
-  let streak = 0;
+// Streak：今天未打卡時從昨天往前算，保留歷史連續性
+function dateStr(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+// 回傳 { streak, checkedToday }
+function streakInfo(){
+  const dates = validCheckinDates();
   const d = new Date();
-  for(let i=0;i<365;i++){
-    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    if(dates.includes(ds)){ streak++; }
+  const checkedToday = dates.has(dateStr(d));
+  if(!checkedToday) d.setDate(d.getDate() - 1); // 今天還沒打卡 → 從昨天回溯
+  let streak = 0;
+  for(let i = 0; i < 3650; i++){
+    if(dates.has(dateStr(d))) streak++;
     else break;
-    d.setDate(d.getDate()-1);
+    d.setDate(d.getDate() - 1);
   }
-  document.getElementById('streak').textContent = streak>0 ? `🔥 連續打卡 ${streak} 天` : '今天還沒打卡';
+  return { streak, checkedToday };
+}
+function updateStreak(){
+  const { streak, checkedToday } = streakInfo();
+  const el = document.getElementById('streak');
+  if(!streak) { el.textContent = '今天還沒打卡'; return; }
+  el.textContent = checkedToday
+    ? `🔥 連續打卡 ${streak} 天`
+    : `已連續 ${streak} 天，今天記得打卡`;
 }
 
 // ============ 趨勢圖 ============
@@ -1920,17 +1957,7 @@ const BADGES = [
   { days:100, ico:'👑', nm:'百日' },
 ];
 function currentStreak(){
-  const checkins = db.getCheckins();
-  const dates = checkins.map(c=>c.date);
-  let streak = 0;
-  const d = new Date();
-  for(let i=0;i<365;i++){
-    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    if(dates.includes(ds)){ streak++; }
-    else break;
-    d.setDate(d.getDate()-1);
-  }
-  return streak;
+  return streakInfo().streak;
 }
 function renderBadges(){
   const s = currentStreak();
@@ -2140,6 +2167,51 @@ function exportData(){
   URL.revokeObjectURL(url);
   log('✅ 已匯出備份');
 }
+// 子維度 key 合法集合（匯入驗證用）
+function isValidSubKey(k){ return QUADRANTS.some(q => q.subs.some(s => s.key === k)); }
+
+// 匯入前的結構驗證：回傳 { ok, error, data }
+function validateBackup(data){
+  if(!data || typeof data !== 'object' || Array.isArray(data)) return { ok:false, error:'備份格式不正確' };
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  const arrayKeys = ['assessments','checkins','issues','habits'];
+  for(const k of arrayKeys){
+    if(data[k] !== undefined && !Array.isArray(data[k])) return { ok:false, error:`備份的 ${k} 格式不正確` };
+  }
+  if(data.vision !== undefined && typeof data.vision !== 'string') return { ok:false, error:'備份的願景格式不正確' };
+  for(const k of ['goals','subGoals','profile','reminder']){
+    if(data[k] !== undefined && !isObj(data[k])) return { ok:false, error:`備份的 ${k} 格式不正確` };
+  }
+  if(data.guideDismissed !== undefined && typeof data.guideDismissed !== 'boolean') return { ok:false, error:'備份的引導標記格式不正確' };
+
+  // 陣列元素的基本結構校驗：有問題的項目跳過（不讓壞檔弄崩渲染）
+  const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const isId = v => typeof v === 'number' && Number.isFinite(v);
+  if(data.assessments) data.assessments = data.assessments.filter(a => isObj(a) && isDate(a.date));
+  if(data.checkins) data.checkins = data.checkins.map(c => {
+    if(!isObj(c) || !isDate(c.date)) return null;
+    return {
+      ...c,
+      subs: Array.isArray(c.subs) ? c.subs.filter(isValidSubKey) : [],
+      habits: Array.isArray(c.habits) ? c.habits.filter(isId) : [],
+    };
+  }).filter(Boolean);
+  if(data.issues) data.issues = data.issues.map(it => {
+    if(!isObj(it) || typeof it.text !== 'string') return null;
+    const q = QUADRANTS.some(x => x.key === it.quad) ? it.quad : null;
+    const experiments = (Array.isArray(it.experiments) ? it.experiments : []).filter(isObj)
+      .map(e => ({ ...e, verdict: ['effective','ineffective','pending',''].includes(e.verdict) ? e.verdict : '' }));
+    return { ...it, quad: q, experiments };
+  }).filter(Boolean);
+  if(data.habits) data.habits = data.habits.map(h => {
+    if(!isObj(h) || typeof h.text !== 'string') return null;
+    const q = QUADRANTS.some(x => x.key === h.quad) ? h.quad : null;
+    const sub = isValidSubKey(h.sub) ? h.sub : null;
+    return { ...h, quad: q, sub, active: h.active !== false };
+  }).filter(Boolean);
+  return { ok:true, data };
+}
+
 function importData(input){
   const file = input.files && input.files[0];
   if(!file) return;
@@ -2148,17 +2220,16 @@ function importData(input){
     let data;
     try { data = JSON.parse(reader.result); }
     catch(e){ log('❌ 檔案不是有效的 JSON'); return; }
-    if(!data || typeof data !== 'object' || Array.isArray(data)){ log('❌ 備份格式不正確'); return; }
-    // 驗證：只接受物件，且各欄位型別正確才匯入（避免壞檔弄錯資料）
-    const arrayKeys = ['assessments','checkins','issues','habits'];
-    for(const k of arrayKeys){
-      if(data[k] !== undefined && !Array.isArray(data[k])){ log(`❌ 備份的 ${k} 格式不正確`); return; }
-    }
-    if(data.vision !== undefined && typeof data.vision !== 'string'){ log('❌ 備份的願景格式不正確'); return; }
-    try { db.importAll(data); }
+    const result = validateBackup(data);
+    if(!result.ok){ log('❌ ' + result.error); return; }
+    // 覆蓋前二次確認，並先自動匯出目前資料作為保險
+    const msg = '匯入將覆蓋目前的全部資料。\n建議先備份，確定要匯入嗎？\n（按「確定」會先自動下載目前資料的備份）';
+    if(!window.confirm(msg)){ log('已取消匯入'); return; }
+    try { exportData(); } catch(e){ /* 備份失敗不阻斷匯入 */ }
+    try { db.importAll(result.data); }
     catch(e){ log('❌ 匯入失敗（資料可能過大或損壞）'); return; }
     reloadAppState();
-    log('✅ 已匯入備份');
+    log('✅ 已匯入備份（已先自動備份原資料）');
   };
   reader.readAsText(file);
   input.value = '';
@@ -2280,6 +2351,12 @@ function importData(input){
         parts.push(name ? `Hi, ${escapeHtml(name)}` : 'Hi');
         if(info) parts.push(`${info.age} 歲 · 人生進度 <span class="pct">${Math.floor(info.pct)}%</span>`);
         hello.innerHTML = parts.join(' · ');
+        const missionEl = document.getElementById('headerMission');
+        if(missionEl){
+          const mission = (p.mission || '').trim();
+          missionEl.textContent = mission;
+          missionEl.style.display = mission ? 'block' : 'none';
+        }
         if(info){
           bar.classList.remove('lifebar-hide');
           bar.innerHTML = `<i style="width:${info.pct.toFixed(1)}%"></i>`;
@@ -2301,14 +2378,16 @@ function importData(input){
         if(!note) return;
         const info = ageInfo();
         if(info) note.textContent = `已走過 ${info.years.toFixed(1)} 年人生（約 ${Math.round(info.years * 365.25)} 天），還有 ${Math.max(0, lifeExpectancy() - info.age)} 年可以好好活（以 ${lifeExpectancy()} 年計）。`;
-        else if(p.birth) note.textContent = '生日格式無法解析，請重新選擇。';
-        else note.textContent = '填入生日後，標題會顯示你的年齡與人生進度。';
-        void p.mission;
+        else if(!p.birth) note.textContent = '填入生日後，標題會顯示你的年齡與人生進度。';
+        else if(isNaN(new Date(p.birth + 'T00:00:00').getTime())) note.textContent = '生日日期無法解析，請重新選擇。';
+        else note.textContent = '生日不能晚於今天，請重新選擇。';
       }
       function initProfile(){
         const p = getProfile();
         document.getElementById('profName').value = p.name || '';
-        document.getElementById('profBirth').value = p.birth || '';
+        const birthEl = document.getElementById('profBirth');
+        birthEl.max = today();
+        birthEl.value = p.birth || '';
         document.getElementById('profMission').value = p.mission || '';
         document.getElementById('profLifeExpect').value = p.lifeExpectancy || '';
         renderHeader();
@@ -2578,7 +2657,7 @@ function importData(input){
         if(!card) return;
         const visionDone = !!db.getVision().trim();
         const scoreDone = db.getAssessments().length > 0;
-        const checkinDone = db.getCheckins().length > 0;
+        const checkinDone = db.getCheckins().some(isMeaningfulCheckin);
         const allDone = visionDone && scoreDone && checkinDone;
         // 全部完成或已手動關閉 → 隱藏
         if(guideDismissed() || allDone){ card.style.display = 'none'; return; }
