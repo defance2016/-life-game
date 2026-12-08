@@ -2048,7 +2048,7 @@ function importData(input){
 
         // 註冊 service worker（離線可開）；單檔模式下用 Blob 註冊會受限，所以只嘗試一般 SW
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-          navigator.serviceWorker.register('/life-sw.js').catch(() => {});
+          navigator.serviceWorker.register('life-sw.js').catch(() => {});
         }
 
         // 捕獲安裝事件，出現安裝按鈕
