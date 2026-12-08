@@ -254,6 +254,105 @@
   .corr-mini .cm-track { flex:1; height:7px; background:#e5e7eb; border-radius:4px; overflow:hidden; display:block; }
   .corr-mini .cm-fill { display:block; height:100%; border-radius:4px; }
   .corr-mini .cm-val { width:52px; text-align:right; flex-shrink:0; }
+
+  /* ===== 新しい：新手引導 ===== */
+  .guide { background:linear-gradient(135deg,#ecfdf5,#eff6ff); border:1px solid #a7f3d0; }
+  .guide-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .guide-title { font-size:16px; font-weight:700; color:#0f766e; }
+  .guide-close { cursor:pointer; color:#94a3b8; font-size:16px; padding:0 4px; }
+  .guide-close:hover { color:#ef4444; }
+  .guide-desc { font-size:13px; color:#475569; margin-bottom:12px; line-height:1.6; }
+  .guide-step { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:10px; background:rgba(255,255,255,.7); margin-bottom:8px; cursor:pointer; }
+  .guide-step:last-child { margin-bottom:0; }
+  .guide-check { width:22px; height:22px; border-radius:50%; border:2px solid #cbd5e1; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; flex-shrink:0; background:#fff; }
+  .guide-step.done .guide-check { background:#16a34a; border-color:#16a34a; }
+  .guide-step .guide-txt { flex:1; font-size:13px; }
+  .guide-step.done .guide-txt { color:#9ca3af; text-decoration:line-through; }
+  .guide-step .guide-arrow { color:#0f766e; font-size:13px; }
+
+  /* ===== 深色模式（跟隨系統） ===== */
+  @media (prefers-color-scheme: dark) {
+    body { background:#0f172a; color:#e2e8f0; }
+    .card { background:#1e293b; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+    .vision, .vision input { color:#cbd5e1; }
+    .vision input::placeholder, textarea::placeholder, input::placeholder { color:#64748b; }
+    .vision input { border-bottom-color:#475569; }
+    .sub, .score-item .label, .log, .review-row .k, .corr-hint, .corr-mini,
+    .heat-title, .exp-field label, .verdict-row .vhint, .habit-head, .tl-sub,
+    .tl-legend { color:#94a3b8; }
+    .review-empty, .issue-empty, .exp-empty, .tl-empty { color:#64748b; }
+    .section-title { color:#f1f5f9; }
+
+    textarea, input[type=text], .snap-selects select, .settings-row input[type=time],
+    .exp-field textarea {
+      background:#0f172a; color:#e2e8f0; border-color:#334155;
+    }
+    textarea:focus, input:focus, .exp-field textarea:focus { border-color:#2dd4bf; }
+
+    .tag, .trend-tabs .tab { background:#334155; color:#cbd5e1; }
+    .tag.selected, .trend-tabs .tab.active { background:#134e4a; border-color:#2dd4bf; color:#5eead4; }
+    .tag.sub-tag.selected { background:#1e293b; }
+
+    .quad { border-color:#334155; }
+    .quad-head { background:#273449; }
+    .quad-head .name, .quad-head .quad-score { color:inherit; }
+    .quad-head .chev, .sub-row .row-head .sub-name { color:#94a3b8; }
+
+    .btn-secondary { background:#334155; color:#e2e8f0; }
+
+    .diary-item { border-bottom-color:#334155; }
+    .diary-item .date { color:#94a3b8; }
+
+    .insight { background:#3a2e12; border-color:#78560f; color:#fcd34d; }
+    .insight b { color:#fbbf24; }
+    .insight.none { background:#0f2e26; border-color:#14532d; color:#6ee7b7; }
+
+    .snap-item, .insight-row, .habit-row, .habit-row.off, .corr-row,
+    .tl-item, .badge, .exp-form, .issue-quads .quad-pill {
+      background:#273449;
+    }
+    .badge { border-color:#334155; }
+    .badge.unlocked { background:#0f2e26; border-color:#14532d; }
+    .badge .req { color:#64748b; }
+    .snap-item .from-to { color:#94a3b8; }
+    .insight-row .bar-wrap, .corr-mini .cm-track, .tl-wrap::before { background:#334155; }
+
+    .issue-item { border-color:#334155; }
+    .issue-item.done { background:#273449; }
+    .issue-item.done .issue-q { color:#64748b; }
+    .issue-meta { color:#64748b; }
+    .issue-quads .quad-pill { border-color:#334155; color:#94a3b8; }
+    .issue-quads .quad-pill.active { background:#1e293b; }
+    .issue-check { border-color:#475569; }
+    .issue-del, .modal-close, .exp-card .exp-del { color:#64748b; }
+
+    .habit-row.checked { background:#0f2e26; }
+    .habit-row.checked .habit-text { color:#6ee7b7; }
+    .habit-box { border-color:#475569; }
+
+    .settings-row { border-bottom-color:#334155; }
+    .switch { background:#475569; }
+
+    .modal { background:#1e293b; }
+    .modal-head { background:#1e293b; border-bottom-color:#334155; }
+    .modal-title { color:#f1f5f9; }
+    .exp-card { border-color:#334155; }
+    .exp-card .exp-sec b { color:#94a3b8; }
+    .exp-card .exp-sec span { color:#e2e8f0; }
+    .exp-card .exp-date { color:#64748b; }
+    .verdict-btn { border-color:#334155; background:#273449; color:#94a3b8; }
+    .tl-date { color:#cbd5e1; }
+    .tl-title { color:#e2e8f0; }
+    .corr-title { color:#f1f5f9; }
+    .stale-tip { color:#fbbf24; }
+    .goal-set::before { color:#64748b; }
+
+    .guide { background:linear-gradient(135deg,#0f2e26,#0f172a); border-color:#14532d; }
+    .guide-title { color:#5eead4; }
+    .guide-desc { color:#94a3b8; }
+    .guide-step { background:rgba(15,23,42,.55); }
+    .guide-check { background:#1e293b; border-color:#475569; }
+  }
 </style>
 </head>
 <body>
@@ -265,6 +364,30 @@
   <div class="card">
     <div class="vision">
       <input id="vision" placeholder="寫下你的一句話願景…">
+    </div>
+  </div>
+
+  <!-- 新手引導（首次使用／步驟未完成時顯示） -->
+  <div class="card guide" id="guideCard">
+    <div class="guide-head">
+      <span class="guide-title">🌱 快速開始</span>
+      <span class="guide-close" title="關閉" onclick="dismissGuide()">✕</span>
+    </div>
+    <div class="guide-desc">3 步認識你的生命狀態：寫下願景 → 給四象限打個分 → 今天打一次卡。完成後這張卡片會自動收起。</div>
+    <div class="guide-step" id="guide-step-vision" onclick="focusVision()">
+      <span class="guide-check">✓</span>
+      <span class="guide-txt">寫下你的一句話願景</span>
+      <span class="guide-arrow">→</span>
+    </div>
+    <div class="guide-step" id="guide-step-score" onclick="gotoSec('rate')">
+      <span class="guide-check">✓</span>
+      <span class="guide-txt">給四象限（子維度）評分並保存</span>
+      <span class="guide-arrow">→</span>
+    </div>
+    <div class="guide-step" id="guide-step-checkin" onclick="gotoSec('checkin')">
+      <span class="guide-check">✓</span>
+      <span class="guide-txt">今天打一次卡，記錄心情與行動</span>
+      <span class="guide-arrow">→</span>
     </div>
   </div>
 
@@ -667,6 +790,15 @@ let currentSubs = db.getLatestSubs();
 let selectedMood = 0;
 let radarChart, lineChart;
 
+// 深色模式偵測：圖表文字/網格顏色需因應深色背景提升對比
+function isDark(){
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function chartTickColor(){ return isDark() ? '#94a3b8' : '#6b7280'; }
+function chartGridColor(){ return isDark() ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.06)'; }
+function chartAngleColor(){ return isDark() ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.10)'; }
+function chartLegendColor(){ return isDark() ? '#cbd5e1' : '#374151'; }
+
 // ============ 雷達圖 ============
 // 每個方向對應的顏色（與分數卡片一致）
 const DIM_COLORS = Object.fromEntries(QUADRANTS.map(q => [q.key, q.color]));
@@ -716,7 +848,7 @@ function renderRadar(){
           borderWidth: 2,
           backgroundColor: 'rgba(15,118,110,.10)',
           pointBackgroundColor: colors,
-          pointBorderColor: '#fff',
+          pointBorderColor: isDark() ? '#1e293b' : '#fff',
           pointBorderWidth: 2,
           pointRadius: 4,
           pointHoverRadius: 6,
@@ -736,15 +868,15 @@ function renderRadar(){
       scales:{
         r:{
           min:0, max:10,
-          ticks:{stepSize:2},
+          ticks:{stepSize:2, color:chartTickColor(), showLabelBackdrop:false},
           pointLabels:{ color:(ctx)=>colors[ctx.index % 4], font:{ weight:'600' } },
-          grid:{ color:'rgba(0,0,0,.06)' },
-          angleLines:{ color:'rgba(0,0,0,.10)' }
+          grid:{ color:chartGridColor() },
+          angleLines:{ color:chartAngleColor() }
         }
       },
       plugins:{
         coloredAxes: {},
-        legend:{display: hasGoals, position:'bottom'},
+        legend:{display: hasGoals, position:'bottom', labels:{ color:chartLegendColor() }},
         tooltip:{ callbacks:{ label:(c)=>`${c.dataset.label}·${c.chart.data.labels[c.dataIndex]}：${c.parsed.r}` } }
       }
     }
@@ -898,6 +1030,7 @@ function saveScores(){
   renderReview();
   renderSnapshots();
   log('✅ 評分已保存');
+  renderGuide();
 }
 
 // ============ 打卡 ============
@@ -991,6 +1124,7 @@ function saveCheckin(){
   renderTrend();
   renderReview();
   renderBadges();
+  renderGuide();
 }
 
 // Streak
@@ -1030,7 +1164,7 @@ function renderTrend(){
     lineChart = new Chart(ctx, {
       type:'line',
       data:{ labels, datasets:[{ label:'心情', data, borderColor:'#0f766e', backgroundColor:'rgba(15,118,110,.10)', fill:true, tension:.3, pointRadius:3 }] },
-      options:{ scales:{ y:{ min:0, max:5, ticks:{ stepSize:1 } } }, plugins:{ legend:{ display:false } } }
+      options:{ scales:{ y:{ min:0, max:5, ticks:{ stepSize:1, color:chartTickColor() }, grid:{ color:chartGridColor() }, border:{ color:chartGridColor() } }, x:{ ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() } } }, plugins:{ legend:{ display:false } } }
     });
     return;
   }
@@ -1058,7 +1192,7 @@ function renderTrend(){
   lineChart = new Chart(ctx, {
     type:'line',
     data:{ labels, datasets: ds },
-    options:{ scales:{y:{min:0,max:10}}, plugins:{legend:{display:true, position:'bottom', labels:{ boxWidth:10, font:{ size:10 } }}} }
+    options:{ scales:{ y:{min:0,max:10, ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() }, border:{ color:chartGridColor() } }, x:{ ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() } } }, plugins:{legend:{display:true, position:'bottom', labels:{ color:chartLegendColor(), boxWidth:10, font:{ size:10 } }}} }
   });
 }
 
@@ -1635,6 +1769,7 @@ function importData(input){
         input.addEventListener('change', ()=>{
           db.setVision(input.value);
           log('✅ 願景已保存');
+          renderGuide();
         });
       }
 
@@ -1644,6 +1779,37 @@ function importData(input){
         el.classList.toggle('open');
         const t = el.closest('.card').querySelector('.toggle');
         t.textContent = el.classList.contains('open') ? '收合 ▴' : '展開 ▾';
+      }
+
+      // ============ 新手引導 ============
+      // 顯示條件：未手動關閉，且三步尚未全完成
+      function guideDismissed(){ return db.get('guideDismissed', false) === true; }
+      function renderGuide(){
+        const card = document.getElementById('guideCard');
+        if(!card) return;
+        const visionDone = !!db.getVision().trim();
+        const scoreDone = db.getAssessments().length > 0;
+        const checkinDone = db.getCheckins().length > 0;
+        const allDone = visionDone && scoreDone && checkinDone;
+        // 全部完成或已手動關閉 → 隱藏
+        if(guideDismissed() || allDone){ card.style.display = 'none'; return; }
+        card.style.display = '';
+        document.getElementById('guide-step-vision').classList.toggle('done', visionDone);
+        document.getElementById('guide-step-score').classList.toggle('done', scoreDone);
+        document.getElementById('guide-step-checkin').classList.toggle('done', checkinDone);
+      }
+      function dismissGuide(){ db.set('guideDismissed', true); renderGuide(); }
+      function focusVision(){
+        const i = document.getElementById('vision');
+        i.scrollIntoView({ behavior:'smooth', block:'center' });
+        i.focus();
+      }
+      // 引導點擊：打開指定區塊並滾動到它
+      function gotoSec(id){
+        const el = document.getElementById(id);
+        if(!el) return;
+        if(!el.classList.contains('open')) toggleSec(id);
+        el.scrollIntoView({ behavior:'smooth', block:'start' });
       }
 
       // ============ 訊息 ============
@@ -1741,7 +1907,15 @@ function importData(input){
       renderIssueQuads();
       renderHabitList();
       renderHabits();
+      renderGuide();
       setupPWA();
+      // 系統深/淺色切換時重繪圖表（文字/網格顏色需跟著換）
+      if(window.matchMedia){
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onScheme = () => { try { renderRadar(); renderTrend(); } catch(_){} };
+        if(mq.addEventListener) mq.addEventListener('change', onScheme);
+        else if(mq.addListener) mq.addListener(onScheme);
+      }
       document.getElementById('snapFrom').onchange = drawSnapshot;
       document.getElementById('snapTo').onchange = drawSnapshot;
       </script>
