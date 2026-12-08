@@ -2,6 +2,8 @@
 
 > 以 **Dan Koe 的 HUMAN 3.0** 為藍本打造的單檔自我覺察 PWA。
 > 透過雷達圖、每日打卡、實驗紀錄與洞察，把「自我提升」變成一場可量化、可迭代的遊戲。
+>
+> **目前版本：v2**（穩定版 v1 已標記 git tag `v1.0-stable`）
 
 這是一個**純前端、單一 HTML 檔**的網頁應用：資料全部存在你的瀏覽器（LocalStorage），
 不需註冊、不上傳、可離線使用，也能「加到主畫面」當成手機 App。
@@ -96,16 +98,26 @@ python3 -m http.server 8000
 
 ## 💾 資料儲存
 
-- 所有資料存在瀏覽器的 **LocalStorage**，可用 key：
+- 所有資料存在瀏覽器的 **LocalStorage**，可用 key（v2 全部加上 `life-game-v2:` 前綴）：
 
-  `vision`、`assessments`、`checkins`、`goals`、`subGoals`、`issues`（含 `experiments` 與 `verdict`）、`habits`、`reminder`、`profile`、`guideDismissed`。
+  `life-game-v2:vision`、`life-game-v2:assessments`、`life-game-v2:checkins`、`life-game-v2:goals`、`life-game-v2:subGoals`、`life-game-v2:issues`（含 `experiments` 與 `verdict`）、`life-game-v2:habits`、`life-game-v2:reminder`、`life-game-v2:profile`、`life-game-v2:guideDismissed`、`life-game-v2:reminderLast`。
 
 - 換裝置／換瀏覽器時資料不會自動同步，請用 **資料備份 → 匯出 JSON**，再到新裝置 **匯入 JSON**。
 - 同一天重複打卡或評分會**覆蓋**當天紀錄（符合「每日」語意），不會產生重複筆數。打卡區展開時會自動帶入當天已存的內容，方便直接編輯。
 
+### 🏷️ 儲存命名空間（v1 / v2 並存）
+
+同一個網域下，v1（`life-game.html` 舊版）使用**無前綴** key，v2 使用 **`life-game-v2:` 前綴**，兩邊資料完全隔離，不會互相覆蓋。
+
+- v2 偵測到瀏覽器裡有 v1 舊資料、且自己還沒有資料時，會在「資料備份」卡片顯示 **📥 匯入 v1 版本的舊資料**。
+- 匯入只是**複製**，只讀 v1 的舊 key、不刪不寫；v1 可繼續使用，隨時都能回去。
+- 匯入時會自動走一次 schema 遷移，舊版資料（含 v0 格式）會先升級再寫入 v2。
+- 匯入前會二次確認；不想匯入可點「不用了」永久關閉提示。
+- Service Worker 快取名也分開（`life-game-v2`），兩版不會互踩離線快取。
+
 ### 🔖 資料版本與相容性（Schema Migration）
 
-資料結構有版本號，存在 `localStorage.__schemaVersion`（目前為 `1`）。
+資料結構有版本號，存在 `life-game-v2:__schemaVersion`（目前為 `1`）。
 
 - **App 啟動時**自動檢查版本，若比程式預期舊，會依序執行遷移函式（`MIGRATIONS`）升級後寫回。
 - **匯入備份時**也先遷移再寫入，所以舊版匯出的 JSON 可以直接匯入。

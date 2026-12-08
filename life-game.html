@@ -6,13 +6,14 @@
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="生命遊戲">
-<title>生命遊戲框架</title>
+<meta name="apple-mobile-web-app-title" content="生命遊戲 v2">
+<title>生命遊戲框架 v2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', 'Noto Sans TC', sans-serif; }
   body { background:#f4f6f8; color:#1f2937; padding:16px; max-width:520px; margin:0 auto; }
   h1 { font-size:22px; text-align:center; margin-bottom:4px; color:#0f766e; }
+  .vbadge { display:inline-block; font-size:11px; font-weight:700; vertical-align:super; padding:1px 6px; border-radius:8px; background:#ccfbf1; color:#0f766e; }
   .sub { text-align:center; color:#6b7280; font-size:13px; margin-bottom:20px; }
 
   .card { background:#fff; border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
@@ -342,6 +343,7 @@
   /* ===== 深色模式（跟隨系統） ===== */
   @media (prefers-color-scheme: dark) {
     body { background:#0f172a; color:#e2e8f0; }
+    .vbadge { background:#134e4a; color:#5eead4; }
     .card { background:#1e293b; box-shadow:0 2px 8px rgba(0,0,0,.35); }
     .vision, .vision input { color:#cbd5e1; }
     .vision input::placeholder, textarea::placeholder, input::placeholder { color:#64748b; }
@@ -459,7 +461,7 @@
     <div class="lifebar" id="lifebar"></div>
   </div>
 
-  <h1>生命遊戲框架</h1>
+  <h1>生命遊戲框架 <span class="vbadge">v2</span></h1>
   <div class="sub">Life Game Framework · HUMAN 3.0</div>
 
   <!-- 個人資料 -->
@@ -709,6 +711,8 @@
       <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">匯入 JSON</button>
     </div>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)">
+    <button class="btn btn-secondary" id="legacyBtn" style="display:none; margin-top:8px" onclick="importLegacyData()">📥 匯入 v1 版本的舊資料</button>
+    <div class="settings-note" id="legacyNote"></div>
   </div>
 
   <div class="log" id="log"></div>
@@ -749,6 +753,12 @@ window.addEventListener('unhandledrejection', (e) => {
 // 資料服務層（Data Service Layer）
 // 現在用 LocalStorage，未來換 Supabase 只改這裡，畫面不動
 // ============================================================
+
+// ---- 儲存命名空間 ----
+// v2 使用自己的前綴，避免與 v1（同網域下的 life-game.html）共用資料、互相覆蓋。
+// 舊版 v1 的 key 完全沒有前綴，因此只要「移除前綴」就能還原成 v1 的 key。
+const NS = 'life-game-v2:';
+const nsKey = (key) => NS + key;
 
 // ---- Schema 版本化 ----
 // 目前資料版本。任何「資料結構」變更（新增/改名/刪除欄位、改寫值域）都要 +1，
@@ -819,7 +829,7 @@ function migrateSchema(data){
 function migrateStorage(){
   const current = db.get(SCHEMA_KEY, null);
   if (Number(current) === SCHEMA_VERSION) return false;
-  const hasData = db.DATA_KEYS.some(k => localStorage.getItem(k) !== null);
+  const hasData = db.DATA_KEYS.some(k => db.rawGet(k) !== null);
   if (!hasData) {
     db.set(SCHEMA_KEY, SCHEMA_VERSION);
     return false;
@@ -835,18 +845,22 @@ function migrateStorage(){
 const db = {
   // 可存入 localStorage 的資料 key（版本號另存，不重複寫兩份）
   DATA_KEYS: ['vision','assessments','checkins','goals','subGoals','issues','reminder','habits','profile','guideDismissed'],
+  // ---- 低階存取（一律加上命名空間前綴）----
+  rawGet(key){ return localStorage.getItem(nsKey(key)); },
+  rawSet(key, str){ localStorage.setItem(nsKey(key), str); },
+  rawRemove(key){ localStorage.removeItem(nsKey(key)); },
   get(key, def) {
     if (key === SCHEMA_KEY) {
-      const v = Number(localStorage.getItem(SCHEMA_KEY));
+      const v = Number(this.rawGet(SCHEMA_KEY));
       return Number.isFinite(v) ? v : def;
     }
-    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+    try { const v = this.rawGet(key); return v ? JSON.parse(v) : def; }
     catch(e){ console.warn('讀取資料失敗：', key, e); return def; }
   },
   set(key, val) {
     try {
-      if (key === SCHEMA_KEY) { localStorage.setItem(SCHEMA_KEY, String(val)); return; }
-      localStorage.setItem(key, JSON.stringify(val));
+      if (key === SCHEMA_KEY) { this.rawSet(SCHEMA_KEY, String(val)); return; }
+      this.rawSet(key, JSON.stringify(val));
     }
     catch(e){
       // 容量爆滿或私覽模式：提示使用者並保留記憶體中的結果不丟資料
@@ -962,6 +976,27 @@ const db = {
     next[SCHEMA_KEY] = SCHEMA_VERSION;
     this.DATA_KEYS.forEach(k => { if (next[k] !== undefined) this.set(k, next[k]); });
     this.set(SCHEMA_KEY, SCHEMA_VERSION);
+  },
+  // ---- 從 v1 無前綴資料搬移 ----
+  // 只「讀取」舊 key 並複製進本版命名空間；不改動舊 key，v1 可繼續使用。
+  hasLegacyData(){
+    return this.DATA_KEYS.some(k => localStorage.getItem(k) !== null);
+  },
+  hasOwnData(){
+    return this.DATA_KEYS.some(k => this.rawGet(k) !== null);
+  },
+  importLegacy(){
+    const out = {};
+    let found = false;
+    this.DATA_KEYS.forEach(k => {
+      const v = localStorage.getItem(k);
+      if(v !== null){ found = true; try { out[k] = JSON.parse(v); } catch(e){} }
+    });
+    const schema = Number(localStorage.getItem(SCHEMA_KEY));
+    if(!found) return false;
+    out[SCHEMA_KEY] = Number.isFinite(schema) ? schema : 0;
+    this.importAll(out);
+    return true;
   }
 };
 
@@ -2332,6 +2367,36 @@ function importData(input){
   input.value = '';
 }
 
+// ---- v1 舊資料搬移（同網域下的 life-game.html 使用無前綴 key）----
+const LEGACY_DISMISS_KEY = 'legacyDismissed';
+function renderLegacyImport(){
+  const btn = document.getElementById('legacyBtn');
+  const note = document.getElementById('legacyNote');
+  if(!btn || !note) return;
+  // 只有「本版尚無資料 + 偵測到 v1 資料 + 使用者未略過」時才提示
+  const show = db.hasLegacyData() && !db.hasOwnData() && !db.get(LEGACY_DISMISS_KEY, false);
+  btn.style.display = show ? '' : 'none';
+  if(!show){ note.textContent = ''; return; }
+  const cks = (() => { try { return JSON.parse(localStorage.getItem('checkins') || '[]').length; } catch(e){ return 0; } })();
+  note.innerHTML = `偵測到 v1 版本的舊資料（約 ${cks} 筆打卡）。匯入只是「複製」到 v2，v1 原資料不會被刪，可以隨時回去用。`
+    + ` <span style="color:#b45309;font-weight:600;cursor:pointer;text-decoration:underline" onclick="dismissLegacyImport()">不用了</span>`;
+}
+function importLegacyData(){
+  const msg = '將把 v1 的舊資料複製到 v2。\nv1 原本的資料不會被刪除，雙邊可以各自繼續使用。\n確定要匯入嗎？';
+  if(!window.confirm(msg)){ log('已取消匯入舊資料'); return; }
+  try { db.importLegacy(); }
+  catch(e){ log('❌ 舊資料匯入失敗'); return; }
+  // 啟動時 migrateStorage 已跑過，這裡要再跑一次讓搬過來的舊版本資料升級
+  migrateStorage();
+  reloadAppState();
+  renderPillarGoals();
+  log('✅ 已匯入 v1 舊資料（v1 原始資料仍在）');
+}
+function dismissLegacyImport(){
+  db.set(LEGACY_DISMISS_KEY, true);
+  renderLegacyImport();
+}
+
       // ============ 問題追蹤 ============
       // HUMAN 3.0：以「問題」驅動實驗。每個問題可關聯到一個象限。
       let selectedIssueQuad = null;
@@ -2765,9 +2830,9 @@ function importData(input){
         const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         if(hhmm !== r.time) return;
         const todayStr = today();
-        if(localStorage.getItem('reminderLast') === todayStr) return;
+        if(db.rawGet('reminderLast') === todayStr) return;
         if(db.getCheckins().some(c => c.date === todayStr)) return;
-        localStorage.setItem('reminderLast', todayStr);
+        db.rawSet('reminderLast', todayStr);
         const msg = '該打卡了！記錄今天的心情與行動，持續往前。';
         if('Notification' in window && Notification.permission === 'granted'){
           try { new Notification('生命遊戲框架 · 每日提醒', { body: msg, icon: PWA_ICON }); } catch(e){}
@@ -2857,7 +2922,7 @@ function importData(input){
         // 動態 manifest
         try {
           const manifest = {
-            name: '生命遊戲框架',
+            name: '生命遊戲框架 v2',
             short_name: '生命遊戲',
             start_url: location.pathname,
             display: 'standalone',
@@ -2917,6 +2982,10 @@ function importData(input){
         renderReminder();
         updateStreak();
         document.getElementById('vision').value = db.getVision();
+        initProfile();
+        renderHabits();
+        renderGuide();
+        renderLegacyImport();
       }
       // 明確啟動遷移：首次開啟／舊版資料升級，完成後才建圖表
       migrateStorage();
@@ -2933,6 +3002,7 @@ function importData(input){
       renderHabitList();
       renderHabits();
       renderGuide();
+      renderLegacyImport();
       setupPWA();
       // 系統深/淺色切換時重繪圖表（文字/網格顏色需跟著換）
       if(window.matchMedia){
