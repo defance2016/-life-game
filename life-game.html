@@ -407,6 +407,7 @@
       <div class="heat-title">12 子維度熱力圖（點格子可跳到該滑桿）</div>
       <div class="heat-grid" id="heatGrid"></div>
     </div>
+    <button class="btn btn-secondary" style="margin-top:16px" onclick="shareCard()">📸 分享成圖片</button>
   </div>
 
   <!-- 今日打卡 -->
@@ -1464,6 +1465,191 @@ function renderBadges(){
       <div class="nm">${b.nm}</div>
       <div class="req">${b.days} 天</div>
     </div>`).join('');
+}
+
+// ============ 分享成圖片 ============
+// 用 canvas 繪製一張可分享的方形卡片：標題 + 願景 + 雷達 + 四象限分數 + 瓶頸提示
+function shareCard(){
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const dark = isDark();
+  const bg = dark ? '#0f172a' : '#f4f6f8';
+  const cardBg = dark ? '#1e293b' : '#ffffff';
+  const fg = dark ? '#e2e8f0' : '#1f2937';
+  const muted = dark ? '#94a3b8' : '#6b7280';
+
+  // 背景
+  g.fillStyle = bg; g.fillRect(0,0,W,H);
+
+  // 標題
+  g.textAlign = 'center';
+  g.fillStyle = '#0f766e';
+  g.font = '700 52px "Segoe UI", "Noto Sans TC", sans-serif';
+  g.fillText('生命遊戲框架', W/2, 100);
+  g.fillStyle = muted;
+  g.font = '400 26px "Segoe UI", "Noto Sans TC", sans-serif';
+  g.fillText('Life Game Framework · HUMAN 3.0', W/2, 142);
+
+  // 願景
+  const vision = db.getVision().trim();
+  if(vision){
+    g.fillStyle = fg;
+    g.font = 'italic 400 32px "Segoe UI", "Noto Sans TC", sans-serif';
+    wrapText(g, vision, W/2, 210, W-160, 44, 2);
+  }
+
+  // 雷達圖（手繪）
+  const cx = W/2, cy = 560, R = 250;
+  const axes = QUADRANTS; // 4 軸
+  const scoreOf = (q)=> currentScores[q.key];
+  // 同心網格
+  g.strokeStyle = dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.10)';
+  g.lineWidth = 2;
+  for(let ring=1; ring<=5; ring++){
+    const rr = R * ring/5;
+    g.beginPath();
+    axes.forEach((q,i)=>{
+      const a = -Math.PI/2 + i * (2*Math.PI/4);
+      const x = cx + Math.cos(a)*rr, y = cy + Math.sin(a)*rr;
+      i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
+    });
+    g.closePath(); g.stroke();
+  }
+  // 軸線
+  axes.forEach((q,i)=>{
+    const a = -Math.PI/2 + i * (2*Math.PI/4);
+    g.strokeStyle = dark ? 'rgba(255,255,255,.15)' : 'rgba(0,0,0,.12)';
+    g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx + Math.cos(a)*R, cy + Math.sin(a)*R); g.stroke();
+  });
+  // 分數多邊形
+  const pts = axes.map((q,i)=>{
+    const a = -Math.PI/2 + i * (2*Math.PI/4);
+    const v = Math.max(0, Math.min(10, scoreOf(q))) / 10;
+    return { x: cx + Math.cos(a)*R*v, y: cy + Math.sin(a)*R*v, q };
+  });
+  g.beginPath();
+  pts.forEach((p,i)=> i===0 ? g.moveTo(p.x,p.y) : g.lineTo(p.x,p.y));
+  g.closePath();
+  g.fillStyle = 'rgba(15,118,110,.16)'; g.fill();
+  g.lineWidth = 4; g.strokeStyle = '#0f766e'; g.stroke();
+  // 頂點點 + 軸標籤
+  pts.forEach(p=>{
+    g.beginPath(); g.arc(p.x, p.y, 9, 0, Math.PI*2);
+    g.fillStyle = p.q.color; g.fill();
+    g.lineWidth = 3; g.strokeStyle = cardBg; g.stroke();
+  });
+  axes.forEach((q,i)=>{
+    const a = -Math.PI/2 + i * (2*Math.PI/4);
+    const lx = cx + Math.cos(a)*(R+46), ly = cy + Math.sin(a)*(R+46);
+    g.fillStyle = q.color;
+    g.font = '700 30px "Segoe UI", "Noto Sans TC", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(`${q.icon} ${q.name.split(' ')[0]}`, lx, ly);
+  });
+  g.textBaseline = 'alphabetic';
+
+  // 四象限分數卡片
+  const cardW = 220, cardH = 120, gap = 24;
+  const totalW = cardW*2 + gap;
+  const startX = W/2 - totalW/2;
+  const startY = 900;
+  axes.forEach((q,i)=>{
+    const col = i % 2, row = Math.floor(i/2);
+    const x = startX + col*(cardW+gap);
+    const y = startY + row*(cardH+gap);
+    g.fillStyle = dark ? hexToRgba(q.color,.16) : hexToRgba(q.color,.10);
+    roundRect(g, x, y, cardW, cardH, 20); g.fill();
+    g.textAlign = 'center';
+    g.fillStyle = q.color;
+    g.font = '700 56px "Segoe UI", sans-serif';
+    g.fillText(String(scoreOf(q)), x + cardW/2, y + 62);
+    g.font = '400 22px "Segoe UI", "Noto Sans TC", sans-serif';
+    g.fillStyle = muted;
+    g.fillText(q.name, x + cardW/2, y + 96);
+  });
+
+  // 瓶頸提示
+  const vals = axes.map(q=>scoreOf(q));
+  const lowQ = axes[vals.indexOf(Math.min(...vals))];
+  g.textAlign = 'center';
+  g.fillStyle = fg;
+  g.font = '700 30px "Segoe UI", "Noto Sans TC", sans-serif';
+  g.fillText(`最需突破：${lowQ.icon} ${lowQ.name}（${scoreOf(lowQ)} 分）`, W/2, 1220);
+  g.fillStyle = muted;
+  g.font = '400 22px "Segoe UI", "Noto Sans TC", sans-serif';
+  g.fillText(new Date().toLocaleDateString('zh-TW'), W/2, 1300);
+
+  const dataUrl = c.toDataURL('image/png');
+  showSharePreview(dataUrl);
+}
+
+function hexToRgba(hex, a){
+  const h = hex.replace('#','');
+  const r = parseInt(h.slice(0,2),16), gg = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+  return `rgba(${r},${gg},${b},${a})`;
+}
+function roundRect(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+}
+function wrapText(g, text, x, y, maxW, lineH, maxLines){
+  const chars = Array.from(text);
+  let line = '', lines = [];
+  for(const ch of chars){
+    const test = line + ch;
+    if(g.measureText(test).width > maxW && line){ lines.push(line); line = ch; if(lines.length >= maxLines) break; }
+    else line = test;
+  }
+  if(lines.length < maxLines && line) lines.push(line);
+  if(lines.length === maxLines && line && lines[lines.length-1] !== line && g.measureText(lines[lines.length-1]+line).width > maxW){ lines[lines.length-1] = lines[lines.length-1].slice(0,-1) + '…'; }
+  lines.forEach((ln,i)=> g.fillText(ln, x, y + i*lineH));
+}
+
+// 分享預覽彈層
+function showSharePreview(dataUrl){
+  let mask = document.getElementById('shareMask');
+  if(!mask){
+    mask = document.createElement('div');
+    mask.id = 'shareMask';
+    mask.className = 'modal-mask';
+    mask.onclick = (e)=>{ if(e.target===mask) mask.classList.remove('open'); };
+    mask.innerHTML = `<div class="modal" style="max-width:520px">
+      <div class="modal-head"><span class="modal-title">分享預覽</span><span class="modal-close" onclick="document.getElementById('shareMask').classList.remove('open')">✕</span></div>
+      <div class="modal-body" style="text-align:center">
+        <img id="shareImg" alt="分享卡片" style="width:100%;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.2)">
+        <button class="btn btn-primary" style="margin-top:14px" onclick="downloadShare()">下載圖片</button>
+        <button class="btn btn-secondary" id="shareNativeBtn" style="display:none" onclick="shareNative()">分享到…</button>
+        <div style="font-size:12px;color:#94a3b8;margin-top:8px">手機可長按圖片儲存，或按「分享到…」</div>
+      </div>
+    </div>`;
+    document.body.appendChild(mask);
+  }
+  document.getElementById('shareImg').src = dataUrl;
+  // 原生分享（Web Share API 支援檔案時顯示按鈕）
+  const btn = mask.querySelector('#shareNativeBtn');
+  btn.style.display = (navigator.canShare) ? '' : 'none';
+  mask.classList.add('open');
+}
+function downloadShare(){
+  const img = document.getElementById('shareImg');
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.download = `生命遊戲-${today()}.png`;
+  a.click();
+  log('✅ 圖片已下載');
+}
+async function shareNative(){
+  try{
+    const img = document.getElementById('shareImg');
+    const blob = await (await fetch(img.src)).blob();
+    const file = new File([blob], `生命遊戲-${today()}.png`, { type:'image/png' });
+    if(navigator.canShare && navigator.canShare({ files:[file] })){
+      await navigator.share({ files:[file], title:'生命遊戲框架', text:'我的 HUMAN 3.0 象限' });
+    } else { downloadShare(); }
+  }catch(e){ log('分享取消或不受支援'); }
 }
 
 // ============ 資料備份：匯出 / 匯入 ============
