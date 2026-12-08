@@ -281,6 +281,15 @@
   .tl-sub { font-size:12px; color:#6b7280; margin-top:3px; }
   .tl-empty { color:#9ca3af; font-size:14px; padding:6px 0; }
 
+  /* ===== 跨象限策略組合 ===== */
+  .synergy-hint { margin:2px 0 6px; }
+  .syn-hit { font-size:12px; padding:6px 10px; border-radius:8px; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; margin-bottom:4px; }
+  .syn-miss { font-size:12px; padding:6px 10px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#b45309; }
+  .syn-xp-row { display:flex; gap:8px; margin:4px 0 10px; }
+  .syn-xp { flex:1; text-align:center; padding:8px 4px; border-radius:10px; background:#f8fafc; }
+  .syn-xp .v { font-size:20px; font-weight:800; color:#1f2937; }
+  .syn-xp .k { font-size:11px; color:#6b7280; margin-top:2px; }
+
   /* ===== 心情 ↔ 象限相關性 ===== */
   .corr-wrap { margin-top:16px; border-top:1px solid #f1f5f9; padding-top:14px; }
   .corr-title { font-size:14px; font-weight:700; margin-bottom:4px; }
@@ -401,6 +410,12 @@
     .entry-row { border-bottom-color:#334155; }
     .entry-row .ed { color:#cbd5e1; }
 
+    .syn-hit { background:#0f2e26; border-color:#14532d; color:#6ee7b7; }
+    .syn-miss { background:#3a2e12; border-color:#78560f; color:#fcd34d; }
+    .syn-xp { background:#273449; }
+    .syn-xp .v { color:#e2e8f0; }
+    .syn-xp .k { color:#94a3b8; }
+
     .guide { background:linear-gradient(135deg,#0f2e26,#0f172a); border-color:#14532d; }
     .guide-title { color:#5eead4; }
     .guide-desc { color:#94a3b8; }
@@ -511,6 +526,7 @@
       </div>
       <div>今天為哪些子維度做了行動？（可多選）</div>
       <div class="tag-groups" id="tagRow"></div>
+      <div class="synergy-hint" id="synergyHint"></div>
       <div class="habit-wrap" id="habitWrap"></div>
       <div>一句話日記（選填）</div>
       <textarea id="diaryText" rows="2" placeholder="記錄今天的一點…"></textarea>
@@ -540,6 +556,7 @@
       <div id="reviewBox"></div>
       <div id="insightBox"></div>
       <div id="corrBox"></div>
+      <div id="synergyBox"></div>
     </div>
   </div>
 
@@ -1288,6 +1305,7 @@ function toggleSubTag(el){
   const t = el.dataset.sub;
   if(selectedSubTags.has(t)){ selectedSubTags.delete(t); el.classList.remove('selected'); }
   else { selectedSubTags.add(t); el.classList.add('selected'); }
+  renderSynergyPreview();
 }
 function saveCheckin(){
   const entry = document.getElementById('diaryText').value;
@@ -1303,6 +1321,7 @@ function saveCheckin(){
   document.querySelectorAll('.mood').forEach(el=>el.classList.remove('selected'));
   document.querySelectorAll('.tag.sub-tag').forEach(el=>el.classList.remove('selected'));
   renderHabits();
+  renderSynergyPreview();
   updateStreak();
   renderDiary();
   renderTrend();
@@ -1390,7 +1409,7 @@ function renderReview(){
   const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const weekCk = cks.filter(c => c.date >= since);
   const weekAss = ass.filter(a => a.date >= since);
-  if (!ass.length && !cks.length) { box.innerHTML = '<div class="review-empty">還沒有資料，先打一次卡或保存一次評分吧。</div>'; renderMoodCorrelation(); return; }
+  if (!ass.length && !cks.length) { box.innerHTML = '<div class="review-empty">還沒有資料，先打一次卡或保存一次評分吧。</div>'; renderMoodCorrelation(); renderSynergyReport(); return; }
 
   // 本週各象限平均（取自 fallback：最新 assessment）
   const latest = ass.length ? ass[ass.length-1] : null;
@@ -1430,6 +1449,7 @@ function renderReview(){
     <div class="insight" style="margin-top:10px">${experiment}</div>`;
   renderInsights();
   renderMoodCorrelation();
+  renderSynergyReport();
 }
 
 // ============ 心情 ↔ 象限相關性 ============
@@ -1505,6 +1525,101 @@ function renderMoodCorrelation(){
       </div>`;
     }).join('')}
     <div class="insight" style="margin-top:10px;${adviceCls}">${advice}</div>
+  </div>`;
+}
+
+// ============ 跨象限聯動（策略組合）============
+// 概念：單一象限的行動只能推動自己；同時服務多個象限的「組合」能產生額外加乘。
+// 判定窗口：同一天打卡勾選的標籤中，若涵蓋多個象限即視為一組策略。
+const SYNERGIES = [
+  { quads:['body','spirit'], xp:2, name:'身心共振', hint:'運動／睡眠 搭配 冥想／價值觀反思' },
+  { quads:['mind','body'],   xp:2, name:'心身同頻', hint:'學習／專注 搭配 運動／飲食' },
+  { quads:['mind','voc'],    xp:2, name:'學以致用', hint:'學習／專注 搭配 產出／專業技能' },
+  { quads:['spirit','voc'],  xp:2, name:'意義驅動', hint:'價值觀／意義 搭配 產出／財務' },
+  { quads:['mind','spirit'], xp:1, name:'內外一致', hint:'反思／情緒調節 搭配 冥想／意義' },
+  { quads:['body','voc'],    xp:1, name:'體力即生產力', hint:'體能／恢復 搭配 專業技能／產出' },
+];
+// 當天打卡涵蓋的象限集合
+function quadsOfCheckin(c){
+  const set = new Set();
+  QUADRANTS.forEach(q => { if (q.subs.some(s => (c.subs || []).includes(s.key))) set.add(q.key); });
+  return [...set];
+}
+// 找出某天達成的聯動組合
+function synergiesOf(c){
+  const qs = quadsOfCheckin(c);
+  return SYNERGIES.filter(s => s.quads.every(q => qs.includes(q)));
+}
+// 累計 XP 與組合統計（可限定近 N 天）
+function synergyStats(days){
+  let cks = db.getCheckins();
+  if (days) {
+    const d = new Date(); d.setDate(d.getDate() - (days - 1));
+    const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    cks = cks.filter(c => c.date >= since);
+  }
+  const hit = {}; // 組合名 → 次數
+  let xp = 0, comboDays = 0;
+  cks.forEach(c => {
+    const ss = synergiesOf(c);
+    if (ss.length) comboDays++;
+    ss.forEach(s => { xp += s.xp; hit[s.name] = (hit[s.name] || 0) + 1; });
+  });
+  // 單獨行動的基礎 XP：每個勾選的象限 +1（讓對比看得出組合的價值）
+  const baseXp = cks.reduce((a, c) => a + quadsOfCheckin(c).length, 0);
+  return { xp, baseXp, total: xp + baseXp, comboDays, days: cks.length, hit };
+}
+
+// 今日打卡的即時組合提示（勾選標籤時出現）
+function renderSynergyPreview(){
+  const el = document.getElementById('synergyHint');
+  if(!el) return;
+  const qs = new Set();
+  QUADRANTS.forEach(q => { if (q.subs.some(s => selectedSubTags.has(s.key))) qs.add(q.key); });
+  const arr = [...qs];
+  const active = SYNERGIES.filter(s => s.quads.every(q => arr.includes(q)));
+  const missing = SYNERGIES.filter(s => !s.quads.every(q => arr.includes(q)) && s.quads.some(q => arr.includes(q)))
+    .sort((a, b) => b.quads.filter(q => arr.includes(q)).length - a.quads.filter(q => arr.includes(q)).length);
+  if (!active.length && !missing.length) { el.innerHTML = ''; return; }
+  const nameOf = k => QUADRANTS.find(x => x.key === k);
+  let html = '';
+  if (active.length) {
+    html += active.map(s => `<div class="syn-hit">✨ 組合達成：<b>${s.name}</b>（${s.quads.map(q => nameOf(q).icon).join(' + ')}）+${s.xp} XP</div>`).join('');
+  }
+  if (!active.length && missing.length) {
+    const s = missing[0];
+    const lack = s.quads.filter(q => !arr.includes(q)).map(q => nameOf(q).name);
+    html += `<div class="syn-miss">再勾一個「${lack.join(' / ')}」就組成 <b>${s.name}</b>（+${s.xp} XP）</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// 每週複盤區塊：組合里程碑與各組合命中次數
+function renderSynergyReport(){
+  const el = document.getElementById('synergyBox');
+  if(!el) return;
+  const week = synergyStats(7);
+  const all = synergyStats(null);
+  if (!all.days) { el.innerHTML = ''; return; }
+  const nameOf = k => QUADRANTS.find(x => x.key === k);
+  const hitted = Object.keys(all.hit).sort((a, b) => all.hit[b] - all.hit[a]);
+  el.innerHTML = `<div class="corr-wrap">
+    <div class="corr-title">🔗 跨象限策略組合</div>
+    <div class="corr-hint">同一天同時服務兩個象限，就觸發聯動加乘 XP。組合越多，越不容易「單邊失衡」。</div>
+    <div class="syn-xp-row">
+      <div class="syn-xp"><div class="v">${all.total}</div><div class="k">累計 XP</div></div>
+      <div class="syn-xp"><div class="v" style="color:#0f766e">${week.xp}</div><div class="k">本週組合 XP</div></div>
+      <div class="syn-xp"><div class="v">${all.comboDays}</div><div class="k">組合打卡天數</div></div>
+    </div>
+    ${hitted.length ? hitted.map(n => {
+      const s = SYNERGIES.find(x => x.name === n);
+      return `<div class="insight-row" style="background:transparent;padding:4px 0">
+        <span class="k" style="width:110px">${s.quads.map(q => nameOf(q).icon).join('+')} ${n}</span>
+        <span class="bar-wrap"><span class="bar" style="width:${Math.min(100, all.hit[n] / all.comboDays * 100)}%;background:#0f766e"></span></span>
+        <span style="width:52px;text-align:right;font-size:12px;color:#6b7280">${all.hit[n]} 次</span>
+      </div>`;
+    }).join('') : '<div class="corr-hint" style="margin:0">還沒有組成任何組合。試著在同一天勾選兩個不同象限的標籤，例如「運動 + 冥想」。</div>'}
+    <div class="corr-hint" style="margin-top:8px;margin-bottom:0">💡 組合靈感：${SYNERGIES.slice(0, 3).map(s => `<b>${s.name}</b>（${s.hint}）`).join(' / ')}</div>
   </div>`;
 }
 
@@ -2395,6 +2510,7 @@ function importData(input){
       reloadAppState();
       initProfile();
       initVision();
+      renderSynergyPreview();
       // 保存評分／打卡後，子維度目標進度須重算
       const _saveScores = saveScores, _saveCheckin = saveCheckin;
       saveScores = function(){ _saveScores.apply(this, arguments); renderPillarGoals(); };
