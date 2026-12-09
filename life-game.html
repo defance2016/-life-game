@@ -563,6 +563,13 @@
         <label>預期壽命（年）— 用於計算人生進度</label>
         <input id="profLifeExpect" type="number" min="1" max="150" step="1" placeholder="100" onchange="saveProfileField('lifeExpectancy', this.value)">
       </div>
+      <div class="prof-field">
+        <label data-i18n="profile.lang">語言 / Language</label>
+        <select id="langSelect" onchange="setLang(this.value)">
+          <option value="zh-Hant">繁體中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
       <div class="prof-note" id="profNote"></div>
     </div>
   </div>
@@ -833,6 +840,210 @@ window.addEventListener('error', (e) => {
 window.addEventListener('unhandledrejection', (e) => {
   console.error('未處理的 Promise 錯誤：', e.reason);
 });
+
+// ============================================================
+// 國際化（i18n）：只影響「顯示」，不影響任何儲存的資料
+// 徽章以 code 存、象限/子維度以 key 存，切換語言不會動到歷史紀錄。
+// ============================================================
+const LANG_KEY = 'life-game-v2:lang';
+const SUPPORTED_LANGS = ['zh-Hant', 'en'];
+// 字典容器：實際條目在檔案尾部（ZH / EN）以 Object.assign 填入
+const I18N = { 'zh-Hant': {}, 'en': {} };
+let LANG = (() => {
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+  return String(navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-Hant' : 'en';
+})();
+
+function t(key, params){
+  const pack = I18N[LANG] || I18N['zh-Hant'] || {};
+  let raw = pack[key];
+  if (raw == null) raw = (I18N['zh-Hant'] || {})[key];
+  if (raw == null) return key;
+  return params ? String(raw).replace(/\{(\w+)\}/g, (m, k) => (k in params ? params[k] : m)) : raw;
+}
+
+function setLang(v){
+  if (!SUPPORTED_LANGS.includes(v)) return;
+  localStorage.setItem(LANG_KEY, v);
+  location.reload();
+}
+
+// 靜態 markup 翻譯：啟動時套用一次
+function applyI18n(root = document){
+  root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  root.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.title = t('app.title');
+  document.documentElement.lang = LANG;
+  const sel = document.getElementById('langSelect');
+  if (sel) sel.value = LANG;
+}
+
+      // ============================================================
+      // 字典（i18n）：僅涵蓋「框架、象限、子維度、等級、徽章、組合」；
+      // 其餘各區塊文案在後續批次（P3+）逐段補充。
+      // 文字順序用 {param} 插值，中文/英文可各自調整語序。
+      // ============================================================
+      const ZH = {
+        'app.title': '生命遊戲框架 v2',
+        'profile.lang': '語言 / Language',
+        // 象限
+        'quad.mind': '心 Mind', 'quad.body': '身 Body', 'quad.spirit': '靈 Spirit', 'quad.voc': '志業 Vocation',
+        'quad.short.mind': '心', 'quad.short.body': '身', 'quad.short.spirit': '靈', 'quad.short.voc': '志業',
+        // 子維度
+        'sub.mindLearn': '認知 / 學習', 'sub.mindFocus': '專注力', 'sub.mindEmotion': '情緒調節',
+        'sub.bodyFitness': '體能', 'sub.bodyDiet': '飲食 / 睡眠', 'sub.bodyRecover': '恢復 / 狀態',
+        'sub.spiritMeaning': '意義感', 'sub.spiritValues': '價值觀一致', 'sub.spiritCalm': '內在平靜',
+        'sub.vocSkill': '專業技能', 'sub.vocOutput': '價值 / 產出', 'sub.vocFinance': '財務健康',
+        'sub.short.mindLearn': '認知', 'sub.short.mindFocus': '專注', 'sub.short.mindEmotion': '情緒',
+        'sub.short.bodyFitness': '體能', 'sub.short.bodyDiet': '飲食', 'sub.short.bodyRecover': '恢復',
+        'sub.short.spiritMeaning': '意義', 'sub.short.spiritValues': '價值觀', 'sub.short.spiritCalm': '平靜',
+        'sub.short.vocSkill': '技能', 'sub.short.vocOutput': '產出', 'sub.short.vocFinance': '財務',
+        // 等級
+        'level.1': '起步', 'level.2': '覺察', 'level.3': '踐行', 'level.4': '自律',
+        'level.5': '整合', 'level.6': '通透', 'level.7': '超越', 'level.8': '傳道',
+        // 品質
+        'tier.copper': '銅', 'tier.silver': '銀', 'tier.gold': '金', 'tier.diamond': '鑽',
+        // 行動
+        'action.sport': '運動', 'action.sleep': '早睡', 'action.diet': '健康飲食',
+        'action.read': '閱讀', 'action.medit': '冥想', 'action.diary': '寫日記',
+        // 徽章分組
+        'bgroup.days': '打卡里程碑', 'bgroup.streak': '連續天數', 'bgroup.quad': '象限成長',
+        'bgroup.action': '行動達成', 'bgroup.event': '單日事件', 'bgroup.learn': '問題 → 學習',
+        'bgroup.egg': '特殊彩蛋',
+        // 徽章牆 / 等級列
+        'badge.unlocked': '已解鎖 {n} / {total}',
+        'badge.wallSub': '等級與徽章分開計算：等級看累計 XP，徽章看具體成就。',
+        'badge.wallEmpty': '🌱 打第一次卡、保存第一次評分，就會點亮第一批徽章。',
+        'quadlevel.need': ' · 再 {d} 天升等', 'quadlevel.max': ' · 滿級',
+        'quadlevel.title': '{name} 累計行動 {d} 天{hint}', 'quadlevel.days': '{d} 天',
+        'hl.need': '還差 {d} XP 升 Lv{lv}', 'hl.max': '已達最高等級', 'hl.badges': '徽章 {n}/{total}',
+        // 徽章名稱
+        'badge.days1.name': '起步', 'badge.days1.desc': '完成第一次打卡',
+        'badge.days7.name': '一週', 'badge.days7.desc': '累計打卡 7 天',
+        'badge.days30.name': '一月', 'badge.days30.desc': '累計打卡 30 天',
+        'badge.days100.name': '百日', 'badge.days100.desc': '累計打卡 100 天',
+        'badge.days365.name': '年度', 'badge.days365.desc': '累計打卡 365 天',
+        'badge.streak3.name': '三日', 'badge.streak3.desc': '連續打卡 3 天',
+        'badge.streak7.name': '一週不間斷', 'badge.streak7.desc': '連續打卡 7 天',
+        'badge.streak14.name': '雙週', 'badge.streak14.desc': '連續打卡 14 天',
+        'badge.streak30.name': '滿月', 'badge.streak30.desc': '連續打卡 30 天',
+        'badge.streak60.name': '兩月', 'badge.streak60.desc': '連續打卡 60 天',
+        'badge.streak100.name': '百連', 'badge.streak100.desc': '連續打卡 100 天',
+        'badge.quad.name': '{quad} {v} 分', 'badge.quad.desc': '{quad} 象限分數達到 {v}',
+        'badge.sport10.name': '運動 10 天', 'badge.sport10.desc': '累計 10 天為體能行動',
+        'badge.sport50.name': '運動 50 天', 'badge.sport50.desc': '累計 50 天為體能行動',
+        'badge.read10.name': '閱讀 10 天', 'badge.read10.desc': '累計 10 天為認知學習行動',
+        'badge.read50.name': '閱讀 50 天', 'badge.read50.desc': '累計 50 天為認知學習行動',
+        'badge.medit10.name': '冥想 10 天', 'badge.medit10.desc': '累計 10 天為內在平靜行動',
+        'badge.medit50.name': '冥想 50 天', 'badge.medit50.desc': '累計 50 天為內在平靜行動',
+        'badge.sleep10.name': '早睡 10 天', 'badge.sleep10.desc': '累計 10 天為飲食睡眠行動',
+        'badge.diet10.name': '飲食 10 天', 'badge.diet10.desc': '累計 10 天為健康飲食行動',
+        'badge.diary30.name': '日記 30 天', 'badge.diary30.desc': '累計在 30 天寫下日記（不同日期）',
+        'badge.all4.name': '全面發展', 'badge.all4.desc': '同一天為四個象限都打勾行動',
+        'badge.balance.name': '完美平衡', 'badge.balance.desc': '四象限分數相差不超過 1',
+        'badge.jump3.name': '大幅躍進', 'badge.jump3.desc': '單次評分比上次高至少 3 分',
+        'badge.comeback.name': '逆轉勝', 'badge.comeback.desc': '最低象限從 3 分以下走到 7 分以上',
+        'badge.lucky7.name': '幸運七', 'badge.lucky7.desc': '連續 7 天心情都是 😄',
+        'badge.fullWeek.name': '完整一週', 'badge.fullWeek.desc': '一到日連續七天都有打卡',
+        'badge.firstExp.name': '實驗家', 'badge.firstExp.desc': '記錄第一支實驗',
+        'badge.exp5.name': '研究員', 'badge.exp5.desc': '累計記錄 5 支實驗',
+        'badge.exp15.name': '科學家', 'badge.exp15.desc': '累計記錄 15 支實驗',
+        'badge.habit1.name': '開始累積', 'badge.habit1.desc': '把有效實驗轉成第一個習慣',
+        'badge.habit5.name': '系統化', 'badge.habit5.desc': '從實驗轉出 5 個習慣',
+        'badge.nightOwl.name': '深夜行者', 'badge.nightOwl.desc': '在 23:00 之後完成打卡',
+        'badge.earlyBird.name': '晨型人', 'badge.earlyBird.desc': '在 06:00 之前完成打卡',
+        'badge.weekend.name': '週末戰士', 'badge.weekend.desc': '連兩天週末都打卡',
+        'badge.vision.name': '願景家', 'badge.vision.desc': '寫下一句話願景',
+        'badge.mission.name': '使命在身', 'badge.mission.desc': '填寫使命宣言',
+        'badge.issue.name': '會問問題', 'badge.issue.desc': '新增第一個問題',
+        'badge.combo10.name': '策略家', 'badge.combo10.desc': '累計 10 天達成跨象限組合',
+        // 跨象限組合
+        'synergy.body-spirit.name': '身心共振', 'synergy.body-spirit.hint': '運動／睡眠 搭配 冥想／價值觀反思',
+        'synergy.mind-body.name': '心身同頻', 'synergy.mind-body.hint': '學習／專注 搭配 運動／飲食',
+        'synergy.mind-voc.name': '學以致用', 'synergy.mind-voc.hint': '學習／專注 搭配 產出／專業技能',
+        'synergy.spirit-voc.name': '意義驅動', 'synergy.spirit-voc.hint': '價值觀／意義 搭配 產出／財務',
+        'synergy.mind-spirit.name': '內外一致', 'synergy.mind-spirit.hint': '反思／情緒調節 搭配 冥想／意義',
+        'synergy.body-voc.name': '體力即生產力', 'synergy.body-voc.hint': '體能／恢復 搭配 專業技能／產出',
+      };
+
+      const EN = {
+        'app.title': 'Life Game Framework v2',
+        'profile.lang': 'Language',
+        'quad.mind': 'Mind', 'quad.body': 'Body', 'quad.spirit': 'Spirit', 'quad.voc': 'Vocation',
+        'quad.short.mind': 'Mind', 'quad.short.body': 'Body', 'quad.short.spirit': 'Spirit', 'quad.short.voc': 'Vocation',
+        'sub.mindLearn': 'Learning', 'sub.mindFocus': 'Focus', 'sub.mindEmotion': 'Emotion',
+        'sub.bodyFitness': 'Fitness', 'sub.bodyDiet': 'Diet / Sleep', 'sub.bodyRecover': 'Recovery',
+        'sub.spiritMeaning': 'Meaning', 'sub.spiritValues': 'Values', 'sub.spiritCalm': 'Inner Calm',
+        'sub.vocSkill': 'Skill', 'sub.vocOutput': 'Output', 'sub.vocFinance': 'Finance',
+        'sub.short.mindLearn': 'Learning', 'sub.short.mindFocus': 'Focus', 'sub.short.mindEmotion': 'Emotion',
+        'sub.short.bodyFitness': 'Fitness', 'sub.short.bodyDiet': 'Diet', 'sub.short.bodyRecover': 'Recovery',
+        'sub.short.spiritMeaning': 'Meaning', 'sub.short.spiritValues': 'Values', 'sub.short.spiritCalm': 'Calm',
+        'sub.short.vocSkill': 'Skill', 'sub.short.vocOutput': 'Output', 'sub.short.vocFinance': 'Finance',
+        'level.1': 'Starting', 'level.2': 'Aware', 'level.3': 'Practicing', 'level.4': 'Disciplined',
+        'level.5': 'Integrated', 'level.6': 'Lucid', 'level.7': 'Transcendent', 'level.8': 'Guiding',
+        'tier.copper': 'Copper', 'tier.silver': 'Silver', 'tier.gold': 'Gold', 'tier.diamond': 'Diamond',
+        'action.sport': 'Exercise', 'action.sleep': 'Early Sleep', 'action.diet': 'Healthy Diet',
+        'action.read': 'Reading', 'action.medit': 'Meditation', 'action.diary': 'Journaling',
+        'bgroup.days': 'Check-in Milestones', 'bgroup.streak': 'Streaks', 'bgroup.quad': 'Quadrant Growth',
+        'bgroup.action': 'Action Totals', 'bgroup.event': 'Single-day Events', 'bgroup.learn': 'Problem → Learning',
+        'bgroup.egg': 'Easter Eggs',
+        'badge.unlocked': '{n} / {total} unlocked',
+        'badge.wallSub': 'Levels and badges are separate: levels use total XP, badges use concrete achievements.',
+        'badge.wallEmpty': '🌱 Check in once and save your first rating to light up your first badges.',
+        'quadlevel.need': ' · {d} more days to level up', 'quadlevel.max': ' · Max',
+        'quadlevel.title': '{name} — {d} action days{hint}', 'quadlevel.days': '{d} days',
+        'hl.need': '{d} XP to Lv{lv}', 'hl.max': 'Max level', 'hl.badges': 'badges {n}/{total}',
+        'badge.days1.name': 'First Step', 'badge.days1.desc': 'Complete your first check-in',
+        'badge.days7.name': 'One Week', 'badge.days7.desc': 'Check in for 7 days total',
+        'badge.days30.name': 'One Month', 'badge.days30.desc': 'Check in for 30 days total',
+        'badge.days100.name': 'Hundred', 'badge.days100.desc': 'Check in for 100 days total',
+        'badge.days365.name': 'Yearly', 'badge.days365.desc': 'Check in for 365 days total',
+        'badge.streak3.name': 'Three in a Row', 'badge.streak3.desc': 'Check in 3 days in a row',
+        'badge.streak7.name': 'Unbroken Week', 'badge.streak7.desc': 'Check in 7 days in a row',
+        'badge.streak14.name': 'Fortnight', 'badge.streak14.desc': 'Check in 14 days in a row',
+        'badge.streak30.name': 'Full Moon', 'badge.streak30.desc': 'Check in 30 days in a row',
+        'badge.streak60.name': 'Two Months', 'badge.streak60.desc': 'Check in 60 days in a row',
+        'badge.streak100.name': 'Hundred Streak', 'badge.streak100.desc': 'Check in 100 days in a row',
+        'badge.quad.name': '{quad} {v} pts', 'badge.quad.desc': '{quad} quadrant score reaches {v}',
+        'badge.sport10.name': 'Exercise 10 Days', 'badge.sport10.desc': '10 days of fitness actions',
+        'badge.sport50.name': 'Exercise 50 Days', 'badge.sport50.desc': '50 days of fitness actions',
+        'badge.read10.name': 'Read 10 Days', 'badge.read10.desc': '10 days of learning actions',
+        'badge.read50.name': 'Read 50 Days', 'badge.read50.desc': '50 days of learning actions',
+        'badge.medit10.name': 'Meditate 10 Days', 'badge.medit10.desc': '10 days of inner-calm actions',
+        'badge.medit50.name': 'Meditate 50 Days', 'badge.medit50.desc': '50 days of inner-calm actions',
+        'badge.sleep10.name': 'Early Sleep 10 Days', 'badge.sleep10.desc': '10 days of sleep actions',
+        'badge.diet10.name': 'Diet 10 Days', 'badge.diet10.desc': '10 days of healthy-diet actions',
+        'badge.diary30.name': 'Journal 30 Days', 'badge.diary30.desc': 'Write journal entries on 30 days',
+        'badge.all4.name': 'All-Rounder', 'badge.all4.desc': 'Tick actions in all four quadrants on one day',
+        'badge.balance.name': 'Perfect Balance', 'badge.balance.desc': 'Four quadrant scores within 1 point',
+        'badge.jump3.name': 'Big Leap', 'badge.jump3.desc': 'One rating jumps at least 3 points',
+        'badge.comeback.name': 'Comeback', 'badge.comeback.desc': 'Lowest quadrant moves from 3 or below to 7 or above',
+        'badge.lucky7.name': 'Lucky Seven', 'badge.lucky7.desc': 'Great mood 7 days in a row',
+        'badge.fullWeek.name': 'Full Week', 'badge.fullWeek.desc': 'Check in every day for a full week',
+        'badge.firstExp.name': 'Experimenter', 'badge.firstExp.desc': 'Record your first experiment',
+        'badge.exp5.name': 'Researcher', 'badge.exp5.desc': 'Record 5 experiments',
+        'badge.exp15.name': 'Scientist', 'badge.exp15.desc': 'Record 15 experiments',
+        'badge.habit1.name': 'First Habit', 'badge.habit1.desc': 'Turn your first effective experiment into a habit',
+        'badge.habit5.name': 'Systemized', 'badge.habit5.desc': 'Turn 5 experiments into habits',
+        'badge.nightOwl.name': 'Night Owl', 'badge.nightOwl.desc': 'Check in after 23:00',
+        'badge.earlyBird.name': 'Early Bird', 'badge.earlyBird.desc': 'Check in before 06:00',
+        'badge.weekend.name': 'Weekend Warrior', 'badge.weekend.desc': 'Check in on two weekend days in a row',
+        'badge.vision.name': 'Visionary', 'badge.vision.desc': 'Write a one-line vision',
+        'badge.mission.name': 'On a Mission', 'badge.mission.desc': 'Write your mission statement',
+        'badge.issue.name': 'Questioner', 'badge.issue.desc': 'Add your first problem',
+        'badge.combo10.name': 'Strategist', 'badge.combo10.desc': 'Hit cross-quadrant combos on 10 days',
+        'synergy.body-spirit.name': 'Body-Spirit Resonance', 'synergy.body-spirit.hint': 'Exercise/Sleep paired with Meditation/Values',
+        'synergy.mind-body.name': 'Mind-Body Sync', 'synergy.mind-body.hint': 'Learning/Focus paired with Exercise/Diet',
+        'synergy.mind-voc.name': 'Applied Learning', 'synergy.mind-voc.hint': 'Learning/Focus paired with Output/Skill',
+        'synergy.spirit-voc.name': 'Meaning-Driven', 'synergy.spirit-voc.hint': 'Values/Meaning paired with Output/Finance',
+        'synergy.mind-spirit.name': 'Alignment', 'synergy.mind-spirit.hint': 'Reflection/Emotion paired with Meditation/Meaning',
+        'synergy.body-voc.name': 'Energy is Productivity', 'synergy.body-voc.hint': 'Fitness/Recovery paired with Skill/Output',
+      };
+
+      Object.assign(I18N['zh-Hant'], ZH);
+      Object.assign(I18N['en'], EN);
 
 // ============================================================
 // 資料服務層（Data Service Layer）
@@ -1138,27 +1349,38 @@ function today(){
 // 象限分 = 該象限子維度平均（四舍五入到整數，雷達圖/趨勢/舊資料兼容都用它）
 // ============================================================
 const QUADRANTS = [
-  { key:'mind',   name:'心 Mind',     icon:'🧠', color:'#3b82f6', subs:[
-    { key:'mindLearn',   name:'認知 / 學習' },
-    { key:'mindFocus',   name:'專注力' },
-    { key:'mindEmotion', name:'情緒調節' },
+  { key:'mind',   icon:'🧠', color:'#3b82f6', subs:[
+    { key:'mindLearn' },
+    { key:'mindFocus' },
+    { key:'mindEmotion' },
   ]},
-  { key:'body',   name:'身 Body',      icon:'💪', color:'#22c55e', subs:[
-    { key:'bodyFitness', name:'體能' },
-    { key:'bodyDiet',    name:'飲食 / 睡眠' },
-    { key:'bodyRecover', name:'恢復 / 狀態' },
+  { key:'body',   icon:'💪', color:'#22c55e', subs:[
+    { key:'bodyFitness' },
+    { key:'bodyDiet' },
+    { key:'bodyRecover' },
   ]},
-  { key:'spirit', name:'靈 Spirit',    icon:'🙏', color:'#a855f7', subs:[
-    { key:'spiritMeaning',  name:'意義感' },
-    { key:'spiritValues',   name:'價值觀一致' },
-    { key:'spiritCalm',     name:'內在平靜' },
+  { key:'spirit', icon:'🙏', color:'#a855f7', subs:[
+    { key:'spiritMeaning' },
+    { key:'spiritValues' },
+    { key:'spiritCalm' },
   ]},
-  { key:'voc',    name:'志業 Vocation', icon:'💼', color:'#f97316', subs:[
-    { key:'vocSkill',    name:'專業技能' },
-    { key:'vocOutput',   name:'價值 / 產出' },
-    { key:'vocFinance',  name:'財務健康' },
+  { key:'voc',    icon:'💼', color:'#f97316', subs:[
+    { key:'vocSkill' },
+    { key:'vocOutput' },
+    { key:'vocFinance' },
   ]},
 ];
+
+// 為象限/子維度註冊 name / short：之後任何 q.name / sub.name 都會跟著語言變。
+// name 例：'心 Mind' / 'Mind'；short 例：'心' / 'Mind'
+QUADRANTS.forEach(q => {
+  Object.defineProperty(q, 'name',  { get(){ return t('quad.' + q.key); } });
+  Object.defineProperty(q, 'short', { get(){ return t('quad.short.' + q.key); } });
+  q.subs.forEach(s => {
+    Object.defineProperty(s, 'name',  { get(){ return t('sub.' + s.key); } });
+    Object.defineProperty(s, 'short', { get(){ return t('sub.short.' + s.key); } });
+  });
+});
 
 const DIM_ORDER = QUADRANTS.map(q => q.key);
 
@@ -1207,87 +1429,101 @@ function normalizedSubs(entry){
 // ============================================================
 
 const TIERS = {
-  copper:  { name:'銅', color:'#b45309', bg:'#fef3c7' },
-  silver:  { name:'銀', color:'#475569', bg:'#f1f5f9' },
-  gold:    { name:'金', color:'#a16207', bg:'#fef9c3' },
-  diamond: { name:'鑽', color:'#0e7490', bg:'#cffafe' },
+  copper:  { key:'copper',  color:'#b45309', bg:'#fef3c7' },
+  silver:  { key:'silver',  color:'#475569', bg:'#f1f5f9' },
+  gold:    { key:'gold',    color:'#a16207', bg:'#fef9c3' },
+  diamond: { key:'diamond', color:'#0e7490', bg:'#cffafe' },
 };
+Object.values(TIERS).forEach(tier => Object.defineProperty(tier, 'name', { get(){ return t('tier.' + tier.key); } }));
 const TIER_ORDER = ['copper','silver','gold','diamond'];
 const TIER_RANK = { copper:0, silver:1, gold:2, diamond:3 };
 
 // 行動達成類：文檔的「運動 / 早睡 / 冥想 / 閱讀 / 健康飲食 / 寫日記」映射到實際子維度
 const ACTION_MAP = {
-  sport:  { name:'運動',     sub:'bodyFitness' },
-  sleep:  { name:'早睡',     sub:'bodyDiet' },
-  diet:   { name:'健康飲食', sub:'bodyDiet' },
-  read:   { name:'閱讀',     sub:'mindLearn' },
-  medit:  { name:'冥想',     sub:'spiritCalm' },
-  diary:  { name:'寫日記',   entry:true },
+  sport:  { sub:'bodyFitness' },
+  sleep:  { sub:'bodyDiet' },
+  diet:   { sub:'bodyDiet' },
+  read:   { sub:'mindLearn' },
+  medit:  { sub:'spiritCalm' },
+  diary:  { entry:true },
 };
+Object.entries(ACTION_MAP).forEach(([k, v]) => Object.defineProperty(v, 'name', { get(){ return t('action.' + k); } }));
 
-// 徽章定義（40 枚）。type 對應 evaluateBadges 的判定器
+// 徽章定義（50 枚）。name / desc 由 code 從字典動態取得（見下方註冊），
+// 資料只存 code，切語言不會影響已解鎖紀錄。
 const BADGE_DEFS = [
   // A · 打卡里程碑
-  { code:'days1',   ico:'🌱', name:'起步',     tier:'copper',  type:'checkinCount', target:1,   desc:'完成第一次打卡' },
-  { code:'days7',   ico:'🌿', name:'一週',     tier:'copper',  type:'checkinCount', target:7,   desc:'累計打卡 7 天' },
-  { code:'days30',  ico:'🏆', name:'一月',     tier:'silver',  type:'checkinCount', target:30,  desc:'累計打卡 30 天' },
-  { code:'days100', ico:'👑', name:'百日',     tier:'gold',    type:'checkinCount', target:100, desc:'累計打卡 100 天' },
-  { code:'days365', ico:'💎', name:'年度',     tier:'diamond', type:'checkinCount', target:365, desc:'累計打卡 365 天' },
+  { code:'days1',   ico:'🌱', tier:'copper',  type:'checkinCount', target:1 },
+  { code:'days7',   ico:'🌿', tier:'copper',  type:'checkinCount', target:7 },
+  { code:'days30',  ico:'🏆', tier:'silver',  type:'checkinCount', target:30 },
+  { code:'days100', ico:'👑', tier:'gold',    type:'checkinCount', target:100 },
+  { code:'days365', ico:'💎', tier:'diamond', type:'checkinCount', target:365 },
   // B · 連續天數（歷史最長連續）
-  { code:'streak3',   ico:'🕯', name:'三日',   tier:'copper',  type:'streak', target:3,   desc:'連續打卡 3 天' },
-  { code:'streak7',   ico:'🔥', name:'一週不間斷', tier:'copper', type:'streak', target:7,  desc:'連續打卡 7 天' },
-  { code:'streak14',  ico:'⚡', name:'雙週',   tier:'silver',  type:'streak', target:14,  desc:'連續打卡 14 天' },
-  { code:'streak30',  ico:'🌙', name:'滿月',   tier:'gold',    type:'streak', target:30,  desc:'連續打卡 30 天' },
-  { code:'streak60',  ico:'🌟', name:'兩月',   tier:'gold',    type:'streak', target:60,  desc:'連續打卡 60 天' },
-  { code:'streak100', ico:'🏅', name:'百連',   tier:'diamond', type:'streak', target:100, desc:'連續打卡 100 天' },
+  { code:'streak3',   ico:'🕯', tier:'copper',  type:'streak', target:3 },
+  { code:'streak7',   ico:'🔥', tier:'copper',  type:'streak', target:7 },
+  { code:'streak14',  ico:'⚡', tier:'silver',  type:'streak', target:14 },
+  { code:'streak30',  ico:'🌙', tier:'gold',    type:'streak', target:30 },
+  { code:'streak60',  ico:'🌟', tier:'gold',    type:'streak', target:60 },
+  { code:'streak100', ico:'🏅', tier:'diamond', type:'streak', target:100 },
   // C · 象限成長：各象限分數達 6 / 8 / 10 取最高一級（取歷史最高分）
   ...QUADRANTS.flatMap(q => [10, 8, 6].map((v,i) => ({
-        code: `quad_${q.key}_${v}`, ico: q.icon, name: `${q.name.split(' ')[0]} ${v} 分`,
-        tier: TIER_ORDER[3-i], type: 'quadScoreMax', quad: q.key, target: v,
-        desc: `${q.name.split(' ')[0]} 象限分數達到 ${v}`,
+        code: `quad_${q.key}_${v}`, ico: q.icon, quadKey: q.key, tier: TIER_ORDER[3-i],
+        type: 'quadScoreMax', quad: q.key, target: v,
       }))),
   // D · 行動達成（累計行動天數）
-  { code:'sport10',  ico:'🏃', name:'運動 10 天',  tier:'copper', type:'subActionCount', action:'sport', target:10, desc:'累計 10 天為體能行動' },
-  { code:'sport50',  ico:'🏃', name:'運動 50 天',  tier:'silver', type:'subActionCount', action:'sport', target:50, desc:'累計 50 天為體能行動' },
-  { code:'read10',   ico:'📖', name:'閱讀 10 天',  tier:'copper', type:'subActionCount', action:'read',  target:10, desc:'累計 10 天為認知學習行動' },
-  { code:'read50',   ico:'📚', name:'閱讀 50 天',  tier:'silver', type:'subActionCount', action:'read',  target:50, desc:'累計 50 天為認知學習行動' },
-  { code:'medit10',  ico:'🧘', name:'冥想 10 天',  tier:'copper', type:'subActionCount', action:'medit', target:10, desc:'累計 10 天為內在平靜行動' },
-  { code:'medit50',  ico:'🕉', name:'冥想 50 天',  tier:'silver', type:'subActionCount', action:'medit', target:50, desc:'累計 50 天為內在平靜行動' },
-  { code:'sleep10',  ico:'😴', name:'早睡 10 天',  tier:'copper', type:'subActionCount', action:'sleep', target:10, desc:'累計 10 天為飲食睡眠行動' },
-  { code:'diet10',   ico:'🥗', name:'飲食 10 天',  tier:'copper', type:'subActionCount', action:'diet',  target:10, desc:'累計 10 天為健康飲食行動' },
-  { code:'diary30',  ico:'✍', name:'日記 30 天',  tier:'silver', type:'entryDays',  target:30, desc:'累計在 30 天寫下日記（不同日期）' },
+  { code:'sport10',  ico:'🏃', tier:'copper', type:'subActionCount', action:'sport', target:10 },
+  { code:'sport50',  ico:'🏃', tier:'silver', type:'subActionCount', action:'sport', target:50 },
+  { code:'read10',   ico:'📖', tier:'copper', type:'subActionCount', action:'read',  target:10 },
+  { code:'read50',   ico:'📚', tier:'silver', type:'subActionCount', action:'read',  target:50 },
+  { code:'medit10',  ico:'🧘', tier:'copper', type:'subActionCount', action:'medit', target:10 },
+  { code:'medit50',  ico:'🕉', tier:'silver', type:'subActionCount', action:'medit', target:50 },
+  { code:'sleep10',  ico:'😴', tier:'copper', type:'subActionCount', action:'sleep', target:10 },
+  { code:'diet10',   ico:'🥗', tier:'copper', type:'subActionCount', action:'diet',  target:10 },
+  { code:'diary30',  ico:'✍', tier:'silver', type:'entryDays',  target:30 },
   // F 類「階段升級」併入「等級」，不重複做成徽章
   // E · 單日事件
-  { code:'all4',      ico:'🌈', name:'全面發展', tier:'gold',    type:'singleDayQuads', target:4, desc:'同一天為四個象限都打勾行動' },
-  { code:'balance',   ico:'🎯', name:'完美平衡', tier:'gold',    type:'scoreBalance',   target:1, desc:'四象限分數相差不超過 1' },
-  { code:'jump3',     ico:'🚀', name:'大幅躍進', tier:'silver',  type:'scoreJump',      target:3, desc:'單次評分比上次高至少 3 分' },
-  { code:'comeback',  ico:'💥', name:'逆轉勝',   tier:'silver',  type:'scoreComeback',  target:1, desc:'最低象限從 3 分以下走到 7 分以上' },
-  { code:'lucky7',    ico:'🍀', name:'幸運七',   tier:'silver',  type:'luckySeven',     target:7, desc:'連續 7 天心情都是 😄' },
-  { code:'fullWeek',  ico:'👣', name:'完整一週', tier:'copper',  type:'fullWeek',       target:1, desc:'一到日連續七天都有打卡' },
+  { code:'all4',      ico:'🌈', tier:'gold',    type:'singleDayQuads', target:4 },
+  { code:'balance',   ico:'🎯', tier:'gold',    type:'scoreBalance',   target:1 },
+  { code:'jump3',     ico:'🚀', tier:'silver',  type:'scoreJump',      target:3 },
+  { code:'comeback',  ico:'💥', tier:'silver',  type:'scoreComeback',  target:1 },
+  { code:'lucky7',    ico:'🍀', tier:'silver',  type:'luckySeven',     target:7 },
+  { code:'fullWeek',  ico:'👣', tier:'copper',  type:'fullWeek',       target:1 },
   // I · 問題 → 實驗 → 學習
-  { code:'firstExp',  ico:'🧪', name:'實驗家',   tier:'copper',  type:'experiments',    target:1, desc:'記錄第一支實驗' },
-  { code:'exp5',      ico:'🔬', name:'研究員',   tier:'silver',  type:'experiments',    target:5, desc:'累計記錄 5 支實驗' },
-  { code:'exp15',     ico:'🎓', name:'科學家',   tier:'gold',    type:'experiments',    target:15, desc:'累計記錄 15 支實驗' },
-  { code:'habit1',    ico:'🌾', name:'開始累積', tier:'copper',  type:'habitFromExp',   target:1, desc:'把有效實驗轉成第一個習慣' },
-  { code:'habit5',    ico:'🌳', name:'系統化',   tier:'silver',  type:'habitFromExp',   target:5, desc:'從實驗轉出 5 個習慣' },
+  { code:'firstExp',  ico:'🧪', tier:'copper',  type:'experiments',    target:1 },
+  { code:'exp5',      ico:'🔬', tier:'silver',  type:'experiments',    target:5 },
+  { code:'exp15',     ico:'🎓', tier:'gold',    type:'experiments',    target:15 },
+  { code:'habit1',    ico:'🌾', tier:'copper',  type:'habitFromExp',   target:1 },
+  { code:'habit5',    ico:'🌳', tier:'silver',  type:'habitFromExp',   target:5 },
   // E · 特殊彩蛋（需打卡時間 ts，舊資料不補）
-  { code:'nightOwl',  ico:'🕯', name:'深夜行者', tier:'copper',  type:'nightOwl',    target:1, desc:'在 23:00 之後完成打卡' },
-  { code:'earlyBird', ico:'🌅', name:'晨型人',   tier:'copper',  type:'earlyBird',   target:1, desc:'在 06:00 之前完成打卡' },
-  { code:'weekend',   ico:'📅', name:'週末戰士', tier:'copper',  type:'weekendStreak', target:2, desc:'連兩天週末都打卡' },
-  { code:'vision',    ico:'🌟', name:'願景家',   tier:'copper',  type:'hasVision',   target:1, desc:'寫下一句話願景' },
-  { code:'mission',   ico:'🧭', name:'使命在身', tier:'copper',  type:'hasMission',  target:1, desc:'填寫使命宣言' },
-  { code:'issue',     ico:'❓', name:'會問問題', tier:'copper',  type:'issues',      target:1, desc:'新增第一個問題' },
-  { code:'combo10',   ico:'🔗', name:'策略家',   tier:'silver',  type:'comboDays',   target:10, desc:'累計 10 天達成跨象限組合' },
+  { code:'nightOwl',  ico:'🕯', tier:'copper',  type:'nightOwl',    target:1 },
+  { code:'earlyBird', ico:'🌅', tier:'copper',  type:'earlyBird',   target:1 },
+  { code:'weekend',   ico:'📅', tier:'copper',  type:'weekendStreak', target:2 },
+  { code:'vision',    ico:'🌟', tier:'copper',  type:'hasVision',   target:1 },
+  { code:'mission',   ico:'🧭', tier:'copper',  type:'hasMission',  target:1 },
+  { code:'issue',     ico:'❓', tier:'copper',  type:'issues',      target:1 },
+  { code:'combo10',   ico:'🔗', tier:'silver',  type:'comboDays',   target:10 },
 ];
+// 徽章顯示名與描述：全部由 code 查字典，保留 name / desc 的 getter 給既有呼叫點使用
+BADGE_DEFS.forEach(b => {
+  if(b.quadKey){
+    // 象限成長徽章：名稱/描述帶入象限短名與分數
+    Object.defineProperty(b, 'name', { get(){ return t('badge.quad.name', { quad: t('quad.short.' + b.quadKey), v: b.target }); } });
+    Object.defineProperty(b, 'desc', { get(){ return t('badge.quad.desc', { quad: t('quad.short.' + b.quadKey), v: b.target }); } });
+  } else {
+    Object.defineProperty(b, 'name', { get(){ return t('badge.' + b.code + '.name'); } });
+    Object.defineProperty(b, 'desc', { get(){ return t('badge.' + b.code + '.desc'); } });
+  }
+});
 const BADGE_GROUPS = [
-  { key:'days',     title:'打卡里程碑' },
-  { key:'streak',   title:'連續天數' },
-  { key:'quad',     title:'象限成長' },
-  { key:'action',   title:'行動達成' },
-  { key:'event',    title:'單日事件' },
-  { key:'learn',    title:'問題 → 學習' },
-  { key:'egg',      title:'特殊彩蛋' },
+  { key:'days' },
+  { key:'streak' },
+  { key:'quad' },
+  { key:'action' },
+  { key:'event' },
+  { key:'learn' },
+  { key:'egg' },
 ];
+BADGE_GROUPS.forEach(g => Object.defineProperty(g, 'title', { get(){ return t('bgroup.' + g.key); } }));
 function badgeGroupOf(def){
   if(/^days/.test(def.code)) return 'days';
   if(/^streak/.test(def.code)) return 'streak';
@@ -1303,15 +1539,16 @@ BADGE_DEFS.forEach(b => { BADGE_MAP[b.code] = b; });
 
 // ---- 等級 ----
 const LEVELS = [
-  { lv:1, xp:0,    name:'起步' },
-  { lv:2, xp:50,   name:'覺察' },
-  { lv:3, xp:150,  name:'踐行' },
-  { lv:4, xp:350,  name:'自律' },
-  { lv:5, xp:700,  name:'整合' },
-  { lv:6, xp:1200, name:'通透' },
-  { lv:7, xp:2000, name:'超越' },
-  { lv:8, xp:3000, name:'傳道' },
+  { lv:1, xp:0 },
+  { lv:2, xp:50 },
+  { lv:3, xp:150 },
+  { lv:4, xp:350 },
+  { lv:5, xp:700 },
+  { lv:6, xp:1200 },
+  { lv:7, xp:2000 },
+  { lv:8, xp:3000 },
 ];
+LEVELS.forEach(l => Object.defineProperty(l, 'name', { get(){ return t('level.' + l.lv); } }));
 const QUAD_LEVEL_STEPS = [10, 25, 50, 100]; // 象限行動天數 → Lv2 / Lv3 / Lv4 / Lv5
 
 // 歷史最長連續打卡天數 + 連續週末
@@ -1685,11 +1922,11 @@ function renderHeatmap(){
   const grid = document.getElementById('heatGrid');
   grid.innerHTML = QUADRANTS.map(q => `
     <div class="heat-row">
-      <span class="heat-label" style="color:${q.color}">${q.icon} ${q.name.split(' ')[0]}</span>
+      <span class="heat-label" style="color:${q.color}">${q.icon} ${q.short}</span>
       ${q.subs.map(sub => {
         const v = currentSubs[sub.key];
         return `<div class="heat-cell" data-quad="${q.key}" data-sub="${sub.key}" style="background:${heatColor(v)}" title="${sub.name}（長按看詳情）"
-          onclick="onHeatClick(this)" oncontextmenu="event.preventDefault();openSubDetail(this.dataset.quad,this.dataset.sub)">${sub.name.split(' / ')[0]}<br>${v}</div>`;
+          onclick="onHeatClick(this)" oncontextmenu="event.preventDefault();openSubDetail(this.dataset.quad,this.dataset.sub)">${sub.short}<br>${v}</div>`;
       }).join('')}
     </div>`).join('');
   bindLongPress(grid);
@@ -1824,7 +2061,7 @@ function renderGoalSummary(){
     const val = currentSubs[i.sub.key];
     const ok = i.cnt >= i.goal;
     return `<div class="insight-row" style="cursor:pointer" onclick="openSubDetail('${i.q.key}','${i.sub.key}')">
-      <span class="k" style="color:${i.q.color};width:96px">${i.sub.name.split(' / ')[0]}</span>
+      <span class="k" style="color:${i.q.color};width:96px">${i.sub.short}</span>
       <span class="bar-wrap"><span class="bar" style="width:${Math.min(100,i.cnt/i.goal*100)}%;background:${ok?'#16a34a':i.q.color}"></span></span>
       <span style="width:70px;text-align:right;font-size:12px;color:#6b7280">${i.cnt}/${i.goal}${ok?' ✅':''}</span>
     </div>`;
@@ -1904,7 +2141,7 @@ function renderTagGroups(){
     <div class="tag-group">
       <span class="group-label" style="color:${q.color}">${q.icon}</span>
       ${q.subs.map(sub => `<span class="tag sub-tag" data-sub="${sub.key}" data-color="${q.color}"
-        style="color:${q.color}" onclick="toggleSubTag(this)">${sub.name.split(' / ')[0]}</span>`).join('')}
+        style="color:${q.color}" onclick="toggleSubTag(this)">${sub.short}</span>`).join('')}
     </div>`).join('');
 }
 
@@ -1923,13 +2160,13 @@ function renderHabits(){
       const on = checkedHabits.has(h.id);
       const open = habitSubEditor === h.id;
       const label = q
-        ? `${q.icon} ${sub ? sub.name.split(' / ')[0] : '未指定子維度'}`
+        ? `${q.icon} ${sub ? sub.short : '未指定子維度'}`
         : '⚪ 未分類';
       const editor = open ? `<div class="habit-subs">
           ${QUADRANTS.map(qq => qq.subs.map(s => {
             const active = h.sub === s.key;
             return `<span class="tag sub-tag ${active ? 'selected' : ''}" style="color:${qq.color}"
-              onclick="setHabitSub(${h.id},'${s.key}')">${qq.icon} ${s.name.split(' / ')[0]}</span>`;
+              onclick="setHabitSub(${h.id},'${s.key}')">${qq.icon} ${s.short}</span>`;
           }).join('')).join('')}
           ${h.sub ? `<span class="tag sub-tag" style="color:#94a3b8" onclick="setHabitSub(${h.id},'')">清除</span>` : ''}
         </div>` : '';
@@ -1973,7 +2210,7 @@ function renderHabitList(){
     const sub = q ? q.subs.find(s => s.key === h.sub) : null;
     return `<div class="habit-row ${h.active ? '' : 'off'}" style="cursor:default">
       <span class="habit-text" style="${h.active ? '' : 'color:#9ca3af;text-decoration:line-through'}">${escapeHtml(h.text)}</span>
-      ${q ? `<span class="habit-quad" style="color:${q.color}">${q.icon}${sub ? ' ' + sub.name.split(' / ')[0] : ''}</span>` : '<span class="habit-quad" style="color:#94a3b8">未分類</span>'}
+      ${q ? `<span class="habit-quad" style="color:${q.color}">${q.icon}${sub ? ' ' + sub.short : ''}</span>` : '<span class="habit-quad" style="color:#94a3b8">未分類</span>'}
       <span class="verdict-btn" onclick="toggleHabitActive(${h.id})">${h.active ? '停用' : '啟用'}</span>
       <span class="issue-del" onclick="deleteHabit(${h.id})">✕</span>
     </div>`;
@@ -2178,7 +2415,7 @@ function renderReview(){
   }));
   const days = new Set(weekCk.map(c=>c.date)).size;
   const avgMood = weekCk.filter(c=>c.mood).length ? (weekCk.filter(c=>c.mood).reduce((a,c)=>a+c.mood,0)/weekCk.filter(c=>c.mood).length).toFixed(1) : '—';
-  const quadLine = QUADRANTS.map(q => `<span style="color:${q.color};font-weight:700">${q.name.split(' ')[0]} ${scores[q.key]}</span>`).join(' · ');
+  const quadLine = QUADRANTS.map(q => `<span style="color:${q.color};font-weight:700">${q.short} ${scores[q.key]}</span>`).join(' · ');
 
   // 問題 ↔ 象限：優先推薦「最弱象限」底下未解的問題
   const openIssues = db.getIssues().filter(it => !it.done);
@@ -2294,13 +2531,17 @@ function renderMoodCorrelation(){
 // 概念：單一象限的行動只能推動自己；同時服務多個象限的「組合」能產生額外加乘。
 // 判定窗口：同一天打卡勾選的標籤中，若涵蓋多個象限即視為一組策略。
 const SYNERGIES = [
-  { quads:['body','spirit'], xp:2, name:'身心共振', hint:'運動／睡眠 搭配 冥想／價值觀反思' },
-  { quads:['mind','body'],   xp:2, name:'心身同頻', hint:'學習／專注 搭配 運動／飲食' },
-  { quads:['mind','voc'],    xp:2, name:'學以致用', hint:'學習／專注 搭配 產出／專業技能' },
-  { quads:['spirit','voc'],  xp:2, name:'意義驅動', hint:'價值觀／意義 搭配 產出／財務' },
-  { quads:['mind','spirit'], xp:1, name:'內外一致', hint:'反思／情緒調節 搭配 冥想／意義' },
-  { quads:['body','voc'],    xp:1, name:'體力即生產力', hint:'體能／恢復 搭配 專業技能／產出' },
+  { id:'body-spirit',   quads:['body','spirit'],   xp:2 },
+  { id:'mind-body',     quads:['mind','body'],     xp:2 },
+  { id:'mind-voc',      quads:['mind','voc'],      xp:2 },
+  { id:'spirit-voc',    quads:['spirit','voc'],    xp:2 },
+  { id:'mind-spirit',   quads:['mind','spirit'],   xp:1 },
+  { id:'body-voc',      quads:['body','voc'],      xp:1 },
 ];
+SYNERGIES.forEach(s => {
+  Object.defineProperty(s, 'name', { get(){ return t('synergy.' + s.id + '.name'); } });
+  Object.defineProperty(s, 'hint', { get(){ return t('synergy.' + s.id + '.hint'); } });
+});
 // 當天打卡涵蓋的象限集合
 function quadsOfCheckin(c){
   const set = new Set();
@@ -2426,7 +2667,7 @@ function renderInsights(){
     ${rows.filter(r => r.n > 0 || r.v <= 5).sort((a,b)=>b.n-a.n).slice(0,6).map(r => {
       const gapCls = r.n > 0 && r.v <= 4 ? 'gap-one' : (r.v <= 5 ? 'gap-two' : 'gap-ok');
       return `<div class="insight-row">
-        <span style="min-width:78px;color:${r.q.color};font-weight:600">${r.sub.name.split(' / ')[0]}</span>
+        <span style="min-width:78px;color:${r.q.color};font-weight:600">${r.sub.short}</span>
         <span style="min-width:44px;color:#6b7280">${r.n} 次</span>
         <span class="bar-wrap"><span class="bar" style="width:${r.n>0 ? Math.max(3, r.n / maxCount * 100).toFixed(0) : 0}%;background:${r.q.color}"></span></span>
         <span style="min-width:30px;text-align:right" class="insight-gap ${gapCls}">${r.v}分</span>
@@ -2480,7 +2721,7 @@ function renderDiary(){
   if(!all.length){ el.innerHTML='<div style="color:#9ca3af;font-size:14px">尚無日記</div>'; return; }
   // 子維度 key → {name, color} 查表
   const subMap = {};
-  QUADRANTS.forEach(q => q.subs.forEach(sub => { subMap[sub.key] = { name: sub.name.split(' / ')[0], color: q.color }; }));
+  QUADRANTS.forEach(q => q.subs.forEach(sub => { subMap[sub.key] = { name: sub.short, color: q.color }; }));
   // 篩選：全部 / 有寫日記 / 含特定象限行動
   const f = diaryFilter;
   let list = all;
@@ -2568,8 +2809,8 @@ function renderBadges(){
   const head = `
     <div class="badge-wall-head">
       <div>
-        <div class="bwh-title">🏅 已解鎖 ${prog.unlockedCount} / ${prog.totalCount}</div>
-        <div class="bwh-sub">等級與徽章分開計算：等級看累計 XP，徽章看具體成就。</div>
+        <div class="bwh-title">🏅 ${t('badge.unlocked', { n: prog.unlockedCount, total: prog.totalCount })}</div>
+        <div class="bwh-sub">${t('badge.wallSub')}</div>
       </div>
       <div class="bwh-pct">${pct}%</div>
     </div>
@@ -2577,12 +2818,12 @@ function renderBadges(){
   // 各象限等級
   const lvRow = `<div class="quad-level-row">${QUADRANTS.map(q => {
     const ql = prog.quadLevels[q.key];
-    const hint = ql.nextTh ? ` · 再 ${ql.nextTh - ql.count} 天升等` : ' · 滿級';
-    return `<span class="ql-pill" style="border-color:${q.color};color:${q.color}" title="${q.name} 累計行動 ${ql.count} 天${hint}">
-      ${q.icon} Lv${ql.lv}<em>${ql.count} 天</em></span>`;
+    const hint = ql.nextTh ? t('quadlevel.need', { d: ql.nextTh - ql.count }) : t('quadlevel.max');
+    return `<span class="ql-pill" style="border-color:${q.color};color:${q.color}" title="${t('quadlevel.title', { name: q.name, d: ql.count, hint })}` + `">
+      ${q.icon} Lv${ql.lv}<em>${t('quadlevel.days', { d: ql.count })}</em></span>`;
   }).join('')}</div>`;
   const guideEmpty = (!prog.unlockedCount && !prog.stats.valid.length)
-    ? '<div class="badge-wall-empty">🌱 打第一次卡、保存第一次評分，就會點亮第一批徽章。</div>' : '';
+    ? `<div class="badge-wall-empty">${t('badge.wallEmpty')}</div>` : '';
   const groups = BADGE_GROUPS.map(g => {
     const defs = BADGE_DEFS.filter(d => badgeGroupOf(d) === g.key);
     if(!defs.length) return '';
@@ -2611,14 +2852,14 @@ function renderHeaderLevel(){
   if(!el) return;
   const p = computeProgress();
   const nextTxt = p.next ? `${p.totalXP}/${p.next.xp}` : `${p.totalXP} XP`;
-  const right = p.next ? `還差 ${Math.max(0, p.next.xp - p.totalXP)} XP 升 Lv${p.next.lv}` : '已達最高等級';
+  const right = p.next ? t('hl.need', { d: Math.max(0, p.next.xp - p.totalXP), lv: p.next.lv }) : t('hl.max');
   el.innerHTML = `
     <div class="hl-top">
             <span class="hl-lv">⚡ Lv${p.level.lv} ${p.level.name}</span>
       <span class="hl-xp">${nextTxt} XP</span>
     </div>
     <div class="hl-bar"><i style="width:${p.levelProgress.toFixed(1)}%"></i></div>
-    <div class="hl-hint">${right} · 徽章 ${p.unlockedCount}/${p.totalCount}</div>`;
+    <div class="hl-hint">${right} · ${t('hl.badges', { n: p.unlockedCount, total: p.totalCount })}</div>`;
 }
 
 // 解鎖彈層
@@ -2766,7 +3007,7 @@ function shareCard(){
     g.fillStyle = q.color;
     g.font = '700 30px "Segoe UI", "Noto Sans TC", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(`${q.icon} ${q.name.split(' ')[0]}`, lx, ly);
+    g.fillText(`${q.icon} ${q.short}`, lx, ly);
   });
   g.textBaseline = 'alphabetic';
 
@@ -3160,7 +3401,7 @@ function dismissLegacyImport(){
         const el = document.getElementById('issueQuads');
         el.innerHTML = QUADRANTS.map(q => `
           <span class="quad-pill ${selectedIssueQuad === q.key ? 'active' : ''}" style="color:${q.color}"
-            data-quad="${q.key}" onclick="pickIssueQuad('${q.key}')">${q.icon} ${q.name.split(' ')[0]}</span>`).join('');
+            data-quad="${q.key}" onclick="pickIssueQuad('${q.key}')">${q.icon} ${q.short}</span>`).join('');
       }
       function pickIssueQuad(key){
         selectedIssueQuad = (selectedIssueQuad === key) ? null : key;
@@ -3172,7 +3413,7 @@ function dismissLegacyImport(){
         if(list.length === 0){ el.innerHTML = '<div class="issue-empty">還沒有問題。先寫下一個你正想解決的問題吧。</div>'; renderTimeline(); return; }
         el.innerHTML = list.map(it => {
           const q = QUADRANTS.find(x => x.key === it.quad);
-          const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊切換象限">${q.icon} ${q.name.split(' ')[0]}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊指定象限">未分類</span> `;
+          const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊切換象限">${q.icon} ${q.short}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊指定象限">未分類</span> `;
           const expCount = (it.experiments || []).length;
           const expTag = expCount ? ` · 🧪 ${expCount} 支實驗` : '';
           return `
@@ -3223,7 +3464,7 @@ function dismissLegacyImport(){
         events.forEach(ev => {
           if(ev.date !== curDate){ curDate = ev.date; html += `<div class="tl-date">${ev.date}</div>`; }
           const [kcls, klabel] = KIND[ev.kind];
-          const qTag = ev.quad ? `<span style="font-size:11px;font-weight:700;color:${ev.color};margin-left:6px">${ev.quad.icon}${ev.quad.name.split(' ')[0]}</span>` : '';
+          const qTag = ev.quad ? `<span style="font-size:11px;font-weight:700;color:${ev.color};margin-left:6px">${ev.quad.icon}${ev.quad.short}</span>` : '';
           const click = ev.issueId ? ` onclick="openIssueModal(${ev.issueId})"` : '';
           html += `<div class="tl-item" style="color:${ev.color}"${click}>
             <span class="tl-kind ${kcls}">${klabel}</span>${qTag}
@@ -3493,7 +3734,7 @@ function dismissLegacyImport(){
             ${QUADRANTS.map(q => `<div class="tag-group" style="margin-bottom:8px">
               <span class="group-label" style="color:${q.color}">${q.icon}</span>
               ${q.subs.map(s => `<span class="tag sub-tag" style="color:${q.color}"
-                onclick="pickHabitSub('${s.key}')">${s.name.split(' / ')[0]}</span>`).join('')}
+                onclick="pickHabitSub('${s.key}')">${s.short}</span>`).join('')}
             </div>`).join('')}
             <button class="btn btn-secondary" onclick="skipHabitSub()">先不指定（保持未分類）</button>
           </div>
@@ -3756,6 +3997,9 @@ function dismissLegacyImport(){
         renderBackupStatus();
       }
       // 明確啟動遷移：首次開啟／舊版資料升級，完成後才建圖表
+      Object.assign(I18N['zh-Hant'], ZH);
+      Object.assign(I18N['en'], EN);
+      applyI18n();
       migrateStorage();
       reloadAppState();
       initProfile();
@@ -3786,6 +4030,7 @@ function dismissLegacyImport(){
       }
       document.getElementById('snapFrom').onchange = drawSnapshot;
       document.getElementById('snapTo').onchange = drawSnapshot;
+
       </script>
       </body>
       </html>
