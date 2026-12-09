@@ -31,7 +31,7 @@
 | **評分快照對比** | 任選兩次評分日期，比對各子維度增減（↑↓）。 |
 | **趨勢** | 折線圖，可切換「四象限 / 子維度 / 心情」。 |
 | **我的日記** | 列出所有打卡紀錄（心情 + 標籤 + 日記 + 當天策略組合）；可按「有寫日記／象限」篩選、關鍵字搜尋，每次載入 12 筆。 |
-| **里程碑** | 打卡與連續天數成就徽章。 |
+| **里程碑 → 成就與等級** | 頂部 Header 顯示 `⚡ 等級 · XP · 還差多少升下一級 · 徽章數`；「成就與等級」卡片內含 **50 枚徽章牆**（分 7 組：打卡里程碑 / 連續天數 / 象限精進 / 行動累積 / 單日事件 / 問題實驗學習 / 彩蛋，銅銀金鑽四色），以及四個象限各自的等級。解鎖時彈出慶祝層。 |
 | **問題追蹤** | 以問題驅動學習；每題可關聯象限、標記已解決、進入詳情。 |
 | **問題詳情 / 實驗紀錄** | 每支實驗記錄「假設 → 步驟 → 結果 → 結論」，可標記 ✅有效 / ❌無效 / ⏳待觀察。 |
 | **問題 → 實驗 → 學習 時間軸** | 把問題、實驗、轉成的習慣依日期串成一條歷程，可點開回看。 |
@@ -101,11 +101,12 @@ python3 -m http.server 8000
 
 - 所有資料存在瀏覽器的 **LocalStorage**，可用 key（v2 全部加上 `life-game-v2:` 前綴）：
 
-  `life-game-v2:vision`、`life-game-v2:assessments`、`life-game-v2:checkins`、`life-game-v2:goals`、`life-game-v2:subGoals`、`life-game-v2:issues`（含 `experiments` 與 `verdict`）、`life-game-v2:habits`、`life-game-v2:reminder`、`life-game-v2:profile`、`life-game-v2:guideDismissed`、`life-game-v2:reminderLast`。
+  `life-game-v2:vision`、`life-game-v2:assessments`、`life-game-v2:checkins`、`life-game-v2:goals`、`life-game-v2:subGoals`、`life-game-v2:issues`（含 `experiments` 與 `verdict`）、`life-game-v2:habits`、`life-game-v2:badges`、`life-game-v2:reminder`、`life-game-v2:profile`、`life-game-v2:guideDismissed`、`life-game-v2:reminderLast`。
 
 - 換裝置／換瀏覽器時資料不會自動同步，請用 **資料備份 → 匯出 JSON**，再到新裝置 **匯入 JSON**。
 - **自動備份**：另外存在 IndexedDB（資料庫 `life-game-v2-backups`），每次保存評分／打卡後 1.5 秒內寫一份快照，最多保留 10 份；切到背景時也會補備一份。IndexedDB 與 LocalStorage 注定被「清除瀏覽器資料」時一起清，但先前的快照能幫你回滾。
-- 同一天重複打卡或評分會**覆蓋**當天紀錄（符合「每日」語意），不會產生重複筆數。打卡區展開時會自動帶入當天已存的內容，方便直接編輯。
+- 同一天重複打卡會**覆蓋**當天紀錄（符合「每日」語意）；打卡區展開時會自動帶入當天已存的內容，方便直接編輯。
+- 評分則**同日保留多筆**（同一天同分才合併，上限 20 筆），以便判斷跨日／同日的分數躍進；趨勢、快照、複盤會按日去重，只取每天最後一筆。
 
 ### 🏷️ 儲存命名空間（v1 / v2 並存）
 
@@ -119,7 +120,7 @@ python3 -m http.server 8000
 
 ### 🔖 資料版本與相容性（Schema Migration）
 
-資料結構有版本號，存在 `life-game-v2:__schemaVersion`（目前為 `1`）。
+資料結構有版本號，存在 `life-game-v2:__schemaVersion`（目前為 `2`）。
 
 - **App 啟動時**自動檢查版本，若比程式預期舊，會依序執行遷移函式（`MIGRATIONS`）升級後寫回。
 - **匯入備份時**也先遷移再寫入，所以舊版匯出的 JSON 可以直接匯入。
@@ -138,6 +139,15 @@ python3 -m http.server 8000
 | `checkin.tags`（象限 key） | 轉成 `checkin.subs`（子維度 key），其他欄位補預設值 |
 | `issue.experiment`（單一實驗字串） | 併入 `issue.experiments[]`，並移除廢棄欄位 |
 | 字串／UUID 的 `id`（habits、issues、experiments） | 轉為單調遞增整數 id |
+
+目前 v1 → v2 的遷移內容：
+
+| 舊格式（v1） | 新格式（v2） |
+|---|---|
+| `checkin` 無時間戳 | 補 `ts: 0`（舊紀錄不參與深夜／清晨彩蛋，新打卡寫入 `Date.now()`） |
+| 無徽章資料 | 新增 `badges` 容器（`{ code: 'YYYY-MM-DD' }`，記錄解鎖日期） |
+
+> 升級到 v2 後，程式會在啟動時**補掃歷史資料**自動補發已達成的徽章（不會彈慶祝層）。
 
 匯入備份時會先做結構驗證（欄位型別、子維度 key、象限 key、實驗結論等），非法項目會被跳過或重設，不會整包覆蓋後才壞掉；確認匯入前也會自動先匯出一份目前資料作保險。
 
