@@ -538,29 +538,29 @@
     <div class="header-level" id="headerLevel"></div>
   </div>
 
-  <h1>生命遊戲框架 <span class="vbadge">v2</span></h1>
-  <div class="sub">Life Game Framework · HUMAN 3.0</div>
+  <h1><span data-i18n="app.h1">生命遊戲框架</span> <span class="vbadge">v2</span></h1>
+  <div class="sub" data-i18n="app.tagline">Life Game Framework · HUMAN 3.0</div>
 
   <!-- 個人資料 -->
   <div class="card">
-    <div class="section-title">我的資料
-      <span class="toggle" onclick="toggleSec('profile')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.profile">我的資料</span>
+      <span class="toggle" data-toggle="profile" onclick="toggleSec('profile')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="profile" class="collapse">
       <div class="prof-field">
-        <label>名字</label>
-        <input id="profName" placeholder="你的名字" oninput="saveProfileField('name', this.value)">
+        <label data-i18n="profile.name">名字</label>
+        <input id="profName" data-i18n-ph="profile.namePh" placeholder="你的名字" oninput="saveProfileField('name', this.value)">
       </div>
       <div class="prof-field">
-        <label>生日</label>
+        <label data-i18n="profile.birth">生日</label>
         <input id="profBirth" type="date" onchange="saveProfileField('birth', this.value)">
       </div>
       <div class="prof-field">
-        <label>使命宣言</label>
-        <textarea id="profMission" rows="2" placeholder="我希望為世界帶來…" oninput="saveProfileField('mission', this.value)"></textarea>
+        <label data-i18n="profile.mission">使命宣言</label>
+        <textarea id="profMission" rows="2" data-i18n-ph="profile.missionPh" placeholder="我希望為世界帶來…" oninput="saveProfileField('mission', this.value)"></textarea>
       </div>
       <div class="prof-field">
-        <label>預期壽命（年）— 用於計算人生進度</label>
+        <label data-i18n="profile.lifeExpect">預期壽命（年）— 用於計算人生進度</label>
         <input id="profLifeExpect" type="number" min="1" max="150" step="1" placeholder="100" onchange="saveProfileField('lifeExpectancy', this.value)">
       </div>
       <div class="prof-field">
@@ -577,30 +577,30 @@
   <!-- 願景 -->
   <div class="card">
     <div class="vision">
-      <input id="vision" placeholder="寫下你的一句話願景…">
+      <input id="vision" data-i18n-ph="vision.ph" placeholder="寫下你的一句話願景…">
     </div>
   </div>
 
   <!-- 新手引導（首次使用／步驟未完成時顯示） -->
   <div class="card guide" id="guideCard">
     <div class="guide-head">
-      <span class="guide-title">🌱 快速開始</span>
-      <span class="guide-close" title="關閉" onclick="dismissGuide()">✕</span>
+      <span class="guide-title" data-i18n="guide.title">🌱 快速開始</span>
+      <span class="guide-close" data-i18n-title="guide.close" title="關閉" onclick="dismissGuide()">✕</span>
     </div>
-    <div class="guide-desc">3 步認識你的生命狀態：寫下願景 → 給四象限打個分 → 今天打一次卡。完成後這張卡片會自動收起。</div>
+    <div class="guide-desc" data-i18n="guide.desc">3 步認識你的生命狀態：寫下願景 → 給四象限打個分 → 今天打一次卡。完成後這張卡片會自動收起。</div>
     <div class="guide-step" id="guide-step-vision" onclick="focusVision()">
       <span class="guide-check">✓</span>
-      <span class="guide-txt">寫下你的一句話願景</span>
+      <span class="guide-txt" data-i18n="guide.step1">寫下你的一句話願景</span>
       <span class="guide-arrow">→</span>
     </div>
     <div class="guide-step" id="guide-step-score" onclick="gotoSec('rate')">
       <span class="guide-check">✓</span>
-      <span class="guide-txt">給四象限（子維度）評分並保存</span>
+      <span class="guide-txt" data-i18n="guide.step2">給四象限（子維度）評分並保存</span>
       <span class="guide-arrow">→</span>
     </div>
     <div class="guide-step" id="guide-step-checkin" onclick="gotoSec('checkin')">
       <span class="guide-check">✓</span>
-      <span class="guide-txt">今天打一次卡，記錄心情與行動</span>
+      <span class="guide-txt" data-i18n="guide.step3">今天打一次卡，記錄心情與行動</span>
       <span class="guide-arrow">→</span>
     </div>
   </div>
@@ -609,10 +609,10 @@
   <div class="card">
     <div class="radar-wrap"><canvas id="radar" height="240"></canvas></div>
     <div class="scores">
-      <div class="score-item s-mind"><div class="val" id="sv-mind">5</div><div class="label">心 Mind</div></div>
-      <div class="score-item s-body"><div class="val" id="sv-body">5</div><div class="label">身 Body</div></div>
-      <div class="score-item s-spirit"><div class="val" id="sv-spirit">5</div><div class="label">靈 Spirit</div></div>
-      <div class="score-item s-voc"><div class="val" id="sv-voc">5</div><div class="label">志業 Vocation</div></div>
+      <div class="score-item s-mind"><div class="val" id="sv-mind">5</div><div class="label" data-i18n="score.mind">心 Mind</div></div>
+      <div class="score-item s-body"><div class="val" id="sv-body">5</div><div class="label" data-i18n="score.body">身 Body</div></div>
+      <div class="score-item s-spirit"><div class="val" id="sv-spirit">5</div><div class="label" data-i18n="score.spirit">靈 Spirit</div></div>
+      <div class="score-item s-voc"><div class="val" id="sv-voc">5</div><div class="label" data-i18n="score.voc">志業 Vocation</div></div>
     </div>
     <!-- 象限失衡提示 -->
     <div class="insight" id="insight"></div>
@@ -620,20 +620,20 @@
     <div class="insight" id="goalSummary" style="display:block;background:transparent;border:none;padding:0"></div>
     <!-- 子維度熱力圖 -->
     <div class="heat-wrap">
-      <div class="heat-title">12 子維度熱力圖（點格子可跳到該滑桿）</div>
+      <div class="heat-title" data-i18n="heat.title">12 子維度熱力圖（點格子可跳到該滑桿）</div>
       <div class="heat-grid" id="heatGrid"></div>
-      <div class="heat-title" style="margin-top:8px;font-size:12px">提示：點格子跳到滑桿 · 長按查看子維度詳情</div>
+      <div class="heat-title" style="margin-top:8px;font-size:12px" data-i18n="heat.hint">提示：點格子跳到滑桿 · 長按查看子維度詳情</div>
     </div>
-    <button class="btn btn-secondary" style="margin-top:16px" onclick="shareCard()">📸 分享成圖片</button>
+    <button class="btn btn-secondary" style="margin-top:16px" onclick="shareCard()" data-i18n="btn.shareImage">📸 分享成圖片</button>
   </div>
 
   <!-- 今日打卡 -->
   <div class="card">
-    <div class="section-title">今日打卡
-      <span class="toggle" onclick="toggleSec('checkin')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.checkin">今日打卡</span>
+      <span class="toggle" data-toggle="checkin" onclick="toggleSec('checkin')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="checkin" class="collapse">
-      <div>今天心情如何？</div>
+      <div data-i18n="checkin.moodQ">今天心情如何？</div>
       <div class="mood-row">
         <span class="mood" data-mood="5" onclick="pickMood(5)">😄</span>
         <span class="mood" data-mood="4" onclick="pickMood(4)">🙂</span>
@@ -641,16 +641,16 @@
         <span class="mood" data-mood="2" onclick="pickMood(2)">😔</span>
         <span class="mood" data-mood="1" onclick="pickMood(1)">😢</span>
       </div>
-      <div>今天為哪些子維度做了行動？（可多選）</div>
+      <div data-i18n="checkin.actionQ">今天為哪些子維度做了行動？（可多選）</div>
       <div class="tag-groups" id="tagRow"></div>
       <div class="synergy-hint" id="synergyHint"></div>
       <div class="habit-wrap" id="habitWrap"></div>
-      <div>一句話日記（選填）</div>
-      <textarea id="diaryText" rows="2" placeholder="記錄今天的一點…"></textarea>
+      <div data-i18n="checkin.diaryQ">一句話日記（選填）</div>
+      <textarea id="diaryText" rows="2" data-i18n-ph="checkin.diaryPh" placeholder="記錄今天的一點…"></textarea>
       <div class="checkin-edit-hint" id="checkinEditHint"></div>
       <div class="checkin-actions">
-        <button class="btn btn-primary" onclick="saveCheckin()">保存打卡</button>
-        <button class="btn btn-secondary hide" id="checkinCancelEdit" onclick="cancelEditCheckin()">取消編輯</button>
+        <button class="btn btn-primary" onclick="saveCheckin()" data-i18n="btn.saveCheckin">保存打卡</button>
+        <button class="btn btn-secondary hide" id="checkinCancelEdit" onclick="cancelEditCheckin()" data-i18n="btn.cancelEdit">取消編輯</button>
       </div>
       <div class="streak" id="streak"></div>
     </div>
@@ -658,20 +658,20 @@
 
   <!-- 重新評分 -->
   <div class="card">
-    <div class="section-title">四象限評分
-      <span class="toggle" onclick="toggleSec('rate')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.rate">四象限評分</span>
+      <span class="toggle" data-toggle="rate" onclick="toggleSec('rate')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="rate" class="collapse">
       <div id="quadrantList"></div>
-      <button class="btn btn-primary" onclick="saveScores()">保存評分</button>
+      <button class="btn btn-primary" onclick="saveScores()" data-i18n="btn.saveScores">保存評分</button>
       <div class="stale-tip" id="staleTip"></div>
     </div>
   </div>
 
   <!-- 每週複盤 -->
   <div class="card">
-    <div class="section-title">每週複盤
-      <span class="toggle" onclick="toggleSec('review')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.review">每週複盤</span>
+      <span class="toggle" data-toggle="review" onclick="toggleSec('review')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="review" class="collapse">
       <div id="reviewBox"></div>
@@ -683,8 +683,8 @@
 
   <!-- 快照對比 -->
   <div class="card">
-    <div class="section-title">評分快照對比
-      <span class="toggle" onclick="toggleSec('compare')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.compare">評分快照對比</span>
+      <span class="toggle" data-toggle="compare" onclick="toggleSec('compare')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="compare" class="collapse">
       <div class="snap-selects">
@@ -698,14 +698,14 @@
 
   <!-- 趨勢 -->
   <div class="card">
-    <div class="section-title">趨勢
-      <span class="toggle" onclick="toggleSec('trend')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.trend">趨勢</span>
+      <span class="toggle" data-toggle="trend" onclick="toggleSec('trend')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="trend" class="collapse">
       <div class="trend-tabs" id="trendTabs">
-        <span class="tab active" data-view="quad" onclick="setTrendView('quad')">四象限</span>
-        <span class="tab" data-view="sub" onclick="setTrendView('sub')">子維度</span>
-        <span class="tab" data-view="mood" onclick="setTrendView('mood')">心情</span>
+        <span class="tab active" data-view="quad" onclick="setTrendView('quad')" data-i18n="trend.quad">四象限</span>
+        <span class="tab" data-view="sub" onclick="setTrendView('sub')" data-i18n="trend.sub">子維度</span>
+        <span class="tab" data-view="mood" onclick="setTrendView('mood')" data-i18n="trend.mood">心情</span>
       </div>
       <canvas id="line" height="160"></canvas>
     </div>
@@ -713,8 +713,8 @@
 
   <!-- 我的日記 -->
   <div class="card">
-    <div class="section-title">我的日記
-      <span class="toggle" onclick="toggleSec('diary')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.diary">我的日記</span>
+      <span class="toggle" data-toggle="diary" onclick="toggleSec('diary')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="diary" class="collapse">
       <div id="diaryList"></div>
@@ -723,8 +723,8 @@
 
   <!-- 里程碑 -->
   <div class="card">
-    <div class="section-title">🏅 成就與等級
-      <span class="toggle" onclick="toggleSec('badges')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.badges">🏅 成就與等級</span>
+      <span class="toggle" data-toggle="badges" onclick="toggleSec('badges')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="badges" class="collapse">
       <div class="badges badge-wall" id="badgeList"></div>
@@ -733,13 +733,13 @@
 
   <!-- 問題追蹤 -->
   <div class="card">
-    <div class="section-title">問題追蹤
-      <span class="toggle" onclick="toggleSec('issues')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.issues">問題追蹤</span>
+      <span class="toggle" data-toggle="issues" onclick="toggleSec('issues')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="issues" class="collapse">
       <div class="issue-add">
-        <input id="issueInput" type="text" placeholder="寫下一個正在解的問題，例如：如何穩定早起？">
-        <button class="btn btn-primary" onclick="addIssue()">新增</button>
+        <input id="issueInput" type="text" placeholder="寫下一個正在解的問題，例如：如何穩定早起？" data-i18n-ph="issue.inputPh">
+        <button class="btn btn-primary" onclick="addIssue()" data-i18n="btn.add">新增</button>
       </div>
       <div class="issue-quads" id="issueQuads"></div>
       <div class="issue-list" id="issueList"></div>
@@ -748,14 +748,14 @@
 
   <!-- 問題 → 實驗 → 學習 時間軸 -->
   <div class="card">
-    <div class="section-title">問題 → 實驗 → 學習
-      <span class="toggle" onclick="toggleSec('timelineSec')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.timeline">問題 → 實驗 → 學習</span>
+      <span class="toggle" data-toggle="timelineSec" onclick="toggleSec('timelineSec')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="timelineSec" class="collapse">
       <div class="tl-legend">
-        <span><i style="background:#0f766e"></i>問題</span>
-        <span><i style="background:#6366f1"></i>實驗</span>
-        <span><i style="background:#16a34a"></i>學習（轉為習慣）</span>
+        <span><i style="background:#0f766e"></i><span data-i18n="tl.legendIssue">問題</span></span>
+        <span><i style="background:#6366f1"></i><span data-i18n="tl.legendExp">實驗</span></span>
+        <span><i style="background:#16a34a"></i><span data-i18n="tl.legendLearn">學習（轉為習慣）</span></span>
       </div>
       <div class="tl-wrap" id="timeline"></div>
     </div>
@@ -763,47 +763,47 @@
 
   <!-- 習慣清單 -->
   <div class="card">
-    <div class="section-title">習慣清單
-      <span class="toggle" onclick="toggleSec('habitSec')">展開 ▾</span>
+    <div class="section-title"><span data-i18n="sec.habits">習慣清單</span>
+      <span class="toggle" data-toggle="habitSec" onclick="toggleSec('habitSec')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="habitSec" class="collapse">
-      <div style="font-size:13px;color:#6b7280;margin-bottom:10px">把有效的實驗變成每天的小習慣，打卡時就會出現在清單中。</div>
+      <div style="font-size:13px;color:#6b7280;margin-bottom:10px" data-i18n="habit.listHint">把有效的實驗變成每天的小習慣，打卡時就會出現在清單中。</div>
       <div id="habitList"></div>
     </div>
   </div>
 
   <!-- 每日提醒 -->
   <div class="card">
-    <div class="section-title">每日提醒</div>
+    <div class="section-title" data-i18n="sec.reminder">每日提醒</div>
     <div class="settings-row">
-      <span>開啟提醒</span>
+      <span data-i18n="reminder.switch">開啟提醒</span>
       <div class="switch" id="remindSwitch" onclick="toggleReminder()"></div>
     </div>
     <div class="settings-row">
-      <span>提醒時間</span>
+      <span data-i18n="reminder.time">提醒時間</span>
       <input type="time" id="remindTime" value="21:00" onchange="setRemindTime(this.value)">
     </div>
     <div class="settings-note" id="remindNote"></div>
-    <button class="btn btn-primary" id="installBtn" style="display:none; margin-top:12px" onclick="installApp()">加到主畫面 / 安裝 App</button>
+    <button class="btn btn-primary" id="installBtn" style="display:none; margin-top:12px" onclick="installApp()" data-i18n="btn.install">加到主畫面 / 安裝 App</button>
   </div>
 
   <!-- 資料備份 -->
   <div class="card">
-    <div class="section-title">資料備份</div>
+    <div class="section-title" data-i18n="sec.backup">資料備份</div>
     <div class="io-row">
-      <button class="btn btn-secondary" onclick="exportData()">匯出 JSON</button>
-      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">匯入 JSON</button>
+      <button class="btn btn-secondary" onclick="exportData()" data-i18n="btn.export">匯出 JSON</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()" data-i18n="btn.import">匯入 JSON</button>
     </div>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)">
-    <button class="btn btn-secondary" id="legacyBtn" style="display:none; margin-top:8px" onclick="importLegacyData()">📥 匯入 v1 版本的舊資料</button>
+    <button class="btn btn-secondary" id="legacyBtn" style="display:none; margin-top:8px" onclick="importLegacyData()" data-i18n="btn.importLegacy">📥 匯入 v1 版本的舊資料</button>
     <div class="settings-note" id="legacyNote"></div>
     <div class="auto-backup">
       <div class="auto-backup-head">
-        <span>自動備份</span>
-        <span class="auto-backup-link" onclick="openBackupList()">查看快照 →</span>
+        <span data-i18n="backup.auto">自動備份</span>
+        <span class="auto-backup-link" onclick="openBackupList()" data-i18n="backup.view">查看快照 →</span>
       </div>
       <div class="settings-note" id="backupStatus"></div>
-      <div class="settings-note">每次保存評分／打卡後自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可還原或下載。</div>
+      <div class="settings-note" data-i18n="backup.note">每次保存評分／打卡後自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可還原或下載。</div>
     </div>
   </div>
 
@@ -813,7 +813,7 @@
   <div class="modal-mask" id="subModal" onclick="if(event.target===this)closeSubDetail()">
     <div class="modal">
       <div class="modal-head">
-        <span class="modal-title" id="subModalTitle">子維度詳情</span>
+        <span class="modal-title" id="subModalTitle" data-i18n="subdetail.title">子維度詳情</span>
         <span class="modal-close" onclick="closeSubDetail()">✕</span>
       </div>
       <div class="modal-body" id="subModalBody"></div>
@@ -824,7 +824,7 @@
   <div class="modal-mask" id="issueModal" onclick="if(event.target===this)closeIssueModal()">
     <div class="modal">
       <div class="modal-head">
-        <span class="modal-title" id="modalTitle">問題詳情</span>
+        <span class="modal-title" id="modalTitle" data-i18n="issue.title">問題詳情</span>
         <span class="modal-close" onclick="closeIssueModal()">✕</span>
       </div>
       <div class="modal-body" id="modalBody"></div>
@@ -835,7 +835,7 @@
 // 全域錯誤兜底：渲染出錯時不要白屏，並提示使用者資料還在
 window.addEventListener('error', (e) => {
   console.error('未捕捉錯誤：', e.error || e.message);
-  try { log('⚠️ 發生錯誤，但你的資料仍在。請重新整理；如持續發生請先匯出備份。'); } catch(_){}
+  try { log(t('log.error')); } catch(_){}
 });
 window.addEventListener('unhandledrejection', (e) => {
   console.error('未處理的 Promise 錯誤：', e.reason);
@@ -874,6 +874,11 @@ function applyI18n(root = document){
   root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  // 收合按鈕恢復「展開/收合」文案（重設以回到未展開狀態的預設文案）
+  root.querySelectorAll('.toggle[data-toggle]').forEach(el => {
+    const sec = document.getElementById(el.dataset.toggle);
+    el.textContent = (sec && sec.classList.contains('open')) ? t('toggle.close') : t('toggle.open');
+  });
   document.title = t('app.title');
   document.documentElement.lang = LANG;
   const sel = document.getElementById('langSelect');
@@ -881,12 +886,12 @@ function applyI18n(root = document){
 }
 
       // ============================================================
-      // 字典（i18n）：僅涵蓋「框架、象限、子維度、等級、徽章、組合」；
-      // 其餘各區塊文案在後續批次（P3+）逐段補充。
+      // 字典（i18n）：完整覆蓋全介面（P1~P5）；任何新文案請同時補上 ZH / EN。
       // 文字順序用 {param} 插值，中文/英文可各自調整語序。
       // ============================================================
       const ZH = {
         'app.title': '生命遊戲框架 v2',
+        'app.shortName': '生命遊戲',
         'profile.lang': '語言 / Language',
         // 象限
         'quad.mind': '心 Mind', 'quad.body': '身 Body', 'quad.spirit': '靈 Spirit', 'quad.voc': '志業 Vocation',
@@ -966,10 +971,201 @@ function applyI18n(root = document){
         'synergy.spirit-voc.name': '意義驅動', 'synergy.spirit-voc.hint': '價值觀／意義 搭配 產出／財務',
         'synergy.mind-spirit.name': '內外一致', 'synergy.mind-spirit.hint': '反思／情緒調節 搭配 冥想／意義',
         'synergy.body-voc.name': '體力即生產力', 'synergy.body-voc.hint': '體能／恢復 搭配 專業技能／產出',
+
+        // ===== P3：介面區塊 / 打卡 / 日記 / 習慣 / 引導 =====
+        'app.tagline': 'Life Game Framework · HUMAN 3.0',
+        'app.h1': '生命遊戲框架',
+        'sec.profile': '我的資料', 'sec.checkin': '今日打卡', 'sec.rate': '四象限評分',
+        'sec.review': '每週複盤', 'sec.compare': '評分快照對比', 'sec.trend': '趨勢',
+        'sec.diary': '我的日記', 'sec.badges': '🏅 成就與等級', 'sec.issues': '問題追蹤',
+        'sec.timeline': '問題 → 實驗 → 學習', 'sec.habits': '習慣清單', 'sec.reminder': '每日提醒',
+        'sec.backup': '資料備份',
+        'toggle.open': '展開 ▾', 'toggle.close': '收合 ▴',
+        'btn.shareImage': '📸 分享成圖片', 'btn.saveCheckin': '保存打卡', 'btn.cancelEdit': '取消編輯',
+        'btn.saveScores': '保存評分', 'btn.add': '新增', 'btn.export': '匯出 JSON', 'btn.import': '匯入 JSON',
+        'btn.importLegacy': '📥 匯入 v1 版本的舊資料', 'btn.install': '加到主畫面 / 安裝 App',
+        'btn.continue': '繼續', 'btn.download': '下載圖片', 'btn.shareTo': '分享到…',
+        'profile.name': '名字', 'profile.namePh': '你的名字', 'profile.birth': '生日',
+        'profile.mission': '使命宣言', 'profile.missionPh': '我希望為世界帶來…',
+        'profile.lifeExpect': '預期壽命（年）— 用於計算人生進度',
+        'guide.title': '🌱 快速開始', 'guide.close': '關閉',
+        'guide.desc': '3 步認識你的生命狀態：寫下願景 → 給四象限打個分 → 今天打一次卡。完成後這張卡片會自動收起。',
+        'guide.step1': '寫下你的一句話願景', 'guide.step2': '給四象限（子維度）評分並保存', 'guide.step3': '今天打一次卡，記錄心情與行動',
+        'vision.ph': '寫下你的一句話願景…',
+        'score.mind': '心 Mind', 'score.body': '身 Body', 'score.spirit': '靈 Spirit', 'score.voc': '志業 Vocation',
+        'heat.title': '12 子維度熱力圖（點格子可跳到該滑桿）',
+        'heat.hint': '提示：點格子跳到滑桿 · 長按查看子維度詳情',
+        'rate.goalRow': '象限目標分（虛線圈）',
+        'radar.score': '分數', 'radar.goal': '目標',
+        'rate.unsaved': '有未保存的調整，記得按「保存評分」',
+        'insight.balanced': '✅ 四象限相當均衡（{avg} 分）。下一步可以均勻提升，或為每個象限設定更高目標。',
+        'insight.bottleneck': '⚠️ <b>{icon} {low}</b> 是你的瓶頸（{v} 分，比最高的 {high} 低 {gap} 分）。',
+        'insight.focus': '最具體的着力點：<b>{sub}</b>（{v} 分）。',
+        'heat.cellTitle': '{name}（長按看詳情）',
+        'rate.leave': '有未保存的評分調整，確定要離開嗎？',
+        'goal.none': '近 30 天行動 {n} 次 · 設定目標 →',
+        'goal.reached': '✅ 達標！近 30 天 {n} / {goal} 次',
+        'goal.remain': '距 {goal} 次還需 {d} 次（目前 {n}）',
+        'goal.times': '{n}次', 'goal.clear': '清除',
+        'goal.summary': '近 30 天 · 已達標 {done}/{total} 個子維度',
+        'checkin.moodQ': '今天心情如何？', 'checkin.actionQ': '今天為哪些子維度做了行動？（可多選）',
+        'checkin.diaryQ': '一句話日記（選填）', 'checkin.diaryPh': '記錄今天的一點…',
+        'checkin.editing': '正在修改今天的打卡，保存後會覆蓋原本的記錄',
+        'streak.none': '今天還沒打卡',
+        'streak.active': '🔥 連續打卡 {n} 天', 'streak.pending': '已連續 {n} 天，今天記得打卡',
+        'habit.todayDone': '今天完成的習慣（{n} 項）',
+        'habit.noSub': '未指定子維度', 'habit.uncategorized': '⚪ 未分類',
+        'habit.setSubTitle': '設定關聯的子維度',
+        'habit.listEmpty': '還沒有習慣。在「問題詳情」把有效實驗轉為習慣，就會出現在這裡。',
+        'habit.uncatShort': '未分類', 'habit.deactivate': '停用', 'habit.activate': '啟用',
+        'habit.listHint': '把有效的實驗變成每天的小習慣，打卡時就會出現在清單中。',
+        'diary.filterAll': '全部 {n}', 'diary.filterEntry': '有寫日記',
+        'diary.searchPh': '搜尋日記 / 日期…', 'diary.empty': '尚無日記',
+        'diary.noMatch': '沒有符合條件的紀錄', 'diary.noEntry': '(未填日記)',
+        'diary.more': '載入更多（還有 {n} 筆）▾',
+        'diary.count': '共 {n} 筆', 'diary.countFiltered': '共 {n} 筆（篩選後）',
+        'diary.syn': '🔗 {names} +{xp}XP',
+        'trend.quad': '四象限', 'trend.sub': '子維度', 'trend.mood': '心情',
+        'reminder.unsupported': '此瀏覽器不支援通知，但提醒邏輯仍會在頁面開啟時運作。',
+        'reminder.denied': '通知已被封鎖，請到瀏覽器設定允許本網站通知。',
+        'reminder.on': '已開啟：每天 {time} 提醒你打卡（需保持頁面在背景或已加到主畫面）。',
+        'reminder.offHint': '開啟後，到了設定時間會提醒你完成當日打卡。',
+        'reminder.switch': '開啟提醒', 'reminder.time': '提醒時間',
+        'reminder.title': '生命遊戲框架 · 每日提醒',
+        'reminder.body': '該打卡了！記錄今天的心情與行動，持續往前。',
+        'backup.auto': '自動備份', 'backup.view': '查看快照 →',
+        'backup.note': '每次保存評分／打卡後自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可還原或下載。',
+        'backup.status': '已自動備份：{when}',
+        'backup.modalTitle': '自動備份快照', 'backup.loading': '載入中…',
+        'backup.unsupported': '此瀏覽器不支援 IndexedDB，無法自動備份。',
+        'backup.empty': '還沒有自動備份。保存一次評分或打卡後會自動建立。',
+        'backup.listHint': '最近 {n} 份（最多保留 {max} 份）。還原會覆蓋目前資料，並先自動下載一份目前資料。',
+        'backup.stat': '{c} 打卡 · {a} 評分 · {i} 問題',
+        'backup.restore': '還原', 'backup.download': '下載',
+        'backup.installHint': 'ℹ️ 請從瀏覽器選單選「加到主畫面」',
+        'share.preview': '分享預覽', 'share.imgAlt': '分享卡片',
+        'share.hint': '手機可長按圖片儲存，或按「分享到…」',
+        'share.filename': '生命遊戲-{date}.png', 'share.title': '生命遊戲框架', 'share.text': '我的 HUMAN 3.0 象限',
+        'share.cardTitle': '生命遊戲框架',
+        'share.lowest': '最需突破：{icon} {name}（{score} 分）',
+        'legacy.detected': '偵測到 v1 版本的舊資料（約 {n} 筆打卡）。匯入只是「複製」到 v2，v1 原資料不會被刪，可以隨時回去用。',
+        'legacy.decline': '不用了',
+
+        // ===== P4：問題 / 實驗 / 複盤 / 相關性 / 子維度詳情 =====
+        'review.empty': '還沒有資料，先打一次卡或保存一次評分吧。',
+        'review.weekCheckin': '本週打卡', 'review.weekDays': '{n} / 7 天',
+        'review.avgMood': '平均心情', 'review.quadNow': '象限現況', 'review.lowestSub': '最弱子維度',
+        'review.lowestVal': '{name}（{v}）', 'review.openIssues': '待解問題', 'review.openIssuesN': '{n} 個',
+        'review.expLinked': '💡 下週實驗：把問題 <b>「{q}」</b> 拆成一個每天 10 分鐘的微行動，並在打卡時勾選 <b>{sub}</b>。',
+        'review.expPlain': '💡 下週實驗：針對 <b>{sub}</b> 設定一個每天 10 分鐘的微行動，並在打卡時勾選它。',
+        'review.expTip': '（也可以在「問題追蹤」記下你想解的問題。）',
+        'insight.title': '行動 ↔ 分數（近 30 天）', 'insight.times': '{n} 次', 'insight.points': '{n}分',
+        'insight.empty': '近 30 天還沒有打卡，洞察會在打卡後出現。',
+        'insight.hot': '⚠️ <b>{sub}</b> 近 30 天行動了 {n} 次，但分數仍只有 {v} — 試試換方法鏈結或縮小實驗。',
+        'insight.cold': '💡 <b>{sub}</b> 分數偏低（{v}）但幾乎沒有行動紀錄 — 這是下一步最值得推進的。',
+        'insight.ok': '✅ 行動與分數大致匹配，保持目前節奏。',
+        'corr.title': '心情 ↔ 象限相關性',
+        'corr.none': '還沒有有感心情的打卡。在「今日打卡」選一個心情表情，就能開始比較「有行動」與「沒行動」的日子心情差異。',
+        'corr.one': '目前只有 1 天心情紀錄。至少記錄 2 天心情，就能看出「哪個象限的行動最能提振或拖累心情」。',
+        'corr.cannot': '還沒辦法計算：需要在有打卡心情的日子裡，至少有一天勾選了行動、也有沒勾選的日子，才能比較行動日 vs 非行動日的心情差異。',
+        'corr.hint': '比較「有為該象限行動」與「沒有行動」的打卡日心情差異（越高代表該象限行動越能提振心情）。',
+        'corr.mood1': '低', 'corr.mood2': '偏低', 'corr.mood3': '中', 'corr.mood4': '高', 'corr.mood5': '很高',
+        'corr.up': '↑ 行動日心情更好', 'corr.down': '↓ 行動日心情較差', 'corr.flat': '≈ 影響不明顯',
+        'corr.actDays': '行動日 {n}天', 'corr.otherDays': '其他 {n}天',
+        'corr.adviceUp': '✅ 當你為 <b>{quad}</b> 行動時，心情明顯更好（差 {d} 分）— 多安排一點這類行動能提振狀態。',
+        'corr.adviceDown': '⚠️ 當你為 <b>{quad}</b> 行動時，心情反而較差（差 {d} 分）— 也許方式太硬或消耗太大，試著減量或換方法。',
+        'corr.adviceFlat': '心情與行動的關聯目前還不明顯，繼續累積打卡紀錄會更準確。',
+        'syn.title': '🔗 跨象限策略組合',
+        'syn.hint': '同一天同時服務兩個象限，就觸發聯動加乘 XP。組合越多，越不容易「單邊失衡」。',
+        'syn.totalXp': '累計 XP', 'syn.weekXp': '本週組合 XP', 'syn.comboDays': '組合打卡天數',
+        'syn.times': '{n} 次',
+        'syn.empty': '還沒有組成任何組合。試著在同一天勾選兩個不同象限的標籤，例如「運動 + 冥想」。',
+        'syn.inspiration': '💡 組合靈感：',
+        'syn.hit': '✨ 組合達成：<b>{name}</b>（{icons}）+{xp} XP',
+        'syn.miss': '再勾一個「{lack}」就組成 <b>{name}</b>（+{xp} XP）',
+        'syn.joinOr': '{hint}',
+        'snap.needTwo': '至少保存 2 次評分，才能看出進步。',
+        'subdetail.emptyScore': '還沒有評分紀錄，先到「四象限評分」保存一次。',
+        'subdetail.emptyAction': '還沒有為此子維度打過卡。',
+        'subdetail.noBadge': '此子維度尚無專屬徽章', 'subdetail.locked': '未解鎖',
+        'subdetail.noHabit': '尚無關聯習慣',
+        'subdetail.goalLine': '近 30 天 {n} / {goal} 次', 'subdetail.goalReached': '近 30 天 {n} / {goal} 次 ✅ 已達標',
+        'subdetail.noGoal': '未設定目標', 'subdetail.acted': '有行動',
+        'subdetail.active': '啟用中', 'subdetail.inactive': '已停用',
+        'subdetail.curScore': '目前分數', 'subdetail.actionDays': '行動日', 'subdetail.scoreCount': '評分次數',
+        'subdetail.scoreHist': '📈 分數變化（新 → 舊）', 'subdetail.actionHist': '📅 行動日（新 → 舊）',
+        'subdetail.badges': '🏅 相關徽章', 'subdetail.habits': '🔁 相關習慣',
+        'subdetail.title': '子維度詳情',
+        'issue.title': '問題詳情',
+        'issue.empty': '還沒有問題。先寫下一個你正想解決的問題吧。',
+        'issue.switchQuad': '點擊切換象限', 'issue.assignQuad': '點擊指定象限',
+        'issue.uncategorized': '未分類', 'issue.createdAt': '建立於 {date}', 'issue.resolved': '已解決',
+        'issue.expCount': ' · 🧪 {n} 支實驗', 'issue.delete': '刪除',
+        'issue.inputPh': '寫下一個正在解的問題，例如：如何穩定早起？',
+        'tl.legendIssue': '問題', 'tl.legendExp': '實驗', 'tl.legendLearn': '學習（轉為習慣）',
+        'tl.empty': '還沒有紀錄。新增問題、記錄實驗後，這裡會自動串起你的「問題 → 實驗 → 學習」歷程。',
+        'tl.kIssue': '❓ 問題', 'tl.kExp': '🧪 實驗', 'tl.kLearn': '🌱 學習',
+        'tl.inProgress': '進行中', 'tl.resolved': '已解決', 'tl.expCount': ' · 🧪 {n} 支實驗',
+        'tl.expPlaceholder': '（實驗）', 'tl.fromIssue': '來自問題：{q}', 'tl.habitFrom': '習慣 · 源自問題：{q}',
+        'exp.verdictEffective': '有效', 'exp.verdictIneffective': '無效', 'exp.verdictPending': '待觀察',
+        'exp.stat': '共 {n} 支實驗 · 有效 {e} · 無效 {i}',
+        'exp.hypothesis': '假設', 'exp.steps': '步驟', 'exp.result': '結果', 'exp.conclusion': '結論',
+        'exp.makeHabit': '➕ 轉為習慣', 'exp.habitDone': '✓ 已加入習慣清單', 'exp.verdictHint': '結論：',
+        'exp.empty': '還沒有實驗紀錄。用下面的表單記下你的假設 → 步驟 → 結果 → 結論。',
+        'exp.formTitle': '新增實驗紀錄',
+        'exp.hypoLabel': '假設（我認為原因是…）', 'exp.hypoPh': '例：早睡 30 分鐘會讓我早上更有精神',
+        'exp.stepsLabel': '實驗步驟（我做了什麼）', 'exp.stepsPh': '例：連續 5 天 23:00 前上床',
+        'exp.resultLabel': '結果（我觀察到什麼）', 'exp.resultPh': '例：起床時間提早 40 分鐘，白天精神變好',
+        'exp.conclLabel': '結論（學到什麼／下一步）', 'exp.conclPh': '例：有效，繼續保持；下一步加入睡前不看手機',
+        'exp.submit': '記錄這支實驗',
+        'habitpicker.title': '這個習慣屬於哪個子維度？',
+        'habitpicker.hint': '關聯子維度後，打卡時勾選這個習慣會自動算入該子維度的行動。',
+        'habitpicker.skip': '先不指定（保持未分類）',
+        'header.helloEmpty': '👋 在「我的資料」填入名字與生日，開啟你的人生儀表板',
+        'header.hi': 'Hi', 'header.hiName': 'Hi, {name}',
+        'header.agePct': '{age} 歲 · 人生進度 <span class="pct">{pct}%</span>',
+        'header.lifebarTitle': '已度過 {y} 年 / 以 {e} 年計',
+        'profileNote.done': '已走過 {y} 年人生（約 {d} 天），還有 {left} 年可以好好活（以 {e} 年計）。',
+        'profileNote.needBirth': '填入生日後，標題會顯示你的年齡與人生進度。',
+        'profileNote.badDate': '生日日期無法解析，請重新選擇。',
+        'profileNote.futureDate': '生日不能晚於今天，請重新選擇。',
+        'badge.toastKicker': '🏅 解鎖新徽章', 'badge.toastMore': '還有 {n} 枚待揭曉',
+        'badge.toastUnlocked': '🏅 解鎖徽章：{name}', 'badge.toastDate': '解鎖於 {date}',
+
+        // ===== P5：訊息（log）=====
+        'log.error': '⚠️ 發生錯誤，但你的資料仍在。請重新整理；如持續發生請先匯出備份。',
+        'log.storageReadFailed': '讀取資料失敗：',
+        'log.saveFailed': '⚠️ 儲存失敗（可能空間不足或私覽模式），請先匯出備份',
+        'log.scoresSaved': '✅ 評分已保存',
+        'log.habitSubCleared': '已清除子維度歸屬',
+        'log.habitSubSet': '✅ 已設定習慣的子維度歸屬',
+        'log.habitDeleted': '已刪除習慣',
+        'log.editCanceled': '已取消編輯',
+        'log.checkinEmpty': '⚠️ 請至少選心情、勾行動標籤或寫一句日記',
+        'log.checkinSaved': '✅ 打卡已保存', 'log.checkinUpdated': '✅ 今日打卡已更新',
+        'log.imgDownloaded': '✅ 圖片已下載', 'log.shareCanceled': '分享取消或不受支援',
+        'log.exported': '✅ 已匯出備份', 'log.autoBackupDownloaded': '✅ 已下載該份備份',
+        'log.restoreConfirm': '還原會覆蓋目前資料（會先自動下載一份目前資料作為保險）。確定要還原嗎？',
+        'log.restored': '✅ 已還原自動備份', 'log.restoreFailed': '❌ 還原失敗',
+        'log.badJson': '❌ 檔案不是有效的 JSON',
+        'log.importConfirm': '匯入將覆蓋目前的全部資料。\n建議先備份，確定要匯入嗎？\n（按「確定」會先自動下載目前資料的備份）',
+        'log.importCanceled': '已取消匯入',
+        'log.importFailed': '❌ 匯入失敗（資料可能過大或損壞）',
+        'log.imported': '✅ 已匯入備份（已先自動備份原資料）',
+        'log.legacyConfirm': '將把 v1 的舊資料複製到 v2。\nv1 原本的資料不會被刪除，雙邊可以各自繼續使用。\n確定要匯入嗎？',
+        'log.legacyCanceled': '已取消匯入舊資料', 'log.legacyFailed': '❌ 舊資料匯入失敗',
+        'log.legacyImported': '✅ 已匯入 v1 舊資料（v1 原始資料仍在）',
+        'log.expEmpty': '❌ 請至少填一欄', 'log.expSaved': '✅ 實驗已記錄', 'log.expDeleted': '已刪除實驗',
+        'log.habitAddedSub': '✅ 已加入習慣清單（並關聯子維度）', 'log.habitAdded': '✅ 已加入習慣清單',
+        'log.issueEmpty': '❌ 請先輸入問題', 'log.issueAdded': '✅ 已新增問題', 'log.issueDeleted': '已刪除問題',
+        'log.visionSaved': '✅ 願景已保存', 'log.reminder': '🔔 {msg}',
+        'log.installHint': 'ℹ️ 請從瀏覽器選單選「加到主畫面」',
+        'log.badgeUnlocked': '🏅 解鎖徽章：{name}',
       };
 
       const EN = {
         'app.title': 'Life Game Framework v2',
+        'app.shortName': 'Life Game',
         'profile.lang': 'Language',
         'quad.mind': 'Mind', 'quad.body': 'Body', 'quad.spirit': 'Spirit', 'quad.voc': 'Vocation',
         'quad.short.mind': 'Mind', 'quad.short.body': 'Body', 'quad.short.spirit': 'Spirit', 'quad.short.voc': 'Vocation',
@@ -1040,6 +1236,193 @@ function applyI18n(root = document){
         'synergy.spirit-voc.name': 'Meaning-Driven', 'synergy.spirit-voc.hint': 'Values/Meaning paired with Output/Finance',
         'synergy.mind-spirit.name': 'Alignment', 'synergy.mind-spirit.hint': 'Reflection/Emotion paired with Meditation/Meaning',
         'synergy.body-voc.name': 'Energy is Productivity', 'synergy.body-voc.hint': 'Fitness/Recovery paired with Skill/Output',
+
+        'app.tagline': 'Life Game Framework · HUMAN 3.0',
+        'app.h1': 'Life Game Framework',
+        'sec.profile': 'My Profile', 'sec.checkin': 'Today\u2019s Check-in', 'sec.rate': 'Rate the Four Quadrants',
+        'sec.review': 'Weekly Review', 'sec.compare': 'Rating Snapshots', 'sec.trend': 'Trends',
+        'sec.diary': 'My Journal', 'sec.badges': '🏅 Achievements & Levels', 'sec.issues': 'Questions',
+        'sec.timeline': 'Question → Experiment → Learning', 'sec.habits': 'Habits', 'sec.reminder': 'Daily Reminder',
+        'sec.backup': 'Data Backup',
+        'toggle.open': 'Expand ▾', 'toggle.close': 'Collapse ▴',
+        'btn.shareImage': '📸 Share as Image', 'btn.saveCheckin': 'Save Check-in', 'btn.cancelEdit': 'Cancel Editing',
+        'btn.saveScores': 'Save Ratings', 'btn.add': 'Add', 'btn.export': 'Export JSON', 'btn.import': 'Import JSON',
+        'btn.importLegacy': '📥 Import v1 data', 'btn.install': 'Add to Home Screen / Install App',
+        'btn.continue': 'Continue', 'btn.download': 'Download Image', 'btn.shareTo': 'Share to…',
+        'profile.name': 'Name', 'profile.namePh': 'Your name', 'profile.birth': 'Birthday',
+        'profile.mission': 'Mission Statement', 'profile.missionPh': 'What I want to bring to the world…',
+        'profile.lifeExpect': 'Life expectancy (years) — used for life progress',
+        'guide.title': '🌱 Quick Start', 'guide.close': 'Close',
+        'guide.desc': 'Know your life state in 3 steps: write a vision → rate the four quadrants → check in today. This card hides itself once done.',
+        'guide.step1': 'Write your one-line vision', 'guide.step2': 'Rate and save the four quadrants (sub-dimensions)', 'guide.step3': 'Check in today: mood and actions',
+        'vision.ph': 'Write your one-line vision…',
+        'score.mind': 'Mind', 'score.body': 'Body', 'score.spirit': 'Spirit', 'score.voc': 'Vocation',
+        'heat.title': '12 sub-dimension heatmap (tap a cell to jump to its slider)',
+        'heat.hint': 'Tip: tap a cell to jump to the slider · long-press for details',
+        'rate.goalRow': 'Quadrant target (dashed ring)',
+        'radar.score': 'Score', 'radar.goal': 'Goal',
+        'rate.unsaved': 'You have unsaved changes — remember to press “Save Ratings”',
+        'insight.balanced': '✅ The four quadrants are quite balanced ({avg}). Next, raise them evenly or set a higher goal for each.',
+        'insight.bottleneck': '⚠️ <b>{icon} {low}</b> is your bottleneck ({v} pts, {gap} below the highest, {high}).',
+        'insight.focus': 'Most concrete next step: <b>{sub}</b> ({v} pts).',
+        'heat.cellTitle': '{name} (long-press for details)',
+        'rate.leave': 'You have unsaved rating changes. Leave anyway?',
+        'goal.none': '{n} actions in the last 30 days · set a goal →',
+        'goal.reached': '✅ Goal reached! {n} / {goal} in the last 30 days',
+        'goal.remain': '{d} more to reach {goal} (currently {n})',
+        'goal.times': '{n}', 'goal.clear': 'Clear',
+        'goal.summary': 'Last 30 days · {done}/{total} sub-dimensions on target',
+        'checkin.moodQ': 'How do you feel today?', 'checkin.actionQ': 'Which sub-dimensions did you act on today? (multi-select)',
+        'checkin.diaryQ': 'One-line journal (optional)', 'checkin.diaryPh': 'Capture a moment of today…',
+        'checkin.editing': 'Editing today\u2019s check-in. Saving will overwrite the existing record.',
+        'streak.none': 'Not checked in today yet',
+        'streak.active': '🔥 {n}-day streak', 'streak.pending': '{n}-day streak — remember to check in today',
+        'habit.todayDone': 'Habits completed today ({n})',
+        'habit.noSub': 'no sub-dimension', 'habit.uncategorized': '⚪ Uncategorized',
+        'habit.setSubTitle': 'Set linked sub-dimension',
+        'habit.listEmpty': 'No habits yet. Convert an effective experiment into a habit in “Question details” and it will appear here.',
+        'habit.uncatShort': 'Uncategorized', 'habit.deactivate': 'Disable', 'habit.activate': 'Enable',
+        'habit.listHint': 'Turn effective experiments into daily habits — they then appear in the check-in list.',
+        'diary.filterAll': 'All {n}', 'diary.filterEntry': 'With journal',
+        'diary.searchPh': 'Search journal / date…', 'diary.empty': 'No journal yet',
+        'diary.noMatch': 'No matching records', 'diary.noEntry': '(no journal)',
+        'diary.more': 'Load more ({n} left) ▾',
+        'diary.count': '{n} in total', 'diary.countFiltered': '{n} in total (filtered)',
+        'diary.syn': '🔗 {names} +{xp}XP',
+        'trend.quad': 'Quadrants', 'trend.sub': 'Sub-dimensions', 'trend.mood': 'Mood',
+        'reminder.unsupported': 'This browser doesn\u2019t support notifications, but reminders still run while the page is open.',
+        'reminder.denied': 'Notifications are blocked. Please allow them for this site in your browser settings.',
+        'reminder.on': 'On: a daily reminder at {time} (requires the page in the background or added to the home screen).',
+        'reminder.offHint': 'Turn on to be reminded to check in at the set time.',
+        'reminder.switch': 'Enable reminder', 'reminder.time': 'Reminder time',
+        'reminder.title': 'Life Game Framework · Daily Reminder',
+        'reminder.body': 'Time to check in! Log today\u2019s mood and actions and keep moving.',
+        'backup.auto': 'Auto backup', 'backup.view': 'View snapshots →',
+        'backup.note': 'A snapshot is saved to IndexedDB after each rating or check-in. The latest 10 are kept and can be restored or downloaded.',
+        'backup.status': 'Auto-backed up: {when}',
+        'backup.modalTitle': 'Auto-backup snapshots', 'backup.loading': 'Loading…',
+        'backup.unsupported': 'IndexedDB isn\u2019t available in this browser, so auto backup is disabled.',
+        'backup.empty': 'No auto backups yet. One is created after your first rating or check-in.',
+        'backup.listHint': 'Latest {n} (keeps up to {max}). Restoring overwrites current data and downloads a copy of it first.',
+        'backup.stat': '{c} check-ins · {a} ratings · {i} questions',
+        'backup.restore': 'Restore', 'backup.download': 'Download',
+        'backup.installHint': 'ℹ️ Use your browser menu to “Add to Home Screen”',
+        'share.preview': 'Share preview', 'share.imgAlt': 'Share card',
+        'share.hint': 'On mobile, long-press the image to save, or tap “Share to…”',
+        'share.filename': 'life-game-{date}.png', 'share.title': 'Life Game Framework', 'share.text': 'My HUMAN 3.0 quadrants',
+        'share.cardTitle': 'Life Game Framework',
+        'share.lowest': 'Biggest gap: {icon} {name} ({score} pts)',
+        'legacy.detected': 'Found v1 data (about {n} check-ins). Importing only copies into v2 — your v1 data stays untouched.',
+        'legacy.decline': 'Not now',
+
+        'review.empty': 'No data yet — check in or save a rating first.',
+        'review.weekCheckin': 'This week', 'review.weekDays': '{n} / 7 days',
+        'review.avgMood': 'Average mood', 'review.quadNow': 'Quadrants now', 'review.lowestSub': 'Weakest sub-dimension',
+        'review.lowestVal': '{name} ({v})', 'review.openIssues': 'Open questions', 'review.openIssuesN': '{n}',
+        'review.expLinked': '💡 Next week\u2019s experiment: break <b>“{q}”</b> into a 10-minute daily micro-action and tick <b>{sub}</b> when you check in.',
+        'review.expPlain': '💡 Next week\u2019s experiment: set a 10-minute daily micro-action for <b>{sub}</b> and tick it when you check in.',
+        'review.expTip': ' (You can also log questions you want to solve under “Questions”.)',
+        'insight.title': 'Action ↔ Score (last 30 days)', 'insight.times': '{n}×', 'insight.points': '{n} pts',
+        'insight.empty': 'No check-ins in the last 30 days — insights will appear after you check in.',
+        'insight.hot': '⚠️ <b>{sub}</b> had {n} actions in the last 30 days but scored only {v} — try a different approach or a smaller experiment.',
+        'insight.cold': '💡 <b>{sub}</b> scores low ({v}) with little action — this is the most worthwhile next step.',
+        'insight.ok': '✅ Action and score roughly match — keep the current pace.',
+        'corr.title': 'Mood ↔ Quadrant correlation',
+        'corr.none': 'No check-in with a mood yet. Pick a mood in “Today\u2019s Check-in” to start comparing mood on active vs. inactive days.',
+        'corr.one': 'Only 1 day of mood so far. Log at least 2 days to see which quadrant lifts or drags your mood most.',
+        'corr.cannot': 'Not computable yet: you need at least one day with an action and one without so mood can be compared.',
+        'corr.hint': 'Compares mood on days when you acted on a quadrant vs. days you didn\u2019t (higher = this quadrant lifts mood more).',
+        'corr.mood1': 'Low', 'corr.mood2': 'Lowish', 'corr.mood3': 'Fair', 'corr.mood4': 'Good', 'corr.mood5': 'Great',
+        'corr.up': '↑ better on action days', 'corr.down': '↓ worse on action days', 'corr.flat': '≈ little effect',
+        'corr.actDays': 'action {n}d', 'corr.otherDays': 'other {n}d',
+        'corr.adviceUp': '✅ On days you act for <b>{quad}</b>, mood is clearly better (+{d}). More of these actions lift your state.',
+        'corr.adviceDown': '⚠️ On days you act for <b>{quad}</b>, mood is worse ({d}). Maybe the approach is too harsh or draining — reduce it or change the method.',
+        'corr.adviceFlat': 'The link between mood and actions isn\u2019t clear yet. Keep logging to make it more accurate.',
+        'syn.title': '🔗 Cross-quadrant combos',
+        'syn.hint': 'Serving two quadrants on the same day triggers a bonus XP. More combos mean less one-sided imbalance.',
+        'syn.totalXp': 'Total XP', 'syn.weekXp': 'Combo XP this week', 'syn.comboDays': 'Combo days',
+        'syn.times': '{n}×',
+        'syn.empty': 'No combos yet. Try ticking two different quadrants on the same day, e.g. “Exercise + Meditation”.',
+        'syn.inspiration': '💡 Combo ideas: ',
+        'syn.hit': '✨ Combo achieved: <b>{name}</b> ({icons}) +{xp} XP',
+        'syn.miss': 'Tick one more “{lack}” to form <b>{name}</b> (+{xp} XP)',
+        'syn.joinOr': '{hint}',
+        'snap.needTwo': 'Save at least 2 ratings to see your progress.',
+        'subdetail.emptyScore': 'No ratings yet. Save one under “Rate the Four Quadrants”.',
+        'subdetail.emptyAction': 'No check-in has recorded this sub-dimension yet.',
+        'subdetail.noBadge': 'No badges specific to this sub-dimension yet', 'subdetail.locked': 'locked',
+        'subdetail.noHabit': 'No linked habits',
+        'subdetail.goalLine': '{n} / {goal} in the last 30 days', 'subdetail.goalReached': '{n} / {goal} in the last 30 days ✅ done',
+        'subdetail.noGoal': 'No goal set', 'subdetail.acted': 'active',
+        'subdetail.active': 'Active', 'subdetail.inactive': 'Disabled',
+        'subdetail.curScore': 'Current score', 'subdetail.actionDays': 'Action days', 'subdetail.scoreCount': 'Ratings',
+        'subdetail.scoreHist': '📈 Score history (new → old)', 'subdetail.actionHist': '📅 Action days (new → old)',
+        'subdetail.badges': '🏅 Related badges', 'subdetail.habits': '🔁 Related habits',
+        'subdetail.title': 'Sub-dimension details',
+        'issue.title': 'Question details',
+        'issue.empty': 'No questions yet. Write down one you\u2019re trying to solve.',
+        'issue.switchQuad': 'Tap to change quadrant', 'issue.assignQuad': 'Tap to assign a quadrant',
+        'issue.uncategorized': 'Uncategorized', 'issue.createdAt': 'Created {date}', 'issue.resolved': 'Solved',
+        'issue.expCount': ' · 🧪 {n} exp.', 'issue.delete': 'Delete',
+        'issue.inputPh': 'Write a question you\u2019re solving, e.g. How do I get up early consistently?',
+        'tl.legendIssue': 'Question', 'tl.legendExp': 'Experiment', 'tl.legendLearn': 'Learning (became a habit)',
+        'tl.empty': 'No records yet. Add a question and log experiments — this will connect your “Question → Experiment → Learning” journey.',
+        'tl.kIssue': '❓ Question', 'tl.kExp': '🧪 Experiment', 'tl.kLearn': '🌱 Learning',
+        'tl.inProgress': 'In progress', 'tl.resolved': 'Solved', 'tl.expCount': ' · 🧪 {n} exp.',
+        'tl.expPlaceholder': '(experiment)', 'tl.fromIssue': 'From question: {q}', 'tl.habitFrom': 'Habit · from: {q}',
+        'exp.verdictEffective': 'Effective', 'exp.verdictIneffective': 'Ineffective', 'exp.verdictPending': 'Pending',
+        'exp.stat': '{n} experiments · {e} effective · {i} ineffective',
+        'exp.hypothesis': 'Hypothesis', 'exp.steps': 'Steps', 'exp.result': 'Result', 'exp.conclusion': 'Conclusion',
+        'exp.makeHabit': '➕ To habit', 'exp.habitDone': '✓ Added to habits', 'exp.verdictHint': 'Verdict: ',
+        'exp.empty': 'No experiments yet. Use the form below to log hypothesis → steps → result → conclusion.',
+        'exp.formTitle': 'New experiment',
+        'exp.hypoLabel': 'Hypothesis (I think the cause is…)', 'exp.hypoPh': 'e.g. Sleeping 30 min earlier will make my mornings sharper',
+        'exp.stepsLabel': 'Steps (what I did)', 'exp.stepsPh': 'e.g. In bed before 23:00 for 5 days',
+        'exp.resultLabel': 'Result (what I observed)', 'exp.resultPh': 'e.g. Woke 40 min earlier, more energy in the day',
+        'exp.conclLabel': 'Conclusion (what I learned / next)', 'exp.conclPh': 'e.g. Works, keep it; next, no phone before bed',
+        'exp.submit': 'Log this experiment',
+        'habitpicker.title': 'Which sub-dimension does this habit belong to?',
+        'habitpicker.hint': 'Once linked, ticking this habit during check-in counts as an action for that sub-dimension.',
+        'habitpicker.skip': 'Skip (keep uncategorized)',
+        'header.helloEmpty': '👋 Fill in your name and birthday under “My Profile” to open your life dashboard',
+        'header.hi': 'Hi', 'header.hiName': 'Hi, {name}',
+        'header.agePct': 'Age {age} · Life progress <span class="pct">{pct}%</span>',
+        'header.lifebarTitle': '{y} years lived / of {e} years',
+        'profileNote.done': 'You\u2019ve lived {y} years (~{d} days); about {left} more years to live well (based on {e} years).',
+        'profileNote.needBirth': 'Add your birthday to show your age and life progress in the header.',
+        'profileNote.badDate': 'Couldn\u2019t parse the birthday. Please pick again.',
+        'profileNote.futureDate': 'Birthday can\u2019t be in the future. Please pick again.',
+        'badge.toastKicker': '🏅 New badge unlocked', 'badge.toastMore': '{n} more to reveal',
+        'badge.toastUnlocked': '🏅 Badge unlocked: {name}', 'badge.toastDate': 'Unlocked {date}',
+
+        'log.error': '⚠️ Something went wrong, but your data is safe. Please reload; if it persists, export a backup first.',
+        'log.storageReadFailed': 'Failed to read data:',
+        'log.saveFailed': '⚠️ Save failed (maybe storage is full or private mode). Please export a backup.',
+        'log.scoresSaved': '✅ Ratings saved',
+        'log.habitSubCleared': 'Sub-dimension link cleared',
+        'log.habitSubSet': '✅ Habit sub-dimension linked',
+        'log.habitDeleted': 'Habit deleted',
+        'log.editCanceled': 'Editing canceled',
+        'log.checkinEmpty': '⚠️ Pick a mood, tick an action, or write a journal line first',
+        'log.checkinSaved': '✅ Check-in saved', 'log.checkinUpdated': '✅ Today\u2019s check-in updated',
+        'log.imgDownloaded': '✅ Image downloaded', 'log.shareCanceled': 'Share canceled or unsupported',
+        'log.exported': '✅ Backup exported', 'log.autoBackupDownloaded': '✅ Snapshot downloaded',
+        'log.restoreConfirm': 'Restoring overwrites current data (a copy of it is downloaded first for safety). Restore?',
+        'log.restored': '✅ Auto-backup restored', 'log.restoreFailed': '❌ Restore failed',
+        'log.badJson': '❌ The file is not valid JSON',
+        'log.importConfirm': 'Importing overwrites all current data.\nBack up first if you can. Continue?\n(OK downloads a backup of current data first)',
+        'log.importCanceled': 'Import canceled',
+        'log.importFailed': '❌ Import failed (data may be too large or corrupt)',
+        'log.imported': '✅ Backup imported (previous data backed up first)',
+        'log.legacyConfirm': 'This copies v1 data into v2.\nv1 data is not deleted — both versions keep working.\nContinue?',
+        'log.legacyCanceled': 'Legacy import canceled', 'log.legacyFailed': '❌ Legacy import failed',
+        'log.legacyImported': '✅ v1 data imported (v1 data is untouched)',
+        'log.expEmpty': '❌ Fill in at least one field', 'log.expSaved': '✅ Experiment logged', 'log.expDeleted': 'Experiment deleted',
+        'log.habitAddedSub': '✅ Added to habits (with sub-dimension)', 'log.habitAdded': '✅ Added to habits',
+        'log.issueEmpty': '❌ Enter a question first', 'log.issueAdded': '✅ Question added', 'log.issueDeleted': 'Question deleted',
+        'log.visionSaved': '✅ Vision saved', 'log.reminder': '🔔 {msg}',
+        'log.installHint': 'ℹ️ Use your browser menu to “Add to Home Screen”',
+        'log.badgeUnlocked': '🏅 Badge unlocked: {name}',
       };
 
       Object.assign(I18N['zh-Hant'], ZH);
@@ -1161,7 +1544,7 @@ const db = {
       return Number.isFinite(v) ? v : def;
     }
     try { const v = this.rawGet(key); return v ? JSON.parse(v) : def; }
-    catch(e){ console.warn('讀取資料失敗：', key, e); return def; }
+    catch(e){ console.warn(t('log.storageReadFailed'), key, e); return def; }
   },
   set(key, val) {
     try {
@@ -1172,8 +1555,8 @@ const db = {
     }
     catch(e){
       // 容量爆滿或私覽模式：提示使用者並保留記憶體中的結果不丟資料
-      console.error('儲存失敗：', key, e);
-      try { log('⚠️ 儲存失敗（可能空間不足或私覽模式），請先匯出備份'); } catch(_){}
+      console.warn(t('log.saveFailed'), key, e);
+      log(t('log.saveFailed'));
       throw e;
     }
   },
@@ -1831,10 +2214,10 @@ function renderRadar(){
   radarChart = new Chart(ctx, {
     type: 'radar',
     data: {
-      labels: ['心 Mind','身 Body','靈 Spirit','志業'],
+      labels: DIM_ORDER.map(k => t('quad.short.' + k)),
       datasets: [
         {
-          label:'分數',
+          label: t('radar.score'),
           data: DIM_ORDER.map(d => currentScores[d]),
           borderColor: '#0f766e',
           borderWidth: 2,
@@ -1846,7 +2229,7 @@ function renderRadar(){
           pointHoverRadius: 6,
         },
         ...(hasGoals ? [{
-          label:'目標',
+          label: t('radar.goal'),
           data: DIM_ORDER.map(d => goals[d] != null ? goals[d] : currentScores[d]),
           borderColor: 'rgba(148,163,184,.9)',
           borderDash: [5,4], borderWidth: 1.5,
@@ -1902,12 +2285,12 @@ function renderInsight(){
 
   if (gap <= 1) {
     el.className = 'insight none';
-    el.innerHTML = `✅ 四象限相當均衡（${avg.toFixed(1)} 分）。下一步可以均勻提升，或為每個象限設定更高目標。`;
+    el.innerHTML = t('insight.balanced', { avg: avg.toFixed(1) });
     return;
   }
   el.className = 'insight';
-  el.innerHTML = `⚠️ <b>${lowQ.icon} ${lowQ.name}</b> 是你的瓶頸（${vals[lowKey]} 分，比最高的 ${highQ.name} 低 ${gap} 分）。`
-    + `<br>最具體的著力點：<b>${lowSub.sub.name}</b>（${lowSub.v} 分）。`;
+  el.innerHTML = t('insight.bottleneck', { icon: lowQ.icon, low: lowQ.name, v: vals[lowKey], high: highQ.name, gap })
+    + '<br>' + t('insight.focus', { sub: lowSub.sub.name, v: lowSub.v });
 }
 
 // ============ 子維度熱力圖 ============
@@ -1925,7 +2308,7 @@ function renderHeatmap(){
       <span class="heat-label" style="color:${q.color}">${q.icon} ${q.short}</span>
       ${q.subs.map(sub => {
         const v = currentSubs[sub.key];
-        return `<div class="heat-cell" data-quad="${q.key}" data-sub="${sub.key}" style="background:${heatColor(v)}" title="${sub.name}（長按看詳情）"
+        return `<div class="heat-cell" data-quad="${q.key}" data-sub="${sub.key}" style="background:${heatColor(v)}" title="${t('heat.cellTitle', { name: sub.name })}"
           onclick="onHeatClick(this)" oncontextmenu="event.preventDefault();openSubDetail(this.dataset.quad,this.dataset.sub)">${sub.short}<br>${v}</div>`;
       }).join('')}
     </div>`).join('');
@@ -1983,7 +2366,7 @@ function renderQuadrants(){
     const goalRow = `
       <div class="sub-row goal-set">
         <div class="row-head">
-          <span class="sub-name">象限目標分（虛線圈）</span>
+          <span class="sub-name">${t('rate.goalRow')}</span>
           <span class="score" id="goal-${q.key}-val" style="color:#94a3b8">${goal != null ? goal : '—'}</span>
         </div>
         <input type="range" min="1" max="10" value="${goal != null ? goal : 5}"
@@ -2034,14 +2417,14 @@ function renderPillarGoals(){
     const cnt = recentActionCount(subKey);
     const pct = goal > 0 ? Math.min(100, Math.round(cnt / goal * 100)) : 0;
     let txt, cls;
-    if (!goal) { txt = `近 30 天行動 ${cnt} 次 · 設定目標 →`; cls = ''; }
-    else if (cnt >= goal) { txt = `✅ 達標！近 30 天 ${cnt} / ${goal} 次`; cls = 'ok'; }
-    else { txt = `距 ${goal} 次還需 ${goal - cnt} 次（目前 ${cnt}）`; cls = 'todo'; }
+    if (!goal) { txt = t('goal.none', { n: cnt }); cls = ''; }
+    else if (cnt >= goal) { txt = t('goal.reached', { n: cnt, goal }); cls = 'ok'; }
+    else { txt = t('goal.remain', { goal, d: goal - cnt, n: cnt }); cls = 'todo'; }
     el.innerHTML = `
       <div class="pillar-goal-bar"><i style="width:${pct}%;background:${q.color}"></i></div>
       <div class="pillar-goal-row">
-        ${PILLAR_GOAL_PRESETS.map(n => `<span class="chip ${goal===n?'active':''}" onclick="setPillarGoal('${subKey}',${n})">${n}次</span>`).join('')}
-        ${goal ? `<span class="chip" style="color:#9ca3af" onclick="setPillarGoal('${subKey}',null)">清除</span>` : ''}
+        ${PILLAR_GOAL_PRESETS.map(n => `<span class="chip ${goal===n?'active':''}" onclick="setPillarGoal('${subKey}',${n})">${t('goal.times', { n })}</span>`).join('')}
+        ${goal ? `<span class="chip" style="color:#9ca3af" onclick="setPillarGoal('${subKey}',null)">${t('goal.clear')}</span>` : ''}
       </div>
       <div class="pillar-goal-txt ${cls}">${txt}</div>`;
   });
@@ -2065,7 +2448,7 @@ function renderGoalSummary(){
       <span class="bar-wrap"><span class="bar" style="width:${Math.min(100,i.cnt/i.goal*100)}%;background:${ok?'#16a34a':i.q.color}"></span></span>
       <span style="width:70px;text-align:right;font-size:12px;color:#6b7280">${i.cnt}/${i.goal}${ok?' ✅':''}</span>
     </div>`;
-  }).join('') + `<div style="font-size:12px;color:#9ca3af;margin-top:6px">近 30 天 · 已達標 ${done}/${items.length} 個子維度</div>`;
+  }).join('') + `<div style="font-size:12px;color:#9ca3af;margin-top:6px">${t('goal.summary', { done, total: items.length })}</div>`;
 }
 
 function toggleQuad(key){
@@ -2094,7 +2477,7 @@ let dirty = false;
 function markStale(){
   dirty = true;
   const tip = document.getElementById('staleTip');
-  if (tip) tip.textContent = '有未保存的調整，記得按「保存評分」';
+  if (tip) tip.textContent = t('rate.unsaved');
 }
 function clearStale(){
   dirty = false;
@@ -2105,7 +2488,7 @@ function clearStale(){
 window.addEventListener('beforeunload', (e) => {
   if(!dirty) return;
   e.preventDefault();
-  e.returnValue = '有未保存的評分調整，確定要離開嗎？';
+  e.returnValue = t('rate.leave');
   return e.returnValue;
 });
 
@@ -2115,7 +2498,7 @@ function saveScores(){
   renderTrend();
   renderReview();
   renderSnapshots();
-  log('✅ 評分已保存');
+  log(t('log.scoresSaved'));
   renderGuide();
   checkAndUnlockBadges();
 }
@@ -2153,28 +2536,28 @@ function renderHabits(){
   const habits = db.getHabits().filter(h => h.active);
   if(!habits.length){ wrap.innerHTML = ''; return; }
   wrap.innerHTML = `
-    <div class="habit-head">今天完成的習慣（${habits.length} 項）</div>
+    <div class="habit-head">${t('habit.todayDone', { n: habits.length })}</div>
     ${habits.map(h => {
       const q = QUADRANTS.find(x => x.key === h.quad);
       const sub = q ? q.subs.find(s => s.key === h.sub) : null;
       const on = checkedHabits.has(h.id);
       const open = habitSubEditor === h.id;
       const label = q
-        ? `${q.icon} ${sub ? sub.short : '未指定子維度'}`
-        : '⚪ 未分類';
+        ? `${q.icon} ${sub ? sub.short : t('habit.noSub')}`
+        : t('habit.uncategorized');
       const editor = open ? `<div class="habit-subs">
           ${QUADRANTS.map(qq => qq.subs.map(s => {
             const active = h.sub === s.key;
             return `<span class="tag sub-tag ${active ? 'selected' : ''}" style="color:${qq.color}"
               onclick="setHabitSub(${h.id},'${s.key}')">${qq.icon} ${s.short}</span>`;
           }).join('')).join('')}
-          ${h.sub ? `<span class="tag sub-tag" style="color:#94a3b8" onclick="setHabitSub(${h.id},'')">清除</span>` : ''}
+          ${h.sub ? `<span class="tag sub-tag" style="color:#94a3b8" onclick="setHabitSub(${h.id},'')">${t('goal.clear')}</span>` : ''}
         </div>` : '';
       return `<div class="habit-row ${on ? 'checked' : ''}">
         <div class="habit-box" onclick="toggleHabit(${h.id})">${on ? '✓' : ''}</div>
         <span class="habit-text" onclick="toggleHabit(${h.id})">${escapeHtml(h.text)}</span>
         <span class="habit-quad" style="color:${q ? q.color : '#94a3b8'};cursor:pointer"
-          title="設定關聯的子維度" onclick="toggleHabitSubEditor(${h.id})">${label} ✎</span>
+          title="${t('habit.setSubTitle')}" onclick="toggleHabitSubEditor(${h.id})">${label} ✎</span>
       </div>${editor}`;
     }).join('')}`;
 }
@@ -2190,28 +2573,28 @@ function setHabitSub(id, subKey){
     db.updateHabit(id, { sub: null });
     habitSubEditor = null;
     renderHabits(); renderHabitList();
-    log('已清除子維度歸屬');
+    log(t('log.habitSubCleared'));
     return;
   }
   const q = QUADRANTS.find(qq => qq.subs.some(s => s.key === subKey));
   db.updateHabit(id, { sub: subKey, quad: q ? q.key : h.quad || null });
   habitSubEditor = null;
   renderHabits(); renderHabitList();
-  log('✅ 已設定習慣的子維度歸屬');
+  log(t('log.habitSubSet'));
 }
 // 習慣管理（可啟用/停用、刪除）
 function renderHabitList(){
   const el = document.getElementById('habitList');
   if(!el) return;
   const habits = db.getHabits();
-  if(!habits.length){ el.innerHTML = '<div class="issue-empty">還沒有習慣。在「問題詳情」把有效實驗轉為習慣，就會出現在這裡。</div>'; return; }
+  if(!habits.length){ el.innerHTML = `<div class="issue-empty">${t('habit.listEmpty')}</div>`; return; }
   el.innerHTML = habits.map(h => {
     const q = QUADRANTS.find(x => x.key === h.quad);
     const sub = q ? q.subs.find(s => s.key === h.sub) : null;
     return `<div class="habit-row ${h.active ? '' : 'off'}" style="cursor:default">
       <span class="habit-text" style="${h.active ? '' : 'color:#9ca3af;text-decoration:line-through'}">${escapeHtml(h.text)}</span>
-      ${q ? `<span class="habit-quad" style="color:${q.color}">${q.icon}${sub ? ' ' + sub.short : ''}</span>` : '<span class="habit-quad" style="color:#94a3b8">未分類</span>'}
-      <span class="verdict-btn" onclick="toggleHabitActive(${h.id})">${h.active ? '停用' : '啟用'}</span>
+      ${q ? `<span class="habit-quad" style="color:${q.color}">${q.icon}${sub ? ' ' + sub.short : ''}</span>` : `<span class="habit-quad" style="color:#94a3b8">${t('habit.uncatShort')}</span>`}
+      <span class="verdict-btn" onclick="toggleHabitActive(${h.id})">${h.active ? t('habit.deactivate') : t('habit.activate')}</span>
       <span class="issue-del" onclick="deleteHabit(${h.id})">✕</span>
     </div>`;
   }).join('');
@@ -2225,7 +2608,7 @@ function deleteHabit(id){
   db.removeHabit(id);
   checkedHabits.delete(id);
   renderHabitList(); renderHabits(); renderTimeline();
-  log('已刪除習慣');
+  log(t('log.habitDeleted'));
 }
 function toggleHabit(id){
   if(checkedHabits.has(id)) checkedHabits.delete(id); else checkedHabits.add(id);
@@ -2259,7 +2642,7 @@ function loadCheckinToForm(c){
 function renderCheckinEditState(){
   const hint = document.getElementById('checkinEditHint');
   const cancel = document.getElementById('checkinCancelEdit');
-  if(hint) hint.textContent = editingCheckin ? '正在修改今天的打卡，保存後會覆蓋原本的記錄' : '';
+  if(hint) hint.textContent = editingCheckin ? t('checkin.editing') : '';
   if(cancel) cancel.classList.toggle('hide', !editingCheckin);
 }
 function resetCheckinForm(){
@@ -2274,7 +2657,7 @@ function resetCheckinForm(){
 }
 function cancelEditCheckin(){
   resetCheckinForm();
-  log('已取消編輯');
+  log(t('log.editCanceled'));
 }
 function prefillTodayCheckin(){
   if(editingCheckin) return; // 已有未保存的編輯
@@ -2293,14 +2676,14 @@ function saveCheckin(){
   const subs = new Set([...selectedSubTags, ...habitSubs]);
   // 空打卡校驗：不寫入空紀錄，避免污染連續天數、趨勢與引導進度
   if(!isMeaningfulCheckin({ mood: selectedMood, subs: [...subs], habits: [...checkedHabits], entry })){
-    log('⚠️ 請至少選心情、勾行動標籤或寫一句日記');
+    log(t('log.checkinEmpty'));
     return;
   }
   db.saveCheckin({
     date: today(), mood: selectedMood, subs: [...subs], habits: [...checkedHabits], entry,
     ts: Date.now(),
   });
-  log(editingCheckin ? '✅ 今日打卡已更新' : '✅ 打卡已保存');
+  log(editingCheckin ? t('log.checkinUpdated') : t('log.checkinSaved'));
   resetCheckinForm();
   updateStreak();
   renderDiary();
@@ -2332,10 +2715,10 @@ function streakInfo(){
 function updateStreak(){
   const { streak, checkedToday } = streakInfo();
   const el = document.getElementById('streak');
-  if(!streak) { el.textContent = '今天還沒打卡'; return; }
+  if(!streak) { el.textContent = t('streak.none'); return; }
   el.textContent = checkedToday
-    ? `🔥 連續打卡 ${streak} 天`
-    : `已連續 ${streak} 天，今天記得打卡`;
+    ? t('streak.active', { n: streak })
+    : t('streak.pending', { n: streak });
 }
 
 // ============ 趨勢圖 ============
@@ -2359,7 +2742,7 @@ function renderTrend(){
     const data = labels.map(d => Math.round(byDate[d].reduce((a,b)=>a+b,0)/byDate[d].length*10)/10);
     lineChart = new Chart(ctx, {
       type:'line',
-      data:{ labels, datasets:[{ label:'心情', data, borderColor:'#0f766e', backgroundColor:'rgba(15,118,110,.10)', fill:true, tension:.3, pointRadius:3 }] },
+      data:{ labels, datasets:[{ label:t('trend.mood'), data, borderColor:'#0f766e', backgroundColor:'rgba(15,118,110,.10)', fill:true, tension:.3, pointRadius:3 }] },
       options:{ scales:{ y:{ min:0, max:5, ticks:{ stepSize:1, color:chartTickColor() }, grid:{ color:chartGridColor() }, border:{ color:chartGridColor() } }, x:{ ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() } } }, plugins:{ legend:{ display:false } } }
     });
     return;
@@ -2401,8 +2784,7 @@ function renderReview(){
   const d = new Date(); d.setDate(d.getDate() - 6);
   const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const weekCk = cks.filter(c => c.date >= since);
-  const weekAss = ass.filter(a => a.date >= since);
-  if (!ass.length && !cks.length) { box.innerHTML = '<div class="review-empty">還沒有資料，先打一次卡或保存一次評分吧。</div>'; renderMoodCorrelation(); renderSynergyReport(); return; }
+  if (!ass.length && !cks.length) { box.innerHTML = `<div class="review-empty">${t('review.empty')}</div>`; renderMoodCorrelation(); renderSynergyReport(); return; }
 
   // 本週各象限平均（取自 fallback：最新 assessment）
   const latest = ass.length ? ass[ass.length-1] : null;
@@ -2424,20 +2806,20 @@ function renderReview(){
   let experiment;
   if (pick.length) {
     const it = pick[0];
-    experiment = `💡 下週實驗：把問題 <b>「${escapeHtml(it.text)}」</b> 拆成一個每天 10 分鐘的微行動，並在打卡時勾選 <b>${lowSub.sub.name}</b>。`;
+    experiment = t('review.expLinked', { q: escapeHtml(it.text), sub: escapeHtml(lowSub.sub.name) });
   } else {
-    experiment = `💡 下週實驗：針對 <b>${lowSub.sub.name}</b> 設定一個每天 10 分鐘的微行動，並在打卡時勾選它。`;
-    if (!openIssues.length) experiment += '（也可以在「問題追蹤」記下你想解的問題。）';
+    experiment = t('review.expPlain', { sub: escapeHtml(lowSub.sub.name) });
+    if (!openIssues.length) experiment += t('review.expTip');
   }
   const issueLine = openIssues.length
-    ? `<div class="review-row"><span class="k">待解問題</span><span class="v">${openIssues.length} 個</span></div>`
+    ? `<div class="review-row"><span class="k">${t('review.openIssues')}</span><span class="v">${t('review.openIssuesN', { n: openIssues.length })}</span></div>`
     : '';
 
   box.innerHTML = `
-    <div class="review-row"><span class="k">本週打卡</span><span class="v">${days} / 7 天</span></div>
-    <div class="review-row"><span class="k">平均心情</span><span class="v">${avgMood}</span></div>
-    <div class="review-row"><span class="k">象限現況</span><span class="v">${quadLine}</span></div>
-    <div class="review-row"><span class="k">最弱子維度</span><span class="v" style="color:${lowSub.q.color}">${lowSub.sub.name}（${lowSub.v}）</span></div>
+    <div class="review-row"><span class="k">${t('review.weekCheckin')}</span><span class="v">${t('review.weekDays', { n: days })}</span></div>
+    <div class="review-row"><span class="k">${t('review.avgMood')}</span><span class="v">${avgMood}</span></div>
+    <div class="review-row"><span class="k">${t('review.quadNow')}</span><span class="v">${quadLine}</span></div>
+    <div class="review-row"><span class="k">${t('review.lowestSub')}</span><span class="v" style="color:${lowSub.q.color}">${t('review.lowestVal', { name: lowSub.sub.name, v: lowSub.v })}</span></div>
     ${issueLine}
     <div class="insight" style="margin-top:10px">${experiment}</div>`;
   renderInsights();
@@ -2453,13 +2835,13 @@ function renderMoodCorrelation(){
   if(!el) return;
   const cks = db.getCheckins().filter(c => c.mood);
   if(!cks.length){
-    el.innerHTML = '<div class="corr-wrap"><div class="corr-title">心情 ↔ 象限相關性</div>'
-      + '<div class="corr-hint">還沒有有感心情的打卡。在「今日打卡」選一個心情表情，就能開始比較「有行動」與「沒行動」的日子心情差異。</div></div>';
+    el.innerHTML = '<div class="corr-wrap"><div class="corr-title">' + t('corr.title') + '</div>'
+      + `<div class="corr-hint">${t('corr.none')}</div></div>`;
     return;
   }
   if(cks.length < 2){
-    el.innerHTML = '<div class="corr-wrap"><div class="corr-title">心情 ↔ 象限相關性</div>'
-      + '<div class="corr-hint">目前只有 1 天心情紀錄。至少記錄 2 天心情，就能看出「哪個象限的行動最能提振或拖累心情」。</div></div>';
+    el.innerHTML = '<div class="corr-wrap"><div class="corr-title">' + t('corr.title') + '</div>'
+      + `<div class="corr-hint">${t('corr.one')}</div></div>`;
     return;
   }
   // 子維度 → 象限
@@ -2479,35 +2861,35 @@ function renderMoodCorrelation(){
   });
   const valid = rows.filter(r => r.delta != null);
   if(!valid.length){
-    el.innerHTML = '<div class="corr-wrap"><div class="corr-title">心情 ↔ 象限相關性</div>'
-      + '<div class="corr-hint">還沒辦法計算：需要在有打卡心情的日子裡，至少有一天勾選了行動、也有沒勾選的日子，才能比較行動日 vs 非行動日的心情差異。</div></div>';
+    el.innerHTML = '<div class="corr-wrap"><div class="corr-title">' + t('corr.title') + '</div>'
+      + `<div class="corr-hint">${t('corr.cannot')}</div></div>`;
     return;
   }
   // 影響最大（正或負）排前面
   valid.sort((a,b) => Math.abs(b.delta) - Math.abs(a.delta));
   const top = valid[0];
   const defs = [
-    { name:'低', color:'#ef4444', emoji:'😢' },
-    { name:'偏低', color:'#f97316', emoji:'😔' },
-    { name:'中', color:'#eab308', emoji:'😐' },
-    { name:'高', color:'#22c55e', emoji:'🙂' },
-    { name:'很高', color:'#16a34a', emoji:'😄' },
+    { name: t('corr.mood1'), emoji:'😢' },
+    { name: t('corr.mood2'), emoji:'😔' },
+    { name: t('corr.mood3'), emoji:'😐' },
+    { name: t('corr.mood4'), emoji:'🙂' },
+    { name: t('corr.mood5'), emoji:'😄' },
   ];
   const moodTeX = (v) => defs[Math.max(0, Math.min(4, Math.round(v) - 1))].emoji + ' ' + v.toFixed(1);
   const verdict = (d) => {
-    if(d >= 0.5) return ['gap-ok', '↑ 行動日心情更好'];
-    if(d <= -0.5) return ['gap-one', '↓ 行動日心情較差'];
-    return ['gap-two', '≈ 影響不明顯'];
+    if(d >= 0.5) return ['gap-ok', t('corr.up')];
+    if(d <= -0.5) return ['gap-one', t('corr.down')];
+    return ['gap-two', t('corr.flat')];
   };
-  const adviceCls = top.delta >= 0.5 ? 'background:#ecfdf5;border-color:#a7f3d0;color:#047857' : (top.delta <= -0.5 ? '' : '');
+  const adviceCls = top.delta >= 0.5 ? 'background:#ecfdf5;border-color:#a7f3d0;color:#047857' : '';
   const advice = top.delta >= 0.5
-    ? `✅ 當你為 <b>${top.q.name}</b> 行動時，心情明顯更好（差 ${top.delta.toFixed(1)} 分）— 多安排一點這類行動能提振狀態。`
+    ? t('corr.adviceUp', { quad: top.q.name, d: '+' + top.delta.toFixed(1) })
     : (top.delta <= -0.5
-      ? `⚠️ 當你為 <b>${top.q.name}</b> 行動時，心情反而較差（差 ${top.delta.toFixed(1)} 分）— 也許方式太硬或消耗太大，試著減量或換方法。`
-      : '心情與行動的關聯目前還不明顯，繼續累積打卡紀錄會更準確。');
+      ? t('corr.adviceDown', { quad: top.q.name, d: top.delta.toFixed(1) })
+      : t('corr.adviceFlat'));
   el.innerHTML = `<div class="corr-wrap">
-    <div class="corr-title">心情 ↔ 象限相關性</div>
-    <div class="corr-hint">比較「有為該象限行動」與「沒有行動」的打卡日心情差異（越高代表該象限行動越能提振心情）。</div>
+    <div class="corr-title">${t('corr.title')}</div>
+    <div class="corr-hint">${t('corr.hint')}</div>
     ${valid.map(r => {
       const [cls, txt] = verdict(r.delta);
       const actW = Math.max(0, Math.min(100, (r.actAvg / 5) * 100));
@@ -2518,8 +2900,8 @@ function renderMoodCorrelation(){
           <span class="cr-verdict ${cls}">${r.delta >= 0 ? '+' : ''}${r.delta.toFixed(1)} · ${txt}</span>
         </div>
         <div class="cr-bars">
-          <div class="corr-mini"><span class="cm-label">行動日 ${r.actN}天</span><span class="cm-track"><span class="cm-fill" style="width:${actW}%;background:${r.q.color}"></span></span><span class="cm-val">${moodTeX(r.actAvg)}</span></div>
-          <div class="corr-mini"><span class="cm-label">其他 ${r.restN}天</span><span class="cm-track"><span class="cm-fill" style="width:${restW}%;background:#cbd5e1"></span></span><span class="cm-val">${moodTeX(r.restAvg)}</span></div>
+          <div class="corr-mini"><span class="cm-label">${t('corr.actDays', { n: r.actN })}</span><span class="cm-track"><span class="cm-fill" style="width:${actW}%;background:${r.q.color}"></span></span><span class="cm-val">${moodTeX(r.actAvg)}</span></div>
+          <div class="corr-mini"><span class="cm-label">${t('corr.otherDays', { n: r.restN })}</span><span class="cm-track"><span class="cm-fill" style="width:${restW}%;background:#cbd5e1"></span></span><span class="cm-val">${moodTeX(r.restAvg)}</span></div>
         </div>
       </div>`;
     }).join('')}
@@ -2587,12 +2969,12 @@ function renderSynergyPreview(){
   const nameOf = k => QUADRANTS.find(x => x.key === k);
   let html = '';
   if (active.length) {
-    html += active.map(s => `<div class="syn-hit">✨ 組合達成：<b>${s.name}</b>（${s.quads.map(q => nameOf(q).icon).join(' + ')}）+${s.xp} XP</div>`).join('');
+    html += active.map(s => `<div class="syn-hit">${t('syn.hit', { name: s.name, icons: s.quads.map(q => nameOf(q).icon).join(' + '), xp: s.xp })}</div>`).join('');
   }
   if (!active.length && missing.length) {
     const s = missing[0];
     const lack = s.quads.filter(q => !arr.includes(q)).map(q => nameOf(q).name);
-    html += `<div class="syn-miss">再勾一個「${lack.join(' / ')}」就組成 <b>${s.name}</b>（+${s.xp} XP）</div>`;
+    html += `<div class="syn-miss">${t('syn.miss', { lack: lack.join(' / '), name: s.name, xp: s.xp })}</div>`;
   }
   el.innerHTML = html;
 }
@@ -2607,22 +2989,22 @@ function renderSynergyReport(){
   const nameOf = k => QUADRANTS.find(x => x.key === k);
   const hitted = Object.keys(all.hit).sort((a, b) => all.hit[b] - all.hit[a]);
   el.innerHTML = `<div class="corr-wrap">
-    <div class="corr-title">🔗 跨象限策略組合</div>
-    <div class="corr-hint">同一天同時服務兩個象限，就觸發聯動加乘 XP。組合越多，越不容易「單邊失衡」。</div>
+    <div class="corr-title">${t('syn.title')}</div>
+    <div class="corr-hint">${t('syn.hint')}</div>
     <div class="syn-xp-row">
-      <div class="syn-xp"><div class="v">${all.total}</div><div class="k">累計 XP</div></div>
-      <div class="syn-xp"><div class="v" style="color:#0f766e">${week.xp}</div><div class="k">本週組合 XP</div></div>
-      <div class="syn-xp"><div class="v">${all.comboDays}</div><div class="k">組合打卡天數</div></div>
+      <div class="syn-xp"><div class="v">${all.total}</div><div class="k">${t('syn.totalXp')}</div></div>
+      <div class="syn-xp"><div class="v" style="color:#0f766e">${week.xp}</div><div class="k">${t('syn.weekXp')}</div></div>
+      <div class="syn-xp"><div class="v">${all.comboDays}</div><div class="k">${t('syn.comboDays')}</div></div>
     </div>
     ${hitted.length ? hitted.map(n => {
       const s = SYNERGIES.find(x => x.name === n);
       return `<div class="insight-row" style="background:transparent;padding:4px 0">
         <span class="k" style="width:110px">${s.quads.map(q => nameOf(q).icon).join('+')} ${n}</span>
         <span class="bar-wrap"><span class="bar" style="width:${Math.min(100, all.hit[n] / all.comboDays * 100)}%;background:#0f766e"></span></span>
-        <span style="width:52px;text-align:right;font-size:12px;color:#6b7280">${all.hit[n]} 次</span>
+        <span style="width:52px;text-align:right;font-size:12px;color:#6b7280">${t('syn.times', { n: all.hit[n] })}</span>
       </div>`;
-    }).join('') : '<div class="corr-hint" style="margin:0">還沒有組成任何組合。試著在同一天勾選兩個不同象限的標籤，例如「運動 + 冥想」。</div>'}
-    <div class="corr-hint" style="margin-top:8px;margin-bottom:0">💡 組合靈感：${SYNERGIES.slice(0, 3).map(s => `<b>${s.name}</b>（${s.hint}）`).join(' / ')}</div>
+    }).join('') : `<div class="corr-hint" style="margin:0">${t('syn.empty')}</div>`}
+    <div class="corr-hint" style="margin-top:8px;margin-bottom:0">${t('syn.inspiration')}${SYNERGIES.slice(0, 3).map(s => `<b>${s.name}</b>（${s.hint}）`).join(' / ')}</div>
   </div>`;
 }
 
@@ -2642,7 +3024,7 @@ function renderInsights(){
   const counts = {};
   recent.forEach(c => (c.subs || []).forEach(k => { counts[k] = (counts[k] || 0) + 1; }));
   if(!recent.length){
-    el.innerHTML = '<div class="review-empty" style="margin-top:14px">近 30 天還沒有打卡，洞察會在打卡後出現。</div>';
+    el.innerHTML = `<div class="review-empty" style="margin-top:14px">${t('insight.empty')}</div>`;
     return;
   }
   const maxCount = Math.max(1, ...Object.values(counts));
@@ -2658,19 +3040,19 @@ function renderInsights(){
   const cold = rows.slice().sort((a,b) => a.pressure - b.pressure).find(r => r.v <= 5);
 
   let advice = '';
-  if(hot.n > 0 && hot.v <= 5) advice = `⚠️ <b>${hot.sub.name}</b> 近 30 天行動了 ${hot.n} 次，但分數仍只有 ${hot.v} — 試試換方法鏈結或縮小實驗。`;
-  else if(cold) advice = `💡 <b>${cold.sub.name}</b> 分數偏低（${cold.v}）但幾乎沒有行動紀錄 — 這是下一步最值得推進的。`;
-  else advice = '✅ 行動與分數大致匹配，保持目前節奏。';
+  if(hot.n > 0 && hot.v <= 5) advice = t('insight.hot', { sub: hot.sub.name, n: hot.n, v: hot.v });
+  else if(cold) advice = t('insight.cold', { sub: cold.sub.name, v: cold.v });
+  else advice = t('insight.ok');
 
   el.innerHTML = `
-    <div style="font-size:13px;color:#6b7280;margin:16px 0 8px">行動 ↔ 分數（近 30 天）</div>
+    <div style="font-size:13px;color:#6b7280;margin:16px 0 8px">${t('insight.title')}</div>
     ${rows.filter(r => r.n > 0 || r.v <= 5).sort((a,b)=>b.n-a.n).slice(0,6).map(r => {
       const gapCls = r.n > 0 && r.v <= 4 ? 'gap-one' : (r.v <= 5 ? 'gap-two' : 'gap-ok');
       return `<div class="insight-row">
         <span style="min-width:78px;color:${r.q.color};font-weight:600">${r.sub.short}</span>
-        <span style="min-width:44px;color:#6b7280">${r.n} 次</span>
+        <span style="min-width:44px;color:#6b7280">${t('insight.times', { n: r.n })}</span>
         <span class="bar-wrap"><span class="bar" style="width:${r.n>0 ? Math.max(3, r.n / maxCount * 100).toFixed(0) : 0}%;background:${r.q.color}"></span></span>
-        <span style="min-width:30px;text-align:right" class="insight-gap ${gapCls}">${r.v}分</span>
+        <span style="min-width:30px;text-align:right" class="insight-gap ${gapCls}">${t('insight.points', { n: r.v })}</span>
       </div>`;
     }).join('')}
     <div class="insight" style="margin-top:10px;${advice.startsWith('✅') ? 'background:#ecfdf5;border-color:#a7f3d0;color:#047857' : ''}">${advice}</div>`;
@@ -2685,7 +3067,7 @@ function renderSnapshots(){
   const grid = document.getElementById('snapGrid');
   if (ass.length < 2) {
     fromSel.innerHTML = toSel.innerHTML = '';
-    grid.innerHTML = '<div class="review-empty">至少保存 2 次評分，才能看出進步。</div>';
+    grid.innerHTML = `<div class="review-empty">${t('snap.needTwo')}</div>`;
     return;
   }
   const opts = ass.map((a,i) => `<option value="${i}">${a.date} #${i+1}</option>`).join('');
@@ -2718,7 +3100,7 @@ function drawSnapshot(){
 function renderDiary(){
   const el = document.getElementById('diaryList');
   const all = db.getCheckins().slice().reverse();
-  if(!all.length){ el.innerHTML='<div style="color:#9ca3af;font-size:14px">尚無日記</div>'; return; }
+  if(!all.length){ el.innerHTML=`<div style="color:#9ca3af;font-size:14px">${t('diary.empty')}</div>`; return; }
   // 子維度 key → {name, color} 查表
   const subMap = {};
   QUADRANTS.forEach(q => q.subs.forEach(sub => { subMap[sub.key] = { name: sub.short, color: q.color }; }));
@@ -2742,14 +3124,14 @@ function renderDiary(){
   const filterBar = `
     <div class="diary-filters">
       <div class="df-chips">
-        <span class="df-chip ${f.mode==='all'?'active':''}" onclick="setDiaryFilter('all')">全部 ${all.length}</span>
-        <span class="df-chip ${f.mode==='entry'?'active':''}" onclick="setDiaryFilter('entry')">有寫日記</span>
+        <span class="df-chip ${f.mode==='all'?'active':''}" onclick="setDiaryFilter('all')">${t('diary.filterAll', { n: all.length })}</span>
+        <span class="df-chip ${f.mode==='entry'?'active':''}" onclick="setDiaryFilter('entry')">${t('diary.filterEntry')}</span>
         ${QUADRANTS.map(q => `<span class="df-chip ${f.mode==='quad'&&f.quad===q.key?'active':''}" style="--c:${q.color}" onclick="setDiaryFilter('quad','${q.key}')">${q.icon}</span>`).join('')}
       </div>
-      <input class="df-search" placeholder="搜尋日記 / 日期…" value="${escapeHtml(f.q || '')}" oninput="setDiaryQuery(this.value)">
+      <input class="df-search" placeholder="${t('diary.searchPh')}" value="${escapeHtml(f.q || '')}" oninput="setDiaryQuery(this.value)">
     </div>`;
   if (!list.length) {
-    el.innerHTML = filterBar + '<div style="color:#9ca3af;font-size:14px">沒有符合條件的紀錄</div>';
+    el.innerHTML = filterBar + `<div style="color:#9ca3af;font-size:14px">${t('diary.noMatch')}</div>`;
     return;
   }
   el.innerHTML = filterBar + shown.map(c=>{
@@ -2759,14 +3141,14 @@ function renderDiary(){
     // 當天達成的策略組合
     const syn = synergiesOf(c);
     return `<div class="diary-item">
-      <div class="date">${c.date} ${mood}${syn.length ? ` <span style="color:#0f766e;font-size:11px">🔗 ${syn.map(s=>s.name).join('、')} +${syn.reduce((a,s)=>a+s.xp,0)}XP</span>` : ''}</div>
-      <div class="text">${escapeHtml(c.entry || '(未填日記)')}</div>
+      <div class="date">${c.date} ${mood}${syn.length ? ` <span style="color:#0f766e;font-size:11px">${t('diary.syn', { names: syn.map(s=>s.name).join(' / '), xp: syn.reduce((a,s)=>a+s.xp,0) })}</span>` : ''}</div>
+      <div class="text">${escapeHtml(c.entry || t('diary.noEntry'))}</div>
       ${tagLine ? `<div style="font-size:11px;color:#9ca3af;margin-top:2px">${tagLine}</div>` : ''}
     </div>`;
   }).join('')
     + (list.length > shown.length
-      ? `<div class="diary-more" onclick="loadMoreDiary()">載入更多（還有 ${list.length - shown.length} 筆）▾</div>`
-      : `<div class="diary-count">共 ${list.length} 筆${f.mode!=='all'||f.q?'（篩選後）':''}</div>`);
+      ? `<div class="diary-more" onclick="loadMoreDiary()">${t('diary.more', { n: list.length - shown.length })}</div>`
+      : `<div class="diary-count">${f.mode!=='all'||f.q ? t('diary.countFiltered', { n: list.length }) : t('diary.count', { n: list.length })}</div>`);
 }
 
 // 日記篩選 / 分頁狀態
@@ -2797,8 +3179,8 @@ function currentStreak(){
   return streakInfo().streak;
 }
 function tierChip(def){
-  const t = TIERS[def.tier] || TIERS.copper;
-  return `<span class="tier tier-${def.tier}">${t.name}</span>`;
+  const tier = TIERS[def.tier] || TIERS.copper;
+  return `<span class="tier tier-${def.tier}">${tier.name}</span>`;
 }
 function renderBadges(){
   const el = document.getElementById('badgeList');
@@ -2832,7 +3214,7 @@ function renderBadges(){
       const on = !!badges[d.code];
       const pr = on ? null : badgeProgress(d, prog.stats);
       const prTxt = pr ? `　${Math.min(pr.cur, pr.goal)}/${pr.goal}` : '';
-      return `<div class="badge b-${d.tier} ${on ? 'unlocked' : ''}" title="${escapeHtml(d.desc)}${on ? ' · ' + badges[d.code] + ' 解鎖' : ''}">
+      return `<div class="badge b-${d.tier} ${on ? 'unlocked' : ''}" title="${escapeHtml(d.desc)}${on ? ' · ' + t('badge.toastDate', { date: badges[d.code] }) : ''}">
         <div class="ico">${d.ico}</div>
         <div class="nm">${escapeHtml(d.name)}</div>
         <div class="req">${on ? badges[d.code] : tierChip(d) + prTxt}</div>
@@ -2881,7 +3263,7 @@ function flushBadgeToast(){
   const code = badgeToastQueue[0];
   const d = badgeDef(code);
   if(!d){ badgeToastQueue.shift(); flushBadgeToast(); return; }
-  const t = TIERS[d.tier] || TIERS.copper;
+  const tier = TIERS[d.tier] || TIERS.copper;
   let mask = document.getElementById('badgeMask');
   if(!mask){
     mask = document.createElement('div');
@@ -2893,17 +3275,16 @@ function flushBadgeToast(){
   }
   mask.innerHTML = `<div class="modal badge-modal">
     <div class="badge-modal-body">
-      <div class="bm-kicker">🏅 解鎖新徽章</div>
+      <div class="bm-kicker">${t('badge.toastKicker')}</div>
       <div class="bm-ico">${d.ico}</div>
-      <div class="bm-tier" style="background:${t.bg};color:${t.color}">${t.name}級</div>
+      <div class="bm-tier" style="background:${tier.bg};color:${tier.color}">${tier.name}</div>
       <div class="bm-name">${escapeHtml(d.name)}</div>
       <div class="bm-desc">${escapeHtml(d.desc)}</div>
-      <div class="bm-left">${badgeToastQueue.length - 1 ? `還有 ${badgeToastQueue.length - 1} 枚待揭曉` : ''}</div>
-      <button class="btn btn-primary" onclick="nextBadgeToast()">繼續</button>
+      <div class="bm-left">${badgeToastQueue.length - 1 ? t('badge.toastMore', { n: badgeToastQueue.length - 1 }) : ''}</div>
+      <button class="btn btn-primary" onclick="nextBadgeToast()">${t('btn.continue')}</button>
     </div>
   </div>`;
   mask.classList.add('open');
-  try { log(`🏅 解鎖徽章：${d.name}`); } catch(e){}
 }
 function nextBadgeToast(){
   badgeToastQueue.shift();
@@ -2936,10 +3317,10 @@ function shareCard(){
   g.textAlign = 'center';
   g.fillStyle = '#0f766e';
   g.font = '700 52px "Segoe UI", "Noto Sans TC", sans-serif';
-  g.fillText('生命遊戲框架', W/2, 100);
+  g.fillText(t('share.cardTitle'), W/2, 100);
   g.fillStyle = muted;
   g.font = '400 26px "Segoe UI", "Noto Sans TC", sans-serif';
-  g.fillText('Life Game Framework · HUMAN 3.0', W/2, 142);
+  g.fillText(t('app.tagline'), W/2, 142);
 
   // 願景
   const vision = db.getVision().trim();
@@ -3037,10 +3418,10 @@ function shareCard(){
   g.textAlign = 'center';
   g.fillStyle = fg;
   g.font = '700 30px "Segoe UI", "Noto Sans TC", sans-serif';
-  g.fillText(`最需突破：${lowQ.icon} ${lowQ.name}（${scoreOf(lowQ)} 分）`, W/2, 1220);
+  g.fillText(t('share.lowest', { icon: lowQ.icon, name: lowQ.name, score: scoreOf(lowQ) }), W/2, 1220);
   g.fillStyle = muted;
   g.font = '400 22px "Segoe UI", "Noto Sans TC", sans-serif';
-  g.fillText(new Date().toLocaleDateString('zh-TW'), W/2, 1300);
+  g.fillText(new Intl.DateTimeFormat(LANG === 'zh-Hant' ? 'zh-TW' : 'en-US', { dateStyle: 'long' }).format(new Date()), W/2, 1300);
 
   const dataUrl = c.toDataURL('image/png');
   showSharePreview(dataUrl);
@@ -3078,12 +3459,12 @@ function showSharePreview(dataUrl){
     mask.className = 'modal-mask';
     mask.onclick = (e)=>{ if(e.target===mask) mask.classList.remove('open'); };
     mask.innerHTML = `<div class="modal" style="max-width:520px">
-      <div class="modal-head"><span class="modal-title">分享預覽</span><span class="modal-close" onclick="document.getElementById('shareMask').classList.remove('open')">✕</span></div>
+      <div class="modal-head"><span class="modal-title">${t('share.preview')}</span><span class="modal-close" onclick="document.getElementById('shareMask').classList.remove('open')">✕</span></div>
       <div class="modal-body" style="text-align:center">
-        <img id="shareImg" alt="分享卡片" style="width:100%;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.2)">
-        <button class="btn btn-primary" style="margin-top:14px" onclick="downloadShare()">下載圖片</button>
-        <button class="btn btn-secondary" id="shareNativeBtn" style="display:none" onclick="shareNative()">分享到…</button>
-        <div style="font-size:12px;color:#94a3b8;margin-top:8px">手機可長按圖片儲存，或按「分享到…」</div>
+        <img id="shareImg" alt="${t('share.imgAlt')}" style="width:100%;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.2)">
+        <button class="btn btn-primary" style="margin-top:14px" onclick="downloadShare()">${t('btn.download')}</button>
+        <button class="btn btn-secondary" id="shareNativeBtn" style="display:none" onclick="shareNative()">${t('btn.shareTo')}</button>
+        <div style="font-size:12px;color:#94a3b8;margin-top:8px">${t('share.hint')}</div>
       </div>
     </div>`;
     document.body.appendChild(mask);
@@ -3098,19 +3479,19 @@ function downloadShare(){
   const img = document.getElementById('shareImg');
   const a = document.createElement('a');
   a.href = img.src;
-  a.download = `生命遊戲-${today()}.png`;
+  a.download = t('share.filename', { date: today() });
   a.click();
-  log('✅ 圖片已下載');
+  log(t('log.imgDownloaded'));
 }
 async function shareNative(){
   try{
     const img = document.getElementById('shareImg');
     const blob = await (await fetch(img.src)).blob();
-    const file = new File([blob], `生命遊戲-${today()}.png`, { type:'image/png' });
+    const file = new File([blob], t('share.filename', { date: today() }), { type:'image/png' });
     if(navigator.canShare && navigator.canShare({ files:[file] })){
-      await navigator.share({ files:[file], title:'生命遊戲框架', text:'我的 HUMAN 3.0 象限' });
+      await navigator.share({ files:[file], title:t('share.title'), text:t('share.text') });
     } else { downloadShare(); }
-  }catch(e){ log('分享取消或不受支援'); }
+  }catch(e){ log(t('log.shareCanceled')); }
 }
 
 // ============ 資料備份：匯出 / 匯入 ============
@@ -3123,7 +3504,7 @@ function exportData(){
   a.download = `life-game-backup-${today()}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  log('✅ 已匯出備份');
+  log(t('log.exported'));
 }
 
 // ============ 自動備份（IndexedDB） ============
@@ -3226,7 +3607,7 @@ function renderBackupStatus(){
   if(!lastAutoBackupTs){ el.textContent = ''; return; }
   const d = new Date(lastAutoBackupTs);
   const p = n => String(n).padStart(2, '0');
-  el.textContent = `已自動備份：${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  el.textContent = t('backup.status', { when: `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}` });
 }
 
 async function openBackupList(){
@@ -3239,29 +3620,29 @@ async function openBackupList(){
     document.body.appendChild(mask);
   }
   mask.innerHTML = `<div class="modal" style="max-width:520px">
-    <div class="modal-head"><span class="modal-title">自動備份快照</span><span class="modal-close" onclick="document.getElementById('backupMask').classList.remove('open')">✕</span></div>
-    <div class="modal-body" id="backupModalBody"><div style="font-size:13px;color:#9ca3af">載入中…</div></div>
+    <div class="modal-head"><span class="modal-title">${t('backup.modalTitle')}</span><span class="modal-close" onclick="document.getElementById('backupMask').classList.remove('open')">✕</span></div>
+    <div class="modal-body" id="backupModalBody"><div style="font-size:13px;color:#9ca3af">${t('backup.loading')}</div></div>
   </div>`;
   mask.classList.add('open');
   let list = [];
   try { list = await listAutoBackups(); }
-  catch(e){ document.getElementById('backupModalBody').innerHTML = '<div style="font-size:13px;color:#b45309">此瀏覽器不支援 IndexedDB，無法自動備份。</div>'; return; }
+  catch(e){ document.getElementById('backupModalBody').innerHTML = `<div style="font-size:13px;color:#b45309">${t('backup.unsupported')}</div>`; return; }
   const body = document.getElementById('backupModalBody');
-  if(!list.length){ body.innerHTML = '<div style="font-size:13px;color:#9ca3af">還沒有自動備份。保存一次評分或打卡後會自動建立。</div>'; return; }
-  body.innerHTML = `<div class="corr-hint" style="margin-bottom:10px">最近 ${list.length} 份（最多保留 ${AUTOBACKUP_MAX} 份）。還原會覆蓋目前資料，並先自動下載一份目前資料。</div>`
+  if(!list.length){ body.innerHTML = `<div style="font-size:13px;color:#9ca3af">${t('backup.empty')}</div>`; return; }
+  body.innerHTML = `<div class="corr-hint" style="margin-bottom:10px">${t('backup.listHint', { n: list.length, max: AUTOBACKUP_MAX })}</div>`
     + list.map(b => {
       const d = new Date(b.ts);
       const p = n => String(n).padStart(2, '0');
       const when = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
       const dt = b.data || {};
-      const stat = `${(dt.checkins||[]).length} 打卡 · ${(dt.assessments||[]).length} 評分 · ${(dt.issues||[]).length} 問題`;
+      const stat = t('backup.stat', { c: (dt.checkins||[]).length, a: (dt.assessments||[]).length, i: (dt.issues||[]).length });
       return `<div class="habit-row" style="cursor:default">
         <div style="flex:1;min-width:0">
           <div style="font-size:13px;font-weight:600">${when}</div>
           <div style="font-size:11px;color:#9ca3af">${stat}</div>
         </div>
-        <span class="verdict-btn" onclick="restoreAutoBackup(${b.ts})">還原</span>
-        <span class="verdict-btn" onclick="downloadAutoBackup(${b.ts})">下載</span>
+        <span class="verdict-btn" onclick="restoreAutoBackup(${b.ts})">${t('backup.restore')}</span>
+        <span class="verdict-btn" onclick="downloadAutoBackup(${b.ts})">${t('backup.download')}</span>
       </div>`;
     }).join('');
 }
@@ -3277,14 +3658,14 @@ async function downloadAutoBackup(ts){
   a.download = `life-game-autobackup-${new Date(ts).toISOString().slice(0,19).replace(/[:T]/g,'-')}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  log('✅ 已下載該份備份');
+  log(t('log.autoBackupDownloaded'));
 }
 
 async function restoreAutoBackup(ts){
   const list = await listAutoBackups();
   const snap = list.find(b => b.ts === ts);
   if(!snap) return;
-  if(!window.confirm('還原會覆蓋目前資料（會先自動下載一份目前資料作為保險）。確定要還原嗎？')) return;
+  if(!window.confirm(t('log.restoreConfirm'))) return;
   try { exportData(); } catch(e){}
   try {
     db.importAll(snap.data);
@@ -3292,8 +3673,8 @@ async function restoreAutoBackup(ts){
     reloadAppState();
     renderPillarGoals();
     document.getElementById('backupMask')?.classList.remove('open');
-    log('✅ 已還原自動備份');
-  } catch(e){ log('❌ 還原失敗'); }
+    log(t('log.restored'));
+  } catch(e){ log(t('log.restoreFailed')); }
 }
 // 子維度 key 合法集合（匯入驗證用）
 function isValidSubKey(k){ return QUADRANTS.some(q => q.subs.some(s => s.key === k)); }
@@ -3347,17 +3728,16 @@ function importData(input){
   reader.onload = () => {
     let data;
     try { data = JSON.parse(reader.result); }
-    catch(e){ log('❌ 檔案不是有效的 JSON'); return; }
+    catch(e){ log(t('log.badJson')); return; }
     const result = validateBackup(data);
     if(!result.ok){ log('❌ ' + result.error); return; }
     // 覆蓋前二次確認，並先自動匯出目前資料作為保險
-    const msg = '匯入將覆蓋目前的全部資料。\n建議先備份，確定要匯入嗎？\n（按「確定」會先自動下載目前資料的備份）';
-    if(!window.confirm(msg)){ log('已取消匯入'); return; }
+    if(!window.confirm(t('log.importConfirm'))){ log(t('log.importCanceled')); return; }
     try { exportData(); } catch(e){ /* 備份失敗不阻斷匯入 */ }
     try { db.importAll(result.data); }
-    catch(e){ log('❌ 匯入失敗（資料可能過大或損壞）'); return; }
+    catch(e){ log(t('log.importFailed')); return; }
     reloadAppState();
-    log('✅ 已匯入備份（已先自動備份原資料）');
+    log(t('log.imported'));
   };
   reader.readAsText(file);
   input.value = '';
@@ -3374,19 +3754,18 @@ function renderLegacyImport(){
   btn.style.display = show ? '' : 'none';
   if(!show){ note.textContent = ''; return; }
   const cks = (() => { try { return JSON.parse(localStorage.getItem('checkins') || '[]').length; } catch(e){ return 0; } })();
-  note.innerHTML = `偵測到 v1 版本的舊資料（約 ${cks} 筆打卡）。匯入只是「複製」到 v2，v1 原資料不會被刪，可以隨時回去用。`
-    + ` <span style="color:#b45309;font-weight:600;cursor:pointer;text-decoration:underline" onclick="dismissLegacyImport()">不用了</span>`;
+  note.innerHTML = t('legacy.detected', { n: cks })
+    + ` <span style="color:#b45309;font-weight:600;cursor:pointer;text-decoration:underline" onclick="dismissLegacyImport()">${t('legacy.decline')}</span>`;
 }
 function importLegacyData(){
-  const msg = '將把 v1 的舊資料複製到 v2。\nv1 原本的資料不會被刪除，雙邊可以各自繼續使用。\n確定要匯入嗎？';
-  if(!window.confirm(msg)){ log('已取消匯入舊資料'); return; }
+  if(!window.confirm(t('log.legacyConfirm'))){ log(t('log.legacyCanceled')); return; }
   try { db.importLegacy(); }
-  catch(e){ log('❌ 舊資料匯入失敗'); return; }
+  catch(e){ log(t('log.legacyFailed')); return; }
   // 啟動時 migrateStorage 已跑過，這裡要再跑一次讓搬過來的舊版本資料升級
   migrateStorage();
   reloadAppState();
   renderPillarGoals();
-  log('✅ 已匯入 v1 舊資料（v1 原始資料仍在）');
+  log(t('log.legacyImported'));
 }
 function dismissLegacyImport(){
   db.set(LEGACY_DISMISS_KEY, true);
@@ -3410,20 +3789,20 @@ function dismissLegacyImport(){
       function renderIssues(){
         const el = document.getElementById('issueList');
         const list = db.getIssues();
-        if(list.length === 0){ el.innerHTML = '<div class="issue-empty">還沒有問題。先寫下一個你正想解決的問題吧。</div>'; renderTimeline(); return; }
+        if(list.length === 0){ el.innerHTML = `<div class="issue-empty">${t('issue.empty')}</div>`; renderTimeline(); return; }
         el.innerHTML = list.map(it => {
           const q = QUADRANTS.find(x => x.key === it.quad);
-          const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊切換象限">${q.icon} ${q.short}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="點擊指定象限">未分類</span> `;
+          const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="${t('issue.switchQuad')}">${q.icon} ${q.short}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="${t('issue.assignQuad')}">${t('issue.uncategorized')}</span> `;
           const expCount = (it.experiments || []).length;
-          const expTag = expCount ? ` · 🧪 ${expCount} 支實驗` : '';
+          const expTag = expCount ? t('issue.expCount', { n: expCount }) : '';
           return `
           <div class="issue-item ${it.done ? 'done' : ''}" onclick="openIssueModal(${it.id})">
             <div class="issue-check" onclick="event.stopPropagation();toggleIssue(${it.id})">${it.done ? '✓' : ''}</div>
             <div class="issue-main">
               <div class="issue-q">${escapeHtml(it.text)}</div>
-              <div class="issue-meta">${badge}建立於 ${it.created}${it.done ? ' · 已解決' : ''}${expTag}</div>
+              <div class="issue-meta">${badge}${t('issue.createdAt', { date: it.created })}${it.done ? ' · ' + t('issue.resolved') : ''}${expTag}</div>
             </div>
-            <span class="issue-del" title="刪除" onclick="event.stopPropagation();deleteIssue(${it.id})">✕</span>
+            <span class="issue-del" title="${t('issue.delete')}" onclick="event.stopPropagation();deleteIssue(${it.id})">✕</span>
           </div>`;
         }).join('');
         renderTimeline();
@@ -3441,24 +3820,24 @@ function dismissLegacyImport(){
           const q = QUADRANTS.find(x => x.key === it.quad);
           const color = q ? q.color : '#94a3b8';
           events.push({ date: it.created, kind: 'issue', color, quad: q, issueId: it.id,
-            title: it.text, sub: it.done ? '已解決' : '進行中' + ((it.experiments||[]).length ? ` · 🧪 ${it.experiments.length} 支實驗` : '') });
+            title: it.text, sub: it.done ? t('tl.resolved') : t('tl.inProgress') + ((it.experiments||[]).length ? t('tl.expCount', { n: it.experiments.length }) : '') });
           (it.experiments || []).forEach(e => {
-            const vmap = { effective:'✅ 有效', ineffective:'❌ 無效', pending:'⏳ 待觀察' };
+            const vmap = { effective: '✅ ' + t('exp.verdictEffective'), ineffective: '❌ ' + t('exp.verdictIneffective'), pending: '⏳ ' + t('exp.verdictPending') };
             events.push({ date: e.date, kind: 'exp', color, quad: q, issueId: it.id,
-              title: e.hypothesis || e.steps || '（實驗）',
-              sub: (vmap[e.verdict] ? vmap[e.verdict] + ' · ' : '') + '來自問題：' + it.text });
+              title: e.hypothesis || e.steps || t('tl.expPlaceholder'),
+              sub: (vmap[e.verdict] ? vmap[e.verdict] + ' · ' : '') + t('tl.fromIssue', { q: it.text }) });
           });
         });
         habits.forEach(h => {
           if(!h.fromIssue) return;
           const q = QUADRANTS.find(x => x.key === h.quad);
           events.push({ date: h.created, kind: 'learn', color: q ? q.color : '#94a3b8', quad: q, issueId: null,
-            title: h.text, sub: '習慣 · 源自問題：' + h.fromIssue });
+            title: h.text, sub: t('tl.habitFrom', { q: h.fromIssue }) });
         });
-        if(events.length === 0){ el.innerHTML = '<div class="tl-empty">還沒有紀錄。新增問題、記錄實驗後，這裡會自動串起你的「問題 → 實驗 → 學習」歷程。</div>'; return; }
+        if(events.length === 0){ el.innerHTML = `<div class="tl-empty">${t('tl.empty')}</div>`; return; }
         // 新 → 舊
         events.sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
-        const KIND = { issue:['tl-k-issue','❓ 問題'], exp:['tl-k-exp','🧪 實驗'], learn:['tl-k-learn','🌱 學習'] };
+        const KIND = { issue:['tl-k-issue', t('tl.kIssue')], exp:['tl-k-exp', t('tl.kExp')], learn:['tl-k-learn', t('tl.kLearn')] };
         let html = '';
         let curDate = null;
         events.forEach(ev => {
@@ -3501,13 +3880,13 @@ function dismissLegacyImport(){
         const info = ageInfo();
         const name = (p.name || '').trim();
         if(!name && !info){
-          hello.textContent = '👋 在「我的資料」填入名字與生日，開啟你的人生儀表板';
+          hello.textContent = t('header.helloEmpty');
           bar.classList.add('lifebar-hide');
           return;
         }
         const parts = [];
-        parts.push(name ? `Hi, ${escapeHtml(name)}` : 'Hi');
-        if(info) parts.push(`${info.age} 歲 · 人生進度 <span class="pct">${Math.floor(info.pct)}%</span>`);
+        parts.push(name ? t('header.hiName', { name: escapeHtml(name) }) : t('header.hi'));
+        if(info) parts.push(t('header.agePct', { age: info.age, pct: Math.floor(info.pct) }));
         hello.innerHTML = parts.join(' · ');
         const missionEl = document.getElementById('headerMission');
         if(missionEl){
@@ -3518,7 +3897,7 @@ function dismissLegacyImport(){
         if(info){
           bar.classList.remove('lifebar-hide');
           bar.innerHTML = `<i style="width:${info.pct.toFixed(1)}%"></i>`;
-          bar.title = `已度過 ${info.years.toFixed(1)} 年 / 以 ${lifeExpectancy()} 年計`;
+          bar.title = t('header.lifebarTitle', { y: info.years.toFixed(1), e: lifeExpectancy() });
         } else {
           bar.classList.add('lifebar-hide');
         }
@@ -3536,10 +3915,10 @@ function dismissLegacyImport(){
         const note = document.getElementById('profNote');
         if(!note) return;
         const info = ageInfo();
-        if(info) note.textContent = `已走過 ${info.years.toFixed(1)} 年人生（約 ${Math.round(info.years * 365.25)} 天），還有 ${Math.max(0, lifeExpectancy() - info.age)} 年可以好好活（以 ${lifeExpectancy()} 年計）。`;
-        else if(!p.birth) note.textContent = '填入生日後，標題會顯示你的年齡與人生進度。';
-        else if(isNaN(new Date(p.birth + 'T00:00:00').getTime())) note.textContent = '生日日期無法解析，請重新選擇。';
-        else note.textContent = '生日不能晚於今天，請重新選擇。';
+        if(info) note.textContent = t('profileNote.done', { y: info.years.toFixed(1), d: Math.round(info.years * 365.25), left: Math.max(0, lifeExpectancy() - info.age), e: lifeExpectancy() });
+        else if(!p.birth) note.textContent = t('profileNote.needBirth');
+        else if(isNaN(new Date(p.birth + 'T00:00:00').getTime())) note.textContent = t('profileNote.badDate');
+        else note.textContent = t('profileNote.futureDate');
       }
       function initProfile(){
         const p = getProfile();
@@ -3573,11 +3952,11 @@ function dismissLegacyImport(){
         // 分數變化歷程
         const histHtml = hist.length
           ? `<div class="entry-list">${hist.slice().reverse().map(h => `<div class="entry-row"><span class="ed">${h.date}</span><span class="es" style="color:${q.color}">${h.val}</span></div>`).join('')}</div>`
-          : '<div class="subdetail-empty">還沒有評分紀錄，先到「四象限評分」保存一次。</div>';
+          : `<div class="subdetail-empty">${t('subdetail.emptyScore')}</div>`;
         // 行動日歷程
         const actHtml = actionDays.length
-          ? `<div class="entry-list">${actionDays.map(d => `<div class="entry-row"><span class="ed">${d}</span><span class="es" style="color:${q.color}">有行動</span></div>`).join('')}</div>`
-          : '<div class="subdetail-empty">還沒有為此子維度打過卡。</div>';
+          ? `<div class="entry-list">${actionDays.map(d => `<div class="entry-row"><span class="ed">${d}</span><span class="es" style="color:${q.color}">${t('subdetail.acted')}</span></div>`).join('')}</div>`
+          : `<div class="subdetail-empty">${t('subdetail.emptyAction')}</div>`;
         // 相關徽章（依子維度所屬象限）
         const got = db.getBadges();
         const rel = BADGE_DEFS.filter(d =>
@@ -3585,30 +3964,32 @@ function dismissLegacyImport(){
         const chips = rel.length ? rel.map(d => {
           const on = !!got[d.code];
           return `<span class="chip badge-mini ${on ? 'on b-' + d.tier : ''}" title="${escapeHtml(d.desc)}"
-            onclick="closeSubDetail();openBadgeWall()">${d.ico} ${escapeHtml(d.name)} ${tierChip(d)}${on ? '' : ' · 未解鎖'}</span>`;
-        }).join('') : '<span class="subdetail-empty">此子維度尚無專屬徽章</span>';
+            onclick="closeSubDetail();openBadgeWall()">${d.ico} ${escapeHtml(d.name)} ${tierChip(d)}${on ? '' : ' · ' + t('subdetail.locked')}</span>`;
+        }).join('') : `<span class="subdetail-empty">${t('subdetail.noBadge')}</span>`;
         // 相關習慣
         const relHabits = db.getHabits().filter(h => h.sub === subKey || (h.quad === quadKey && !h.sub));
         const habitHtml = relHabits.length
-          ? relHabits.map(h => `<div class="entry-row"><span class="ed">${escapeHtml(h.text)}</span><span class="es" style="color:${h.active?q.color:'#9ca3af'}">${h.active?'啟用中':'已停用'}</span></div>`).join('')
-          : '<div class="subdetail-empty">尚無關聯習慣</div>';
-        const goalTxt = goal ? `近 30 天 ${recentActionCount(subKey)} / ${goal} 次${recentActionCount(subKey) >= goal ? ' ✅ 已達標' : ''}` : '未設定目標';
+          ? relHabits.map(h => `<div class="entry-row"><span class="ed">${escapeHtml(h.text)}</span><span class="es" style="color:${h.active?q.color:'#9ca3af'}">${h.active?t('subdetail.active'):t('subdetail.inactive')}</span></div>`).join('')
+          : `<div class="subdetail-empty">${t('subdetail.noHabit')}</div>`;
+        const goalTxt = goal
+          ? t(recentActionCount(subKey) >= goal ? 'subdetail.goalReached' : 'subdetail.goalLine', { n: recentActionCount(subKey), goal })
+          : t('subdetail.noGoal');
         document.getElementById('subModalBody').innerHTML = `
           <div style="display:flex;gap:16px;margin-bottom:6px">
-            <div><div class="subdetail-sec" style="margin:0">目前分數</div><div style="font-size:30px;font-weight:800;color:${q.color}">${val}</div></div>
-            <div><div class="subdetail-sec" style="margin:0">行動日</div><div style="font-size:30px;font-weight:800;color:${q.color}">${actions.size}</div></div>
-            <div><div class="subdetail-sec" style="margin:0">評分次數</div><div style="font-size:30px;font-weight:800;color:${q.color}">${hist.length}</div></div>
+            <div><div class="subdetail-sec" style="margin:0">${t('subdetail.curScore')}</div><div style="font-size:30px;font-weight:800;color:${q.color}">${val}</div></div>
+            <div><div class="subdetail-sec" style="margin:0">${t('subdetail.actionDays')}</div><div style="font-size:30px;font-weight:800;color:${q.color}">${actions.size}</div></div>
+            <div><div class="subdetail-sec" style="margin:0">${t('subdetail.scoreCount')}</div><div style="font-size:30px;font-weight:800;color:${q.color}">${hist.length}</div></div>
           </div>
           <div class="chip-row" style="margin-bottom:6px">
             <span class="chip">🎯 ${goalTxt}</span>
           </div>
-          <div class="subdetail-sec">📈 分數變化（新 → 舊）</div>
+          <div class="subdetail-sec">${t('subdetail.scoreHist')}</div>
           ${histHtml}
-          <div class="subdetail-sec">📅 行動日（新 → 舊）</div>
+          <div class="subdetail-sec">${t('subdetail.actionHist')}</div>
           ${actHtml}
-          <div class="subdetail-sec">🏅 相關徽章</div>
+          <div class="subdetail-sec">${t('subdetail.badges')}</div>
           <div class="chip-row">${chips}</div>
-          <div class="subdetail-sec">🔁 相關習慣</div>
+          <div class="subdetail-sec">${t('subdetail.habits')}</div>
           ${habitHtml}`;
         document.getElementById('subModal').classList.add('open');
       }
@@ -3632,57 +4013,57 @@ function dismissLegacyImport(){
         document.getElementById('modalTitle').textContent = it.text;
         const exps = it.experiments || [];
         const VERDICTS = [
-          { k:'effective', ico:'✅', label:'有效' },
-          { k:'ineffective', ico:'❌', label:'無效' },
-          { k:'pending', ico:'⏳', label:'待觀察' },
+          { k:'effective', ico:'✅', label: t('exp.verdictEffective') },
+          { k:'ineffective', ico:'❌', label: t('exp.verdictIneffective') },
+          { k:'pending', ico:'⏳', label: t('exp.verdictPending') },
         ];
         const nEff = exps.filter(e => e.verdict === 'effective').length;
         const nIneff = exps.filter(e => e.verdict === 'ineffective').length;
-        const statLine = exps.length ? `<div class="issue-meta" style="margin-bottom:10px">共 ${exps.length} 支實驗 · 有效 ${nEff} · 無效 ${nIneff}</div>` : '';
+        const statLine = exps.length ? `<div class="issue-meta" style="margin-bottom:10px">${t('exp.stat', { n: exps.length, e: nEff, i: nIneff })}</div>` : '';
         const verdictLabel = (v) => (VERDICTS.find(x => x.k === v) || {}).label || '';
         const expHtml = exps.length
           ? exps.map(e => {
               const sec = (label, val) => val ? `<div class="exp-sec"><b>${label}</b><span>${escapeHtml(val)}</span></div>` : '';
               const vBtns = VERDICTS.map(v => `<span class="verdict-btn ${e.verdict === v.k ? 'active-' + v.k : ''}" onclick="setVerdict(${it.id},${e.id},'${v.k}')">${v.ico} ${v.label}</span>`).join('');
               const toHabit = e.verdict === 'effective' && e.steps
-                ? `<span class="exp-tohabit ${e.habitId ? 'done' : ''}" onclick="${e.habitId ? '' : `makeHabit(${it.id},${e.id})`}">${e.habitId ? '✓ 已加入習慣清單' : '➕ 轉為習慣'}</span>`
+                ? `<span class="exp-tohabit ${e.habitId ? 'done' : ''}" onclick="${e.habitId ? '' : `makeHabit(${it.id},${e.id})`}">${e.habitId ? t('exp.habitDone') : t('exp.makeHabit')}</span>`
                 : '';
               return `<div class="exp-card">
-                <div class="exp-date"><span>${e.date}${e.verdict ? ` · <span style="color:#475569;font-weight:700">${verdictLabel(e.verdict)}</span>` : ''}</span><span class="exp-del" onclick="deleteExperiment(${it.id},${e.id})" title="刪除">✕</span></div>
-                ${sec('假設', e.hypothesis)}${sec('步驟', e.steps)}${sec('結果', e.result)}${sec('結論', e.conclusion)}
-                <div class="verdict-row"><span class="vhint">結論：</span>${vBtns}</div>
+                <div class="exp-date"><span>${e.date}${e.verdict ? ` · <span style="color:#475569;font-weight:700">${verdictLabel(e.verdict)}</span>` : ''}</span><span class="exp-del" onclick="deleteExperiment(${it.id},${e.id})" title="${t('issue.delete')}">✕</span></div>
+                ${sec(t('exp.hypothesis'), e.hypothesis)}${sec(t('exp.steps'), e.steps)}${sec(t('exp.result'), e.result)}${sec(t('exp.conclusion'), e.conclusion)}
+                <div class="verdict-row"><span class="vhint">${t('exp.verdictHint')}</span>${vBtns}</div>
                 ${toHabit}
               </div>`;
             }).join('')
-          : '<div class="exp-empty">還沒有實驗紀錄。用下面的表單記下你的假設 → 步驟 → 結果 → 結論。</div>';
+          : `<div class="exp-empty">${t('exp.empty')}</div>`;
         document.getElementById('modalBody').innerHTML = `
-          <div class="modal-quad">${q ? `<span class="issue-quad-badge" style="background:${q.color}">${q.icon} ${q.name}</span>` : '<span class="issue-quad-badge" style="background:#cbd5e1">未分類</span>'}${it.done ? ' <span style="color:#16a34a;font-weight:700;font-size:12px">已解決</span>' : ''}</div>
+          <div class="modal-quad">${q ? `<span class="issue-quad-badge" style="background:${q.color}">${q.icon} ${q.name}</span>` : `<span class="issue-quad-badge" style="background:#cbd5e1">${t('issue.uncategorized')}</span>`}${it.done ? ` <span style="color:#16a34a;font-weight:700;font-size:12px">${t('issue.resolved')}</span>` : ''}</div>
           ${statLine}
           <div class="exp-form">
-            <h4>新增實驗紀錄</h4>
-            <div class="exp-field"><label>假設（我認為原因是…）</label><textarea id="expHypo" rows="2" placeholder="例：早睡 30 分鐘會讓我早上更有精神"></textarea></div>
-            <div class="exp-field"><label>實驗步驟（我做了什麼）</label><textarea id="expSteps" rows="2" placeholder="例：連續 5 天 23:00 前上床"></textarea></div>
-            <div class="exp-field"><label>結果（我觀察到什麼）</label><textarea id="expResult" rows="2" placeholder="例：起床時間提早 40 分鐘，白天精神變好"></textarea></div>
-            <div class="exp-field"><label>結論（學到什麼／下一步）</label><textarea id="expConcl" rows="2" placeholder="例：有效，繼續保持；下一步加入睡前不看手機"></textarea></div>
-            <button class="btn btn-primary" style="margin-top:6px" onclick="saveExperiment(${it.id})">記錄這支實驗</button>
+            <h4>${t('exp.formTitle')}</h4>
+            <div class="exp-field"><label>${t('exp.hypoLabel')}</label><textarea id="expHypo" rows="2" placeholder="${t('exp.hypoPh')}"></textarea></div>
+            <div class="exp-field"><label>${t('exp.stepsLabel')}</label><textarea id="expSteps" rows="2" placeholder="${t('exp.stepsPh')}"></textarea></div>
+            <div class="exp-field"><label>${t('exp.resultLabel')}</label><textarea id="expResult" rows="2" placeholder="${t('exp.resultPh')}"></textarea></div>
+            <div class="exp-field"><label>${t('exp.conclLabel')}</label><textarea id="expConcl" rows="2" placeholder="${t('exp.conclPh')}"></textarea></div>
+            <button class="btn btn-primary" style="margin-top:6px" onclick="saveExperiment(${it.id})">${t('exp.submit')}</button>
           </div>
           <div class="exp-list">${expHtml}</div>`;
       }
       function saveExperiment(issueId){
         const get = (id) => (document.getElementById(id)?.value || '').trim();
         const exp = { hypothesis: get('expHypo'), steps: get('expSteps'), result: get('expResult'), conclusion: get('expConcl') };
-        if(!exp.hypothesis && !exp.steps && !exp.result && !exp.conclusion){ log('❌ 請至少填一欄'); return; }
+        if(!exp.hypothesis && !exp.steps && !exp.result && !exp.conclusion){ log(t('log.expEmpty')); return; }
         db.addExperiment(issueId, exp);
         renderIssueModal();
         renderIssues();
-        log('✅ 實驗已記錄');
+        log(t('log.expSaved'));
         checkAndUnlockBadges();
       }
       function deleteExperiment(issueId, expId){
         db.removeExperiment(issueId, expId);
         renderIssueModal();
         renderIssues();
-        log('已刪除實驗');
+        log(t('log.expDeleted'));
       }
       // 標記實驗結論：有效 / 無效 / 待觀察（再點一次取消）
       function setVerdict(issueId, expId, verdict){
@@ -3714,7 +4095,7 @@ function dismissLegacyImport(){
         renderIssues();
         renderHabits();
         renderHabitList();
-        log(sub ? '✅ 已加入習慣清單（並關聯子維度）' : '✅ 已加入習慣清單');
+        log(sub ? t('log.habitAddedSub') : t('log.habitAdded'));
         checkAndUnlockBadges();
       }
       function openHabitSubPicker(){
@@ -3728,15 +4109,15 @@ function dismissLegacyImport(){
           document.body.appendChild(mask);
         }
         mask.innerHTML = `<div class="modal" style="max-width:460px">
-          <div class="modal-head"><span class="modal-title">這個習慣屬於哪個子維度？</span><span class="modal-close" onclick="closeHabitSubPicker()">✕</span></div>
+          <div class="modal-head"><span class="modal-title">${t('habitpicker.title')}</span><span class="modal-close" onclick="closeHabitSubPicker()">✕</span></div>
           <div class="modal-body">
-            <div style="font-size:13px;color:#6b7280;margin-bottom:10px">關聯子維度後，打卡時勾選這個習慣會自動算入該子維度的行動。</div>
+            <div style="font-size:13px;color:#6b7280;margin-bottom:10px">${t('habitpicker.hint')}</div>
             ${QUADRANTS.map(q => `<div class="tag-group" style="margin-bottom:8px">
               <span class="group-label" style="color:${q.color}">${q.icon}</span>
               ${q.subs.map(s => `<span class="tag sub-tag" style="color:${q.color}"
                 onclick="pickHabitSub('${s.key}')">${s.short}</span>`).join('')}
             </div>`).join('')}
-            <button class="btn btn-secondary" onclick="skipHabitSub()">先不指定（保持未分類）</button>
+            <button class="btn btn-secondary" onclick="skipHabitSub()">${t('habitpicker.skip')}</button>
           </div>
         </div>`;
         mask.classList.add('open');
@@ -3768,14 +4149,14 @@ function dismissLegacyImport(){
       function addIssue(){
         const input = document.getElementById('issueInput');
         const text = input.value.trim();
-        if(!text){ log('❌ 請先輸入問題'); return; }
+        if(!text){ log(t('log.issueEmpty')); return; }
         db.addIssue(text, selectedIssueQuad);
         input.value = '';
         selectedIssueQuad = null;
         renderIssueQuads();
         renderIssues();
         renderReview();
-        log('✅ 已新增問題');
+        log(t('log.issueAdded'));
         checkAndUnlockBadges();
       }
       function toggleIssue(id){
@@ -3788,7 +4169,7 @@ function dismissLegacyImport(){
         db.removeIssue(id);
         renderIssues();
         renderReview();
-        log('已刪除問題');
+        log(t('log.issueDeleted'));
       }
       function escapeHtml(s){
         return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3801,10 +4182,10 @@ function dismissLegacyImport(){
         document.getElementById('remindSwitch').classList.toggle('on', !!r.on);
         document.getElementById('remindTime').value = r.time || '21:00';
         const note = document.getElementById('remindNote');
-        if(!('Notification' in window)){ note.textContent = '此瀏覽器不支援通知，但提醒邏輯仍會在頁面開啟時運作。'; }
-        else if(Notification.permission === 'denied'){ note.textContent = '通知已被封鎖，請到瀏覽器設定允許本網站通知。'; }
-        else if(r.on){ note.textContent = `已開啟：每天 ${r.time} 提醒你打卡（需保持頁面在背景或已加到主畫面）。`; }
-        else { note.textContent = '開啟後，到了設定時間會提醒你完成當日打卡。'; }
+        if(!('Notification' in window)){ note.textContent = t('reminder.unsupported'); }
+        else if(Notification.permission === 'denied'){ note.textContent = t('reminder.denied'); }
+        else if(r.on){ note.textContent = t('reminder.on', { time: r.time }); }
+        else { note.textContent = t('reminder.offHint'); }
         scheduleReminder();
       }
       async function toggleReminder(){
@@ -3837,11 +4218,11 @@ function dismissLegacyImport(){
         if(db.rawGet('reminderLast') === todayStr) return;
         if(db.getCheckins().some(c => c.date === todayStr)) return;
         db.rawSet('reminderLast', todayStr);
-        const msg = '該打卡了！記錄今天的心情與行動，持續往前。';
+        const msg = t('reminder.body');
         if('Notification' in window && Notification.permission === 'granted'){
-          try { new Notification('生命遊戲框架 · 每日提醒', { body: msg, icon: PWA_ICON }); } catch(e){}
+          try { new Notification(t('reminder.title'), { body: msg, icon: PWA_ICON }); } catch(e){}
         }
-        log('🔔 ' + msg);
+        log(t('log.reminder', { msg }));
       }
 
       // ============ 願景 ============
@@ -3851,7 +4232,7 @@ function dismissLegacyImport(){
         input.value = v;
         input.addEventListener('change', ()=>{
           db.setVision(input.value);
-          log('✅ 願景已保存');
+          log(t('log.visionSaved'));
           renderGuide();
           checkAndUnlockBadges();
         });
@@ -3861,8 +4242,8 @@ function dismissLegacyImport(){
       function toggleSec(id){
         const el = document.getElementById(id);
         el.classList.toggle('open');
-        const t = el.closest('.card').querySelector('.toggle');
-        t.textContent = el.classList.contains('open') ? '收合 ▴' : '展開 ▾';
+        const tg = el.closest('.card').querySelector('.toggle');
+        tg.textContent = el.classList.contains('open') ? t('toggle.close') : t('toggle.open');
         // 展開打卡時若有今天的記錄 → 回填以便編輯
         if(id === 'checkin' && el.classList.contains('open')) prefillTodayCheckin();
       }
@@ -3927,8 +4308,8 @@ function dismissLegacyImport(){
         // 動態 manifest
         try {
           const manifest = {
-            name: '生命遊戲框架 v2',
-            short_name: '生命遊戲',
+            name: t('app.title'),
+            short_name: t('app.shortName'),
             start_url: location.pathname,
             display: 'standalone',
             background_color: '#f4f6f8',
@@ -3961,7 +4342,7 @@ function dismissLegacyImport(){
       }
       async function installApp(){
         if (!deferredInstall) {
-          log('ℹ️ 請從瀏覽器選單選「加到主畫面」');
+          log(t('log.installHint'));
           return;
         }
         deferredInstall.prompt();
