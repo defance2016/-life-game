@@ -675,6 +675,7 @@
       <span class="toggle" data-toggle="review" onclick="toggleSec('review')" data-i18n="toggle.open">展開 ▾</span>
     </div>
     <div id="review" class="collapse">
+      <div id="adviceBox"></div>
       <div id="reviewBox"></div>
       <div id="insightBox"></div>
       <div id="corrBox"></div>
@@ -782,6 +783,17 @@
     <div id="habitSec" class="collapse">
       <div style="font-size:13px;color:#6b7280;margin-bottom:10px" data-i18n="habit.listHint">把有效的實驗變成每天的小習慣，打卡時就會出現在清單中。</div>
       <div id="habitList"></div>
+    </div>
+  </div>
+
+  <!-- 策略庫 -->
+  <div class="card">
+    <div class="section-title"><span data-i18n="sec.strategies">策略庫</span>
+      <span class="toggle" data-toggle="strategies" onclick="toggleSec('strategies')" data-i18n="toggle.open">展開 ▾</span>
+    </div>
+    <div id="strategies" class="collapse">
+      <div style="font-size:13px;color:#6b7280;margin-bottom:10px" data-i18n="strategy.hint">精選的好習慣與跨象限組合，點「加入」即可成為你的習慣。</div>
+      <div id="strategyList"></div>
     </div>
   </div>
 
@@ -1209,6 +1221,31 @@ function applyI18n(root = document){
         'quick.continueYesterday': '⚡ 延用昨日打卡',
         'quick.noYesterday': '昨天沒有打卡紀錄可以延用',
         'quick.done': '✅ 已延用昨日心情與標籤，補一句就能保存',
+
+        // ===== P7：月度 vs 上月 / 最佳行動建議 / 一鍵補習慣 / 策略庫 =====
+        'monthly.vsPrev': '與上月相比',
+        'monthly.deltaNone': '∣ 無上月資料',
+        'advice.title': '💡 本週該做什麼',
+        'advice.none': '資料還太少，再累積幾天打卡與評分就會給出具體建議。',
+        'advice.moodBoost': '你「{q}」的行動日平均心情高 {d} 分（{a} vs {b}），但已 {days} 天沒為它行動。建議本週先補 2–3 天。',
+        'advice.roiDrop': '「{sub}」是你投入最多（{n} 次）卻分數沒動的子維度。建議換個做法，或先做一支小實驗再決定。',
+        'advice.balance': '目前平衡指數 {bi}，最弱的是「{q}」。本週把注意力先往那個象限放。',
+        'advice.keep': '你目前表現均衡，持續目前的節奏即可；可挑一個子維度設更高目標。',
+        'habit.selectAll': '全部勾選',
+        'habit.selectYesterdayMissed': '只勾昨日沒勾',
+        'habit.clearChecks': '清除勾選',
+        'sec.strategies': '策略庫',
+        'strategy.hint': '精選的好習慣與跨象限組合，點「加入」即可成為你的習慣。',
+        'strategy.added': '已加入',
+        'strategy.addBtn': '+ 加入',
+        'log.strategyAdded': '✅ 已加入習慣：{name}',
+        // 策略庫名稱
+        'strategy.read20': '每天讀 20 頁', 'strategy.deepWork': '每天 90 分鐘深度工作',
+        'strategy.breathe': '每天 5 分鐘呼吸練習', 'strategy.walk': '飯後散步 20 分鐘',
+        'strategy.sleep7': '晚上 11 點前上床（睡足 7 小時）', 'strategy.stretch': '睡前拉伸 10 分鐘',
+        'strategy.journal': '每天寫 3 件感恩', 'strategy.valueCheck': '每天檢視是否做了最重要的事',
+        'strategy.meditate': '每天冥想 10 分鐘', 'strategy.ship': '每天產出一個小成果',
+        'strategy.learnSkill': '每天練習專業技能 30 分鐘', 'strategy.trackMoney': '每天記一筆支出',
       };
 
       const EN = {
@@ -1506,6 +1543,31 @@ function applyI18n(root = document){
         'quick.continueYesterday': '⚡ Reuse yesterday',
         'quick.noYesterday': 'No check-in yesterday to reuse',
         'quick.done': '✅ Reused yesterday’s mood & tags — add a note and save',
+
+        // ===== P7：Monthly vs prev / Best action advice / One-tap habits / Strategy library =====
+        'monthly.vsPrev': 'vs. last month',
+        'monthly.deltaNone': '∣ no last-month data',
+        'advice.title': '💡 What to do this week',
+        'advice.none': 'Not enough data yet — keep checking in and scoring for a few days to get concrete advice.',
+        'advice.moodBoost': 'Your avg mood on “{q}” action days is {d} higher ({a} vs {b}), but it’s been {days} days since you acted on it. Try 2–3 days this week.',
+        'advice.roiDrop': '“{sub}” is your most-invested sub-dimension ({n} checks) yet its score hasn’t moved. Try a different approach, or run a small experiment first.',
+        'advice.balance': 'Your balance index is {bi} and the weakest quadrant is “{q}”. Put this week’s attention there first.',
+        'advice.keep': 'You’re fairly balanced — keep your current rhythm; consider raising a goal on one sub-dimension.',
+        'habit.selectAll': 'Check all',
+        'habit.selectYesterdayMissed': 'Only yesterday’s missed',
+        'habit.clearChecks': 'Clear checks',
+        'sec.strategies': 'Strategy Library',
+        'strategy.hint': 'Curated habits and cross-quadrant combos — tap “Add” to make one yours.',
+        'strategy.added': 'Added',
+        'strategy.addBtn': '+ Add',
+        'log.strategyAdded': '✅ Habit added: {name}',
+        // Strategy library names
+        'strategy.read20': 'Read 20 pages daily', 'strategy.deepWork': '90 min deep work daily',
+        'strategy.breathe': '5 min breathing practice daily', 'strategy.walk': '20 min post-meal walk',
+        'strategy.sleep7': 'In bed before 11pm (7h sleep)', 'strategy.stretch': '10 min stretch before bed',
+        'strategy.journal': 'Write 3 gratitudes daily', 'strategy.valueCheck': 'Check you did the most important thing',
+        'strategy.meditate': 'Meditate 10 min daily', 'strategy.ship': 'Ship one small thing daily',
+        'strategy.learnSkill': '30 min skill practice daily', 'strategy.trackMoney': 'Log one expense daily',
       };
 
       Object.assign(I18N['zh-Hant'], ZH);
@@ -2640,7 +2702,12 @@ function renderHabits(){
   const habits = db.getHabits().filter(h => h.active);
   if(!habits.length){ wrap.innerHTML = ''; return; }
   wrap.innerHTML = `
-    <div class="habit-head">${t('habit.todayDone', { n: habits.length })}</div>
+    <div class="habit-head" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="flex:1">${t('habit.todayDone', { n: habits.length })}</span>
+      <span class="habit-qtool" style="cursor:pointer;font-size:12px;color:#0f766e" onclick="checkAllHabits()">${t('habit.selectAll')}</span>
+      <span class="habit-qtool" style="cursor:pointer;font-size:12px;color:#0f766e" onclick="checkYesterdayMissed()">${t('habit.selectYesterdayMissed')}</span>
+      <span class="habit-qtool" style="cursor:pointer;font-size:12px;color:#94a3b8" onclick="clearHabitChecks()">${t('habit.clearChecks')}</span>
+    </div>
     ${habits.map(h => {
       const q = QUADRANTS.find(x => x.key === h.quad);
       const sub = q ? q.subs.find(s => s.key === h.sub) : null;
@@ -2703,6 +2770,33 @@ function renderHabitList(){
     </div>`;
   }).join('');
 }
+
+// 策略庫：已加入的習慣優先用 fromStrategy 標記，否則比對文字+子維度
+function renderStrategyList(){
+  const el = document.getElementById('strategyList');
+  if(!el) return;
+  const habits = db.getHabits();
+  const added = id => habits.some(h => h.fromStrategy === id);
+  el.innerHTML = STRATEGY_LIBRARY.map(s => {
+    const q = QUADRANTS.find(x => x.key === s.quad);
+    const has = added(s.id);
+    return `<div class="habit-row" style="cursor:default">
+      <span class="habit-text">${escapeHtml(s.name)}</span>
+      <span class="habit-quad" style="color:${q.color}">${q.icon} ${q.short}</span>
+      <span class="verdict-btn" style="${has ? 'color:#94a3b8;cursor:default' : 'color:#0f766e;cursor:pointer'}"
+        ${has ? '' : `onclick="addStrategy('${s.id}')"`}>${has ? t('strategy.added') : t('strategy.addBtn')}</span>
+    </div>`;
+  }).join('');
+}
+function addStrategy(id){
+  const s = STRATEGY_LIBRARY.find(x => x.id === id);
+  if(!s) return;
+  if(db.getHabits().some(h => h.fromStrategy === id)) return;
+  db.addHabit({ text: s.name, quad: s.quad, sub: s.sub, fromStrategy: id });
+  renderHabitList(); renderHabits(); renderStrategyList();
+  log(t('log.strategyAdded', { name: s.name }));
+  checkAndUnlockBadges();
+}
 function toggleHabitActive(id){
   const h = db.getHabits().find(x => x.id === id);
   db.updateHabit(id, { active: !h.active });
@@ -2712,10 +2806,31 @@ function deleteHabit(id){
   db.removeHabit(id);
   checkedHabits.delete(id);
   renderHabitList(); renderHabits(); renderTimeline();
+  try { renderStrategyList(); } catch(_){}
   log(t('log.habitDeleted'));
 }
 function toggleHabit(id){
   if(checkedHabits.has(id)) checkedHabits.delete(id); else checkedHabits.add(id);
+  renderHabits();
+}
+// 一鍵：全部勾選 / 只勾昨日沒勾 / 清除勾選
+function checkAllHabits(){
+  db.getHabits().filter(h => h.active).forEach(h => checkedHabits.add(h.id));
+  renderHabits();
+}
+function checkYesterdayMissed(){
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yDate = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+  const prev = db.getCheckins().find(c => c.date === yDate);
+  const doneYesterday = new Set((prev && prev.habits) || []);
+  db.getHabits().filter(h => h.active).forEach(h => {
+    if(doneYesterday.has(h.id)) checkedHabits.delete(h.id);
+    else checkedHabits.add(h.id);
+  });
+  renderHabits();
+}
+function clearHabitChecks(){
+  checkedHabits.clear();
   renderHabits();
 }
 function pickMood(m){
@@ -2906,7 +3021,7 @@ function renderReview(){
   const d = new Date(); d.setDate(d.getDate() - 6);
   const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const weekCk = cks.filter(c => c.date >= since);
-  if (!ass.length && !cks.length) { box.innerHTML = `<div class="review-empty">${t('review.empty')}</div>`; renderMoodCorrelation(); renderSynergyReport(); renderHabitROI(); try { renderMonthly(); } catch(_){} return; }
+  if (!ass.length && !cks.length) { box.innerHTML = `<div class="review-empty">${t('review.empty')}</div>`; renderMoodCorrelation(); renderSynergyReport(); renderHabitROI(); try { renderBestAction(); } catch(_){} try { renderMonthly(); } catch(_){} return; }
 
   // 本週各象限平均（取自 fallback：最新 assessment）
   const latest = ass.length ? ass[ass.length-1] : null;
@@ -2948,7 +3063,77 @@ function renderReview(){
   renderMoodCorrelation();
   renderSynergyReport();
   renderHabitROI();
+  try { renderBestAction(); } catch(_){}
   try { renderMonthly(); } catch(_){}
+}
+
+// ============ 最佳行動建議（合併心情相關性 + 習慣 ROI + 平衡指數）============
+function renderBestAction(){
+  const el = document.getElementById('adviceBox');
+  if(!el) return;
+  const cks = db.getCheckins().filter(c => c.mood);
+  const ass = db.getDailyAssessments();
+  let text = '';
+
+  // 1) 心情提振象限：行動日平均心情明顯較高，但已多日沒為它行動
+  if(cks.length >= 2){
+    const rows = QUADRANTS.map(q => {
+      const keys = new Set(q.subs.map(s => s.key));
+      let am = 0, an = 0, rm = 0, rn = 0;
+      cks.forEach(c => { const acted = (c.subs || []).some(k => keys.has(k)); if(acted){ am += c.mood; an++; } else { rm += c.mood; rn++; } });
+      return { q, actN: an, actAvg: an ? am/an : null, restAvg: rn ? rm/rn : null, delta: (an && rn) ? am/an - rm/rn : null };
+    }).filter(r => r.delta != null && r.actN >= 2);
+    // 選提振最多（且 ≥0.5）的象限
+    rows.sort((a, b) => b.delta - a.delta);
+    const top = rows[0];
+    if(top && top.delta >= 0.5){
+      // 已多少天未為此象限行動
+      const keys = new Set(top.q.subs.map(s => s.key));
+      const dated = db.getCheckins().filter(c => (c.subs || []).some(k => keys.has(k))).map(c => c.date).sort();
+      const lastDate = dated.length ? dated[dated.length - 1] : null;
+      const dd = lastDate ? dateDiff(lastDate, today()) : null;
+      if(dd !== null && dd >= 3){
+        text = t('advice.moodBoost', { q: top.q.name, d: '+' + top.delta.toFixed(1), a: top.actAvg.toFixed(1), b: top.restAvg.toFixed(1), days: dd });
+      }
+    }
+  }
+
+  // 2) 習慣 ROI：投入多但分數沒動
+  if(!text && ass.length >= 2){
+    const first = ass[0], last = ass[ass.length - 1];
+    const habits = db.getHabits();
+    const allCk = db.getCheckins();
+    const rows = habits.map(h => {
+      const times = allCk.filter(c => (c.habits || []).includes(h.id)).length;
+      const subKey = h.sub || (h.quad ? (QUADRANTS.find(q => q.key === h.quad) || {}).subs?.[0]?.key : null);
+      if(!subKey || typeof first.subs[subKey] !== 'number' || typeof last.subs[subKey] !== 'number') return null;
+      let sub; QUADRANTS.forEach(q => q.subs.forEach(s => { if(s.key === subKey) sub = s; }));
+      return { sub, times, delta: last.subs[subKey] - first.subs[subKey] };
+    }).filter(Boolean);
+    const drop = rows.filter(r => r.times >= 3 && r.delta <= 0).sort((a, b) => b.times - a.times)[0];
+    if(drop) text = t('advice.roiDrop', { sub: drop.sub.name, n: drop.times });
+  }
+
+  // 3) 平衡指數：最弱象限
+  if(!text){
+    const subs = db.getLatestSubs();
+    const scores = quadrantScores(subs);
+    const bi = balanceIndex(scores);
+    let lowKey = DIM_ORDER[0];
+    DIM_ORDER.forEach(k => { if(scores[k] < scores[lowKey]) lowKey = k; });
+    const lowQ = QUADRANTS.find(q => q.key === lowKey);
+    if(bi < 75) text = t('advice.balance', { bi, q: lowQ.name });
+  }
+
+  // 4) 都很均衡
+  if(!text){
+    if(!cks.length && !ass.length){ el.innerHTML = ''; return; }
+    text = t('advice.keep');
+  }
+  el.innerHTML = `<div class="corr-wrap" style="margin-top:0;border-top:none;padding-top:0">
+    <div class="corr-title">${t('advice.title')}</div>
+    <div class="insight" style="margin-top:6px">${text}</div>
+  </div>`;
 }
 
 // ============ 心情 ↔ 象限相關性 ============
@@ -3047,6 +3232,25 @@ const SYNERGIES = [
 SYNERGIES.forEach(s => {
   Object.defineProperty(s, 'name', { get(){ return t('synergy.' + s.id + '.name'); } });
   Object.defineProperty(s, 'hint', { get(){ return t('synergy.' + s.id + '.hint'); } });
+});
+
+// ============ 策略庫：預置好習慣（點一下加入習慣清單）============
+const STRATEGY_LIBRARY = [
+  { id:'read20',   quad:'mind',   sub:'mindLearn' },
+  { id:'deepWork', quad:'mind',   sub:'mindFocus' },
+  { id:'breathe',  quad:'mind',   sub:'mindEmotion' },
+  { id:'walk',     quad:'body',   sub:'bodyFitness' },
+  { id:'sleep7',   quad:'body',   sub:'bodyDiet' },
+  { id:'stretch',  quad:'body',   sub:'bodyRecover' },
+  { id:'journal',  quad:'spirit', sub:'spiritMeaning' },
+  { id:'valueCheck', quad:'spirit', sub:'spiritValues' },
+  { id:'meditate', quad:'spirit', sub:'spiritCalm' },
+  { id:'ship',     quad:'voc',    sub:'vocOutput' },
+  { id:'learnSkill', quad:'voc',  sub:'vocSkill' },
+  { id:'trackMoney', quad:'voc',  sub:'vocFinance' },
+];
+STRATEGY_LIBRARY.forEach(s => {
+  Object.defineProperty(s, 'name', { get(){ return t('strategy.' + s.id); } });
 });
 // 當天打卡涵蓋的象限集合
 function quadsOfCheckin(c){
@@ -3197,16 +3401,24 @@ function renderSynergyReport(){
 
 // ============ 月度回顧：近 30 天彙整 + 生成圖片 ============
 function monthlyStats(){
-  const d = new Date(); d.setDate(d.getDate() - 29);
-  const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const cks = db.getCheckins().filter(c => c.date >= since && isMeaningfulCheckin(c));
+  return monthlyStatsFor(0);
+}
+// offset=0 近 30 天；offset=1 再往前 30 天（用於「與上月相比」）
+function monthlyStatsFor(offset){
+  const end = new Date(); end.setDate(end.getDate() - offset * 30);
+  const start = new Date(); start.setDate(start.getDate() - offset * 30 - 29);
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const since = fmt(start), until = fmt(end);
+  const inRange = ds => ds >= since && ds <= until;
+  const cks = db.getCheckins().filter(c => inRange(c.date) && isMeaningfulCheckin(c));
   const ass = db.getDailyAssessments();
-  const inMonth = ass.filter(a => a.date >= since);
+  const inMonth = ass.filter(a => inRange(a.date));
   const checkinDays = new Set(cks.map(c => c.date)).size;
   const moodCks = cks.filter(c => c.mood);
   const avgMood = moodCks.length ? (moodCks.reduce((a, c) => a + c.mood, 0) / moodCks.length) : null;
   const xp = cks.reduce((a, c) => a + quadsOfCheckin(c).length + synergiesOf(c).reduce((x, sy) => x + sy.xp, 0), 0);
-  // 分數變化：本月內最早 vs 最新（不足兩筆則用本月首筆 vs 全局最新）
+  // 分數變化：區間內最早 vs 最新（不足兩筆則用區間首筆 vs 全局最新）
   const first = inMonth[0] || ass[0] || null;
   const last = inMonth.length ? inMonth[inMonth.length - 1] : (ass[ass.length - 1] || null);
   let bestSub = null, worstSub = null;
@@ -3240,22 +3452,33 @@ function renderMonthly(){
   if(!el) return;
   const m = monthlyStats();
   if(!m.hasData){ el.innerHTML = `<div class="review-empty">${t('monthly.empty')}</div>`; return; }
+  const prev = monthlyStatsFor(1);
   const subLine = (rec) => {
     if(!rec) return t('monthly.na');
     const txt = rec.d > 0 ? t('monthly.deltaUp', { d: rec.d }) : t('monthly.deltaDown', { d: Math.abs(rec.d) });
     return `<span style="color:${rec.q.color};font-weight:700">${escapeHtml(rec.sub.short)} ${txt}</span>`;
   };
+  // 與上月相比的 ↑↓ 小標
+  const delta = (cur, prevV) => {
+    if(!prev.hasData || prevV === null || prevV === undefined || cur === null || cur === undefined) return '';
+    const d = cur - prevV;
+    if(Math.abs(d) < 0.05) return `<span style="color:#6b7280;font-size:11px;margin-left:6px">${t('monthly.deltaFlat')}</span>`;
+    const color = d > 0 ? '#047857' : '#b91c1c';
+    const arrow = d > 0 ? '↑' : '↓';
+    const val = Math.abs(d) % 1 === 0 ? Math.abs(d) : Math.abs(d).toFixed(1);
+    return `<span style="color:${color};font-size:11px;margin-left:6px">${arrow}${val}</span>`;
+  };
   const activeQ = m.activeKey ? QUADRANTS.find(q => q.key === m.activeKey) : null;
   el.innerHTML = `
-    <div class="review-row"><span class="k">${t('monthly.checkinDays')}</span><span class="v">${t('monthly.days', { n: m.checkinDays })}</span></div>
-    <div class="review-row"><span class="k">${t('monthly.avgMood')}</span><span class="v">${m.avgMood ? t('monthly.mood', { v: m.avgMood.toFixed(1) }) : t('monthly.na')}</span></div>
-    <div class="review-row"><span class="k">${t('monthly.xp')}</span><span class="v">${t('monthly.xpVal', { n: m.xp })}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.checkinDays')}</span><span class="v">${t('monthly.days', { n: m.checkinDays })}${delta(m.checkinDays, prev.checkinDays)}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.avgMood')}</span><span class="v">${m.avgMood ? t('monthly.mood', { v: m.avgMood.toFixed(1) }) : t('monthly.na')}${m.avgMood && prev.avgMood ? delta(m.avgMood, prev.avgMood) : ''}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.xp')}</span><span class="v">${t('monthly.xpVal', { n: m.xp })}${delta(m.xp, prev.xp)}</span></div>
     <div class="review-row"><span class="k">${t('monthly.bestSub')}</span><span class="v">${subLine(m.bestSub)}</span></div>
     <div class="review-row"><span class="k">${t('monthly.worstSub')}</span><span class="v">${subLine(m.worstSub)}</span></div>
     <div class="review-row"><span class="k">${t('monthly.mostActive')}</span><span class="v" style="color:${activeQ ? activeQ.color : '#6b7280'}">${activeQ ? activeQ.icon + ' ' + activeQ.name : t('monthly.na')}</span></div>
-    <div class="review-row"><span class="k">${t('monthly.balanceNow')}</span><span class="v">${t('balance.v', { v: m.bi })}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.balanceNow')}</span><span class="v">${t('balance.v', { v: m.bi })}${delta(m.bi, prev.bi)}</span></div>
     <div class="review-row"><span class="k">${t('monthly.streakNow')}</span><span class="v">${t('monthly.days', { n: m.streak })}</span></div>
-    <div style="font-size:11px;color:#9ca3af;margin-top:8px">${t('monthly.hint')}</div>`;
+    <div style="font-size:11px;color:#9ca3af;margin-top:8px">${t('monthly.vsPrev')} · ${t('monthly.hint')}</div>`;
 }
 
 function shareMonthly(){
@@ -4707,6 +4930,7 @@ function dismissLegacyImport(){
         renderHeaderLevel();
         renderIssues();
         renderHabitList();
+        renderStrategyList();
         renderReminder();
         updateStreak();
         document.getElementById('vision').value = db.getVision();
@@ -4733,6 +4957,7 @@ function dismissLegacyImport(){
       renderTagGroups();
       renderIssueQuads();
       renderHabitList();
+      renderStrategyList();
       renderHabits();
       renderGuide();
       renderLegacyImport();
