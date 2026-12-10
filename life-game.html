@@ -650,6 +650,7 @@
       <div class="checkin-edit-hint" id="checkinEditHint"></div>
       <div class="checkin-actions">
         <button class="btn btn-primary" onclick="saveCheckin()" data-i18n="btn.saveCheckin">保存打卡</button>
+        <button class="btn btn-secondary" onclick="continueYesterday()" data-i18n="quick.continueYesterday">⚡ 延用昨日打卡</button>
         <button class="btn btn-secondary hide" id="checkinCancelEdit" onclick="cancelEditCheckin()" data-i18n="btn.cancelEdit">取消編輯</button>
       </div>
       <div class="streak" id="streak"></div>
@@ -678,6 +679,18 @@
       <div id="insightBox"></div>
       <div id="corrBox"></div>
       <div id="synergyBox"></div>
+      <div id="roiBox"></div>
+    </div>
+  </div>
+
+  <!-- 月度回顧 -->
+  <div class="card">
+    <div class="section-title"><span data-i18n="sec.monthly">月度回顧</span>
+      <span class="toggle" data-toggle="monthly" onclick="toggleSec('monthly')" data-i18n="toggle.open">展開 ▾</span>
+    </div>
+    <div id="monthly" class="collapse">
+      <div id="monthlyBox"></div>
+      <button class="btn btn-secondary" style="margin-top:12px" onclick="shareMonthly()" data-i18n="btn.monthlyPng">📤 生成月度回顧圖</button>
     </div>
   </div>
 
@@ -1161,6 +1174,41 @@ function applyI18n(root = document){
         'log.visionSaved': '✅ 願景已保存', 'log.reminder': '🔔 {msg}',
         'log.installHint': 'ℹ️ 請從瀏覽器選單選「加到主畫面」',
         'log.badgeUnlocked': '🏅 解鎖徽章：{name}',
+
+        // ===== P6：月度回顧 / 平衡指數 / 習慣 ROI / 快速打卡 =====
+        'balance.label': '人生平衡指數',
+        'balance.sub': '四象限離散越大越失衡（0 最失衡，100 最均衡）',
+        'balance.v': '{v} 分',
+        'sec.monthly': '月度回顧',
+        'monthly.hint': '近 30 天自動彙整，一鍵生成可分享的圖片。',
+        'monthly.empty': '近 30 天還沒有資料，先評分或打卡就能生成回顧。',
+        'monthly.checkinDays': '打卡天數',
+        'monthly.avgMood': '平均心情',
+        'monthly.xp': '獲得 XP',
+        'monthly.bestSub': '進步最多',
+        'monthly.worstSub': '退步最多',
+        'monthly.mostActive': '最常行動象限',
+        'monthly.balanceNow': '目前平衡指數',
+        'monthly.streakNow': '目前連續天數',
+        'monthly.days': '{n} 天',
+        'monthly.mood': '{v} / 5',
+        'monthly.xpVal': '+{n} XP',
+        'monthly.deltaUp': '↑ {d}',
+        'monthly.deltaDown': '↓ {d}',
+        'monthly.deltaFlat': '持平',
+        'monthly.na': '—',
+        'btn.monthlyPng': '📤 生成月度回顧圖',
+        'roi.title': '習慣 ROI（哪些習慣真的讓分數動了）',
+        'roi.hint': '比較每個習慣被勾選的次數與它對應子維度的分數變化。資料不足時暫不計算。',
+        'roi.empty': '還沒有習慣或評分資料。先從有效實驗轉出習慣，並累積評分。',
+        'roi.times': '{n} 次',
+        'roi.noScore': '無對應分數',
+        'roi.keep': '✅ 有效，建議持續',
+        'roi.drop': '⚠️ 分數未動，考慮調整或移除',
+        'roi.watch': '👀 資料太少，再觀察幾天',
+        'quick.continueYesterday': '⚡ 延用昨日打卡',
+        'quick.noYesterday': '昨天沒有打卡紀錄可以延用',
+        'quick.done': '✅ 已延用昨日心情與標籤，補一句就能保存',
       };
 
       const EN = {
@@ -1423,6 +1471,41 @@ function applyI18n(root = document){
         'log.visionSaved': '✅ Vision saved', 'log.reminder': '🔔 {msg}',
         'log.installHint': 'ℹ️ Use your browser menu to “Add to Home Screen”',
         'log.badgeUnlocked': '🏅 Badge unlocked: {name}',
+
+        // ===== P6：Monthly report / Balance index / Habit ROI / Quick check-in =====
+        'balance.label': 'Life Balance Index',
+        'balance.sub': 'Higher spread across quadrants = less balanced (0 least, 100 most)',
+        'balance.v': '{v}',
+        'sec.monthly': 'Monthly Review',
+        'monthly.hint': 'Auto-summarized over the last 30 days; one tap to make a shareable image.',
+        'monthly.empty': 'No data in the last 30 days yet — score or check in to generate a review.',
+        'monthly.checkinDays': 'Check-in days',
+        'monthly.avgMood': 'Avg mood',
+        'monthly.xp': 'XP earned',
+        'monthly.bestSub': 'Most improved',
+        'monthly.worstSub': 'Biggest decline',
+        'monthly.mostActive': 'Most active quadrant',
+        'monthly.balanceNow': 'Balance index now',
+        'monthly.streakNow': 'Current streak',
+        'monthly.days': '{n} days',
+        'monthly.mood': '{v} / 5',
+        'monthly.xpVal': '+{n} XP',
+        'monthly.deltaUp': '↑ {d}',
+        'monthly.deltaDown': '↓ {d}',
+        'monthly.deltaFlat': 'flat',
+        'monthly.na': '—',
+        'btn.monthlyPng': '📤 Generate monthly image',
+        'roi.title': 'Habit ROI (which habits actually moved your scores)',
+        'roi.hint': 'Compares how often each habit is checked vs. the change in its sub-dimension score. Skipped when data is insufficient.',
+        'roi.empty': 'No habits or scores yet. Turn an effective experiment into a habit and build up scores.',
+        'roi.times': '{n}x',
+        'roi.noScore': 'no matched score',
+        'roi.keep': '✅ Effective — keep it',
+        'roi.drop': '⚠️ Score did not move — adjust or drop',
+        'roi.watch': '👀 Too little data — observe a few more days',
+        'quick.continueYesterday': '⚡ Reuse yesterday',
+        'quick.noYesterday': 'No check-in yesterday to reuse',
+        'quick.done': '✅ Reused yesterday’s mood & tags — add a note and save',
       };
 
       Object.assign(I18N['zh-Hant'], ZH);
@@ -2283,14 +2366,35 @@ function renderInsight(){
     if (!lowSub || v < lowSub.v) lowSub = { q, sub, v };
   }));
 
+  // 人生平衡指數：四象限標準差越小越均衡（0 最失衡、100 最均衡）
+  const bi = balanceIndex(vals);
+  const biColor = bi >= 75 ? '#047857' : bi >= 50 ? '#b45309' : '#b91c1c';
+  const biLine = `<div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:12px;color:#6b7280">${escapeHtml(t('balance.label'))}</span>
+      <span class="balance-bar" style="flex:1;height:8px;border-radius:4px;background:#e5e7eb;overflow:hidden">
+        <span style="display:block;height:100%;width:${bi}%;background:${biColor}"></span>
+      </span>
+      <span style="font-weight:800;color:${biColor};font-size:13px">${t('balance.v', { v: bi })}</span>
+    </div>
+    <div style="font-size:11px;color:#9ca3af;margin-top:2px">${escapeHtml(t('balance.sub'))}</div>`;
+
   if (gap <= 1) {
     el.className = 'insight none';
-    el.innerHTML = t('insight.balanced', { avg: avg.toFixed(1) });
+    el.innerHTML = t('insight.balanced', { avg: avg.toFixed(1) }) + biLine;
     return;
   }
   el.className = 'insight';
   el.innerHTML = t('insight.bottleneck', { icon: lowQ.icon, low: lowQ.name, v: vals[lowKey], high: highQ.name, gap })
-    + '<br>' + t('insight.focus', { sub: lowSub.sub.name, v: lowSub.v });
+    + '<br>' + t('insight.focus', { sub: lowSub.sub.name, v: lowSub.v }) + biLine;
+}
+
+// 人生平衡指數（0–100）：以四象限標準差映射，sd=0 → 100，sd≥3 → 0
+function balanceIndex(vals){
+  const arr = DIM_ORDER.map(k => Number(vals[k]) || 0);
+  const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+  const variance = arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / arr.length;
+  const sd = Math.sqrt(variance);
+  return Math.max(0, Math.min(100, Math.round(100 - sd / 3 * 100)));
 }
 
 // ============ 子維度熱力圖 ============
@@ -2664,6 +2768,24 @@ function prefillTodayCheckin(){
   const todayCk = db.getCheckins().find(c => c.date === today() && isMeaningfulCheckin(c));
   if(todayCk) loadCheckinToForm(todayCk);
 }
+// 快速打卡：延用昨天的「心情 + 行動標籤 + 習慣」，清空日記讓使用者補一句。
+function continueYesterday(){
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yDate = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+  const prev = db.getCheckins().find(c => c.date === yDate && isMeaningfulCheckin(c));
+  if(!prev){ log(t('quick.noYesterday')); return; }
+  editingCheckin = false;
+  selectedMood = prev.mood || 0;
+  selectedSubTags = new Set(prev.subs || []);
+  checkedHabits = new Set((prev.habits || []).filter(id => db.getHabits().some(h => h.id === id && h.active)));
+  document.getElementById('diaryText').value = '';
+  document.querySelectorAll('.mood').forEach(el => el.classList.toggle('selected', parseInt(el.dataset.mood) === selectedMood));
+  document.querySelectorAll('.tag.sub-tag').forEach(el => el.classList.toggle('selected', selectedSubTags.has(el.dataset.sub)));
+  renderHabits();
+  renderSynergyPreview();
+  renderCheckinEditState();
+  log(t('quick.done'));
+}
 function saveCheckin(){
   const entry = document.getElementById('diaryText').value;
   // 打了勾的習慣 → 自動加入對應子維度標籤
@@ -2784,7 +2906,7 @@ function renderReview(){
   const d = new Date(); d.setDate(d.getDate() - 6);
   const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const weekCk = cks.filter(c => c.date >= since);
-  if (!ass.length && !cks.length) { box.innerHTML = `<div class="review-empty">${t('review.empty')}</div>`; renderMoodCorrelation(); renderSynergyReport(); return; }
+  if (!ass.length && !cks.length) { box.innerHTML = `<div class="review-empty">${t('review.empty')}</div>`; renderMoodCorrelation(); renderSynergyReport(); renderHabitROI(); try { renderMonthly(); } catch(_){} return; }
 
   // 本週各象限平均（取自 fallback：最新 assessment）
   const latest = ass.length ? ass[ass.length-1] : null;
@@ -2825,6 +2947,8 @@ function renderReview(){
   renderInsights();
   renderMoodCorrelation();
   renderSynergyReport();
+  renderHabitROI();
+  try { renderMonthly(); } catch(_){}
 }
 
 // ============ 心情 ↔ 象限相關性 ============
@@ -2955,6 +3079,69 @@ function synergyStats(days){
   return { xp, baseXp, total: xp + baseXp, comboDays, days: cks.length, hit };
 }
 
+// ============ 習慣 ROI：哪些習慣真的讓對應子維度分數動了 ============
+// 對每個習慣：統計它被勾選的次數，並取它對應子維度在「最早 vs 最近一筆每日評分」之間的變化。
+// 兩者放在一起，就能看出「很常做但分數沒動」的習慣。
+function renderHabitROI(){
+  const el = document.getElementById('roiBox');
+  if(!el) return;
+  const habits = db.getHabits();
+  const ass = db.getDailyAssessments();
+  if(!habits.length || ass.length < 2){
+    if(!habits.length){ el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="corr-wrap">
+      <div class="corr-title">${t('roi.title')}</div>
+      <div class="corr-hint">${t('roi.empty')}</div>
+    </div>`;
+    return;
+  }
+  const first = ass[0], last = ass[ass.length - 1];
+  const cks = db.getCheckins();
+  const rows = habits.map(h => {
+    const times = cks.filter(c => (c.habits || []).includes(h.id)).length;
+    const subKey = h.sub || (h.quad ? (QUADRANTS.find(q => q.key === h.quad) || {}).subs?.[0]?.key : null);
+    let delta = null, subName = '', color = '#94a3b8';
+    if (subKey){
+      const a = first.subs[subKey], b = last.subs[subKey];
+      if (typeof a === 'number' && typeof b === 'number'){
+        delta = b - a;
+        let q, sub; QUADRANTS.forEach(x => x.subs.forEach(s => { if (s.key === subKey){ q = x; sub = s; } }));
+        if (sub){ subName = sub.short; color = q.color; }
+      }
+    }
+    let verdict, vcls;
+    if (times < 3 || delta === null){ verdict = t('roi.watch'); vcls = 'gap-two'; }
+    else if (delta > 0){ verdict = t('roi.keep'); vcls = 'gap-ok'; }
+    else { verdict = t('roi.drop'); vcls = 'gap-one'; }
+    return { h, times, delta, subName, color, verdict, vcls };
+  }).filter(r => r.times > 0);
+  if(!rows.length){
+    el.innerHTML = `<div class="corr-wrap">
+      <div class="corr-title">${t('roi.title')}</div>
+      <div class="corr-hint">${t('roi.hint')}</div>
+    </div>`;
+    return;
+  }
+  rows.sort((a, b) => b.times - a.times);
+  el.innerHTML = `<div class="corr-wrap">
+    <div class="corr-title">${t('roi.title')}</div>
+    <div class="corr-hint">${t('roi.hint')}</div>
+    ${rows.map(r => {
+      const deltaTxt = r.delta === null ? t('roi.noScore')
+        : (r.delta > 0 ? t('monthly.deltaUp', { d: r.delta }) : r.delta < 0 ? t('monthly.deltaDown', { d: Math.abs(r.delta) }) : t('monthly.deltaFlat'));
+      const deltaColor = r.delta === null ? '#9ca3af' : r.delta > 0 ? '#047857' : r.delta < 0 ? '#b91c1c' : '#6b7280';
+      return `<div class="corr-row">
+        <div class="cr-head">
+          <span style="font-weight:600;flex:1">${escapeHtml(r.h.text)}</span>
+          <span style="font-size:12px;color:#6b7280">${t('roi.times', { n: r.times })}</span>
+          <span style="font-size:12px;font-weight:700;color:${deltaColor}">${r.subName ? r.subName + ' ' : ''}${deltaTxt}</span>
+        </div>
+        <div class="insight-gap ${r.vcls}" style="font-size:12px">${r.verdict}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
 // 今日打卡的即時組合提示（勾選標籤時出現）
 function renderSynergyPreview(){
   const el = document.getElementById('synergyHint');
@@ -3006,6 +3193,159 @@ function renderSynergyReport(){
     }).join('') : `<div class="corr-hint" style="margin:0">${t('syn.empty')}</div>`}
     <div class="corr-hint" style="margin-top:8px;margin-bottom:0">${t('syn.inspiration')}${SYNERGIES.slice(0, 3).map(s => `<b>${s.name}</b>（${s.hint}）`).join(' / ')}</div>
   </div>`;
+}
+
+// ============ 月度回顧：近 30 天彙整 + 生成圖片 ============
+function monthlyStats(){
+  const d = new Date(); d.setDate(d.getDate() - 29);
+  const since = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const cks = db.getCheckins().filter(c => c.date >= since && isMeaningfulCheckin(c));
+  const ass = db.getDailyAssessments();
+  const inMonth = ass.filter(a => a.date >= since);
+  const checkinDays = new Set(cks.map(c => c.date)).size;
+  const moodCks = cks.filter(c => c.mood);
+  const avgMood = moodCks.length ? (moodCks.reduce((a, c) => a + c.mood, 0) / moodCks.length) : null;
+  const xp = cks.reduce((a, c) => a + quadsOfCheckin(c).length + synergiesOf(c).reduce((x, sy) => x + sy.xp, 0), 0);
+  // 分數變化：本月內最早 vs 最新（不足兩筆則用本月首筆 vs 全局最新）
+  const first = inMonth[0] || ass[0] || null;
+  const last = inMonth.length ? inMonth[inMonth.length - 1] : (ass[ass.length - 1] || null);
+  let bestSub = null, worstSub = null;
+  if (first && last){
+    QUADRANTS.forEach(q => q.subs.forEach(sub => {
+      const a = first.subs[sub.key], b = last.subs[sub.key];
+      if (typeof a !== 'number' || typeof b !== 'number') return;
+      const dl = b - a;
+      const rec = { q, sub, d: dl };
+      if (!bestSub || dl > bestSub.d) bestSub = rec;
+      if (!worstSub || dl < worstSub.d) worstSub = rec;
+    }));
+    if (bestSub && bestSub.d <= 0) bestSub = null;
+    if (worstSub && worstSub.d >= 0) worstSub = null;
+  }
+  // 最常行動象限
+  const qd = {};
+  QUADRANTS.forEach(q => { qd[q.key] = 0; });
+  cks.forEach(c => quadsOfCheckin(c).forEach(k => { qd[k] = (qd[k] || 0) + 1; }));
+  let activeKey = null;
+  QUADRANTS.forEach(q => { if (activeKey === null || qd[q.key] > qd[activeKey]) activeKey = q.key; });
+  if (activeKey !== null && !qd[activeKey]) activeKey = null;
+  const curVals = last ? last.scores : currentScores;
+  const bi = balanceIndex(curVals);
+  const { streak } = streakInfo();
+  return { checkinDays, avgMood, xp, first, last, bestSub, worstSub, activeKey, activeDays: qd, bi, streak, hasData: cks.length || inMonth.length };
+}
+
+function renderMonthly(){
+  const el = document.getElementById('monthlyBox');
+  if(!el) return;
+  const m = monthlyStats();
+  if(!m.hasData){ el.innerHTML = `<div class="review-empty">${t('monthly.empty')}</div>`; return; }
+  const subLine = (rec) => {
+    if(!rec) return t('monthly.na');
+    const txt = rec.d > 0 ? t('monthly.deltaUp', { d: rec.d }) : t('monthly.deltaDown', { d: Math.abs(rec.d) });
+    return `<span style="color:${rec.q.color};font-weight:700">${escapeHtml(rec.sub.short)} ${txt}</span>`;
+  };
+  const activeQ = m.activeKey ? QUADRANTS.find(q => q.key === m.activeKey) : null;
+  el.innerHTML = `
+    <div class="review-row"><span class="k">${t('monthly.checkinDays')}</span><span class="v">${t('monthly.days', { n: m.checkinDays })}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.avgMood')}</span><span class="v">${m.avgMood ? t('monthly.mood', { v: m.avgMood.toFixed(1) }) : t('monthly.na')}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.xp')}</span><span class="v">${t('monthly.xpVal', { n: m.xp })}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.bestSub')}</span><span class="v">${subLine(m.bestSub)}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.worstSub')}</span><span class="v">${subLine(m.worstSub)}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.mostActive')}</span><span class="v" style="color:${activeQ ? activeQ.color : '#6b7280'}">${activeQ ? activeQ.icon + ' ' + activeQ.name : t('monthly.na')}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.balanceNow')}</span><span class="v">${t('balance.v', { v: m.bi })}</span></div>
+    <div class="review-row"><span class="k">${t('monthly.streakNow')}</span><span class="v">${t('monthly.days', { n: m.streak })}</span></div>
+    <div style="font-size:11px;color:#9ca3af;margin-top:8px">${t('monthly.hint')}</div>`;
+}
+
+function shareMonthly(){
+  const m = monthlyStats();
+  if(!m.hasData){ log(t('monthly.empty')); return; }
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const dark = isDark();
+  const bg = dark ? '#0f172a' : '#f4f6f8';
+  const cardBg = dark ? '#1e293b' : '#ffffff';
+  const fg = dark ? '#e2e8f0' : '#1f2937';
+  const muted = dark ? '#94a3b8' : '#6b7280';
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const pad = 64;
+  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
+  g.fillStyle = fg; g.textAlign = 'left';
+  g.font = 'bold 56px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('sec.monthly'), pad + 56, pad + 110);
+  g.font = '28px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillStyle = muted;
+  g.fillText(t('app.title'), pad + 56, pad + 158);
+  const curVals = m.last ? m.last.scores : currentScores;
+  const bi = m.bi;
+  const biColor = bi >= 75 ? '#047857' : bi >= 50 ? '#b45309' : '#b91c1c';
+  // 平衡指數大圓
+  const cx = W - pad - 180, cy = pad + 120, r = 90;
+  g.strokeStyle = dark ? '#334155' : '#e5e7eb'; g.lineWidth = 18;
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI*2); g.stroke();
+  g.strokeStyle = biColor; g.lineWidth = 18; g.lineCap = 'round';
+  g.beginPath(); g.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + Math.PI*2*bi/100); g.stroke();
+  g.fillStyle = biColor; g.textAlign = 'center';
+  g.font = 'bold 54px system-ui, sans-serif';
+  g.fillText(String(bi), cx, cy + 12);
+  g.font = '22px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('balance.label'), cx, cy + 48);
+  g.textAlign = 'left';
+  // 數據列
+  const rowsData = [
+    [t('monthly.checkinDays'), t('monthly.days', { n: m.checkinDays })],
+    [t('monthly.avgMood'), m.avgMood ? t('monthly.mood', { v: m.avgMood.toFixed(1) }) : t('monthly.na')],
+    [t('monthly.xp'), t('monthly.xpVal', { n: m.xp })],
+    [t('monthly.streakNow'), t('monthly.days', { n: m.streak })],
+  ];
+  let y = pad + 240;
+  rowsData.forEach(([k, v]) => {
+    g.fillStyle = muted; g.font = '30px system-ui, -apple-system, "PingFang TC", sans-serif';
+    g.fillText(k, pad + 56, y);
+    g.fillStyle = fg; g.font = 'bold 30px system-ui, -apple-system, "PingFang TC", sans-serif';
+    g.textAlign = 'right'; g.fillText(v, W - pad - 56, y); g.textAlign = 'left';
+    y += 56;
+    g.strokeStyle = dark ? '#334155' : '#f1f5f9'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(pad + 56, y - 28); g.lineTo(W - pad - 56, y - 28); g.stroke();
+  });
+  // 最進步 / 退步
+  const subTxt = (rec, sign) => {
+    if(!rec) return t('monthly.na');
+    const d = rec.d > 0 ? t('monthly.deltaUp', { d: rec.d }) : t('monthly.deltaDown', { d: Math.abs(rec.d) });
+    return rec.sub.short + ' ' + d;
+  };
+  y += 16;
+  g.fillStyle = muted; g.font = '28px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('monthly.bestSub'), pad + 56, y);
+  g.fillStyle = m.bestSub ? m.bestSub.q.color : muted; g.font = 'bold 28px system-ui, sans-serif';
+  g.textAlign = 'right'; g.fillText(subTxt(m.bestSub, 1), W - pad - 56, y); g.textAlign = 'left';
+  y += 48;
+  g.fillStyle = muted; g.font = '28px system-ui, -apple-system, "PingFang TC", sans-serif';
+  g.fillText(t('monthly.worstSub'), pad + 56, y);
+  g.fillStyle = m.worstSub ? m.worstSub.q.color : muted; g.font = 'bold 28px system-ui, sans-serif';
+  g.textAlign = 'right'; g.fillText(subTxt(m.worstSub, -1), W - pad - 56, y); g.textAlign = 'left';
+  // 四象限分數 + 目前象限
+  y += 72;
+  const gw = (W - pad*2 - 112) / 4;
+  QUADRANTS.forEach((q, i) => {
+    const x = pad + 56 + i * gw;
+    g.fillStyle = q.color; g.font = 'bold 44px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillText(String(curVals[q.key]), x + gw/2, y + 20);
+    g.fillStyle = muted; g.font = '24px system-ui, -apple-system, "PingFang TC", sans-serif';
+    g.fillText(q.icon + ' ' + q.short, x + gw/2, y + 58);
+  });
+  g.textAlign = 'left';
+  g.fillStyle = muted; g.font = '24px system-ui, sans-serif'; g.textAlign = 'center';
+  g.fillText(t('app.tagline'), W/2, H - pad - 40);
+  c.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `life-monthly-${today()}.png`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    log(t('log.imgDownloaded'));
+  });
 }
 
 // ============ 行動 ↔ 分數關聯洞察 ============
