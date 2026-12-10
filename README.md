@@ -42,6 +42,7 @@
 | **自動備份** | 每次保存評分／打卡後，自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可從「查看快照」隨時還原或下載。避免清除瀏覽器資料時一次歸零。 |
 | **新手引導** | 首次使用顯示三步引導（願景→評分→打卡），完成自動收起。 |
 | **深色模式** | 跟隨系統淺／深色，圖表顏色自動適應。 |
+| **多語言（繁體中文 / English）** | 「我的資料」內有語言下拉；切換後重載套用。**全介面已支援中英**：區塊標題與收合鈕、按鈕與輸入框提示、打卡、日記（含篩選／搜尋／分頁）、習慣、新手引導、每週複盤、心情相關性、行動↔分數洞察、跨象限組合、快照、子維度詳情、問題／實驗／時間軸、提醒、備份、匯入與舊資料提示、分享圖（Canvas 文案與日期格式）。不影響任何儲存資料（徽章以 `code`、象限以 `key`、語言偏好以 `life-game-v2:lang` 存放）。 |
 
 ---
 
@@ -101,7 +102,7 @@ python3 -m http.server 8000
 
 - 所有資料存在瀏覽器的 **LocalStorage**，可用 key（v2 全部加上 `life-game-v2:` 前綴）：
 
-  `life-game-v2:vision`、`life-game-v2:assessments`、`life-game-v2:checkins`、`life-game-v2:goals`、`life-game-v2:subGoals`、`life-game-v2:issues`（含 `experiments` 與 `verdict`）、`life-game-v2:habits`、`life-game-v2:badges`、`life-game-v2:reminder`、`life-game-v2:profile`、`life-game-v2:guideDismissed`、`life-game-v2:reminderLast`。
+  `life-game-v2:vision`、`life-game-v2:assessments`、`life-game-v2:checkins`、`life-game-v2:goals`、`life-game-v2:subGoals`、`life-game-v2:issues`（含 `experiments` 與 `verdict`）、`life-game-v2:habits`、`life-game-v2:badges`、`life-game-v2:reminder`、`life-game-v2:profile`、`life-game-v2:guideDismissed`、`life-game-v2:reminderLast`、`life-game-v2:lang`（介面語言，預設跟隨系統，zh 開頭用繁體中文、其餘英文）。
 
 - 換裝置／換瀏覽器時資料不會自動同步，請用 **資料備份 → 匯出 JSON**，再到新裝置 **匯入 JSON**。
 - **自動備份**：另外存在 IndexedDB（資料庫 `life-game-v2-backups`），每次保存評分／打卡後 1.5 秒內寫一份快照，最多保留 10 份；切到背景時也會補備一份。IndexedDB 與 LocalStorage 注定被「清除瀏覽器資料」時一起清，但先前的快照能幫你回滾。
