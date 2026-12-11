@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="生命遊戲 v2">
 <title>生命遊戲框架 v2</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="vendor/chart.umd.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';document.head.appendChild(s);"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', 'Noto Sans TC', sans-serif; }
   body { background:#f4f6f8; color:#1f2937; max-width:520px; margin:0 auto;
@@ -5219,6 +5219,17 @@ function dismissLegacyImport(){
       }
       document.getElementById('snapFrom').onchange = drawSnapshot;
       document.getElementById('snapTo').onchange = drawSnapshot;
+
+      // 兜底：若 Chart.js 在初始化時尚未就緒（如 CDN 回退異步載入），
+      // 等它載入完成後再重繪一次圖表，避免一直停在降級提示。
+      if(!chartReady()){
+        let tries = 0;
+        const waitChart = setInterval(() => {
+          tries++;
+          if(chartReady()){ clearInterval(waitChart); try { renderRadar(); renderTrend(); } catch(e){ console.error('[chart-late]', e); } }
+          else if(tries > 100){ clearInterval(waitChart); }
+        }, 100);
+      }
 
       </script>
       </body>
