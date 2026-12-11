@@ -5,12 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="生命遊戲 v2">
 <title>生命遊戲框架 v2</title>
 <script src="vendor/chart.umd.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';document.head.appendChild(s);"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', 'Noto Sans TC', sans-serif; }
+  /* 告知瀏覽器支援淺/深色 → 原生控件、捲軸、底下畫布自動跟隨系統 */
+  :root {
+    color-scheme: light dark;
+    /* 品牌色：原生 checkbox / radio / range / progress 一併染色 */
+    --brand: #0f766e;
+    accent-color: var(--brand);
+    /* 現代卡片：依卡片自身寬度而非視窗寬度調整 */
+    interpolate-size: allow-keywords;
+  }
   body { background:#f4f6f8; color:#1f2937; max-width:520px; margin:0 auto;
     padding:16px;
     padding-top:max(16px, env(safe-area-inset-top));
@@ -24,10 +34,10 @@
   .vbadge { display:inline-block; font-size:11px; font-weight:700; vertical-align:super; padding:1px 6px; border-radius:8px; background:#ccfbf1; color:#0f766e; }
   .sub { text-align:center; color:#6b7280; font-size:13px; margin-bottom:20px; }
 
-  .card { background:#fff; border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  .card { background:#fff; color:inherit; border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); container-type:inline-size; }
 
   .vision { text-align:center; font-style:italic; color:#374151; margin-bottom:16px; font-size:14px; }
-  .vision input { width:100%; border:none; border-bottom:1px dashed #d1d5db; text-align:center; padding:6px; font-size:16px; outline:none; }
+  .vision input { width:100%; border:none; border-bottom:1px dashed #d1d5db; text-align:center; padding:6px; font-size:16px; outline:none; background:transparent; color:inherit; }
 
   .pillar-goal { margin-top:8px; padding-top:10px; border-top:1px dashed #e5e7eb; }
   .pillar-goal-bar { height:6px; border-radius:4px; background:#e5e7eb; overflow:hidden; margin:6px 0; }
@@ -41,7 +51,14 @@
   .pillar-goal-txt.todo { color:#b45309; }
 
   /* ===== Header：問候語 + 人生進度 ===== */
-  .header { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .header {
+    display:flex; flex-direction:column; gap:8px; margin-bottom:16px;
+    padding:16px 18px; border-radius:16px;
+    background: light-dark(#fff, #1e293b);
+    border: 1px solid light-dark(rgba(15,23,42,.05), rgba(148,163,184,.08));
+    box-shadow: light-dark(0 1px 2px rgba(15,23,42,.04), 0 1px 2px rgba(0,0,0,.3)),
+                light-dark(0 8px 24px -12px rgba(15,23,42,.12), 0 8px 24px -12px rgba(0,0,0,.5));
+  }
   .header .hello { font-size:15px; font-weight:700; color:#0f766e; text-align:center; }
   .header .hello .pct { color:#f97316; }
   .header-mission { text-align:center; font-size:12px; font-style:italic; color:#6b7280; padding:0 12px; }
@@ -421,6 +438,7 @@
     #backupStatus:not(:empty) { color:#5eead4; }
     .card { background:#1e293b; box-shadow:0 2px 8px rgba(0,0,0,.35); }
     .vision, .vision input { color:#cbd5e1; }
+    .vision input { background:transparent; }
     .vision input::placeholder, textarea::placeholder, input::placeholder { color:#64748b; }
     .vision input { border-bottom-color:#475569; }
     .sub, .score-item .label, .log, .review-row .k, .corr-hint, .corr-mini,
@@ -613,12 +631,50 @@
   }
   .section-title { letter-spacing: .01em; }
 
+  /* ===== 分頁導航：箭頭 ↔ 軸線的無障礙文案（供螢幕閱讀器，視覺上隱藏） ===== */
+  .visually-hidden {
+    position: absolute !important; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .toggle[aria-expanded="false"]:not([data-i18n])::after { content: "▾"; margin-left: 4px; }
+  .toggle[aria-expanded="true"]:not([data-i18n])::after { content: "▴"; margin-left: 4px; }
+
+  /* ===== 分頁導航：當前頁籤底色（不只靠顏色，也有字重與下劃線） ===== */
+  .tabbar-btn { position: relative; }
+  .tabbar-btn.active { background: rgba(15,118,110,.08); }
+  .tabbar-btn.active::after {
+    content: ""; position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+    width: 22px; height: 3px; border-radius: 2px; background: currentColor; opacity: .9;
+  }
+  .tabbar-btn:focus-visible { outline: 2px solid #0f766e; outline-offset: -2px; }
+  /* 尊重「減少動態效果」偏好 */
+  @media (prefers-reduced-motion: reduce) {
+    .tabbar-btn, .tabbar-btn .tb-ico, .card[data-tab].tab-active { transition: none; animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
+
   @media (prefers-color-scheme: dark) {
     .tabbar { background: rgba(15,23,42,.9); border-top-color: #1e293b; box-shadow: 0 -2px 12px rgba(0,0,0,.4); }
     .tabbar-btn { color: #64748b; }
     .tabbar-btn.active { color: #5eead4; }
     .tabbar-btn:focus-visible { outline-color: #2dd4bf; }
     .card { border-color: rgba(148,163,184,.08); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5); }
+    .tabbar-btn.active { background: rgba(45,212,191,.12); }
+  }
+
+  /* ===== 寫死的「深色專用」底色 → 一處定義、兩色自動切換 =====
+     這些 class 原本只在深色媒體查詢或淺色 inline 寫死，無法主題化；
+     改成 light-dark() 後，任何未來的主題切換（含手動選深色）都能直接生效。 */
+  .card[data-tab] {
+    background: light-dark(#fff, #1e293b);
+    border-color: light-dark(rgba(15,23,42,.05), rgba(148,163,184,.08));
+    box-shadow: light-dark(0 1px 2px rgba(15,23,42,.04), 0 1px 2px rgba(0,0,0,.3)),
+                light-dark(0 8px 24px -12px rgba(15,23,42,.12), 0 8px 24px -12px rgba(0,0,0,.5));
+  }
+  /* 原生控件原生支援深色（force 到自訂品牌色也不失效） */
+  input[type=range], input[type=checkbox], input[type=radio], progress {
+    accent-color: var(--brand);
   }
 </style>
 </head>
@@ -929,20 +985,20 @@
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
-  <nav class="tabbar" id="tabbar" aria-label="分頁導航">
-    <button class="tabbar-btn active" data-target="today" onclick="switchTab('today')">
+  <nav class="tabbar" id="tabbar" aria-label="分頁導航" role="tablist">
+    <button class="tabbar-btn active" data-target="today" role="tab" aria-selected="true" onclick="switchTab('today')">
       <span class="tb-ico">☀️</span><span class="tb-label" data-i18n="tab.today">今日</span>
     </button>
-    <button class="tabbar-btn" data-target="review" onclick="switchTab('review')">
+    <button class="tabbar-btn" data-target="review" role="tab" aria-selected="false" onclick="switchTab('review')">
       <span class="tb-ico">📊</span><span class="tb-label" data-i18n="tab.review">複盤</span>
     </button>
-    <button class="tabbar-btn" data-target="log" onclick="switchTab('log')">
+    <button class="tabbar-btn" data-target="log" role="tab" aria-selected="false" onclick="switchTab('log')">
       <span class="tb-ico">📓</span><span class="tb-label" data-i18n="tab.log">記錄</span>
     </button>
-    <button class="tabbar-btn" data-target="growth" onclick="switchTab('growth')">
+    <button class="tabbar-btn" data-target="growth" role="tab" aria-selected="false" onclick="switchTab('growth')">
       <span class="tb-ico">🌱</span><span class="tb-label" data-i18n="tab.growth">成長</span>
     </button>
-    <button class="tabbar-btn" data-target="settings" onclick="switchTab('settings')">
+    <button class="tabbar-btn" data-target="settings" role="tab" aria-selected="false" onclick="switchTab('settings')">
       <span class="tb-ico">⚙️</span><span class="tb-label" data-i18n="tab.settings">設定</span>
     </button>
   </nav>
@@ -2824,7 +2880,7 @@ function renderGoalSummary(){
     const q = idx ? idx.quad : null, sub = idx ? idx.sub : null;
     return { q, sub, goal: g[k], cnt: recentActionCount(k) };
   });
-  if (!items.length) { el.innerHTML = ''; return; }
+  if (!items.length) { el.replaceChildren(); return; }
   const done = items.filter(i => i.cnt >= i.goal).length;
   el.innerHTML = items.map(i => {
     const val = currentSubs[i.sub.key];
@@ -2918,7 +2974,7 @@ let habitSubEditor = null; // 目前展開歸屬設定的習慣 id
 function renderHabits(){
   const wrap = document.getElementById('habitWrap');
   const habits = db.getHabits().filter(h => h.active);
-  if(!habits.length){ wrap.innerHTML = ''; return; }
+  if(!habits.length){ wrap.replaceChildren(); return; }
   wrap.innerHTML = `
     <div class="habit-head" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span style="flex:1">${t('habit.todayDone', { n: habits.length })}</span>
@@ -3341,7 +3397,7 @@ function renderBestAction(){
 
   // 4) 都很均衡
   if(!text){
-    if(!cks.length && !ass.length){ el.innerHTML = ''; return; }
+    if(!cks.length && !ass.length){ el.replaceChildren(); return; }
     text = t('advice.keep');
   }
   el.innerHTML = `<div class="corr-wrap" style="margin-top:0;border-top:none;padding-top:0">
@@ -3501,7 +3557,7 @@ function renderHabitROI(){
   const habits = db.getHabits();
   const ass = db.getDailyAssessments();
   if(!habits.length || ass.length < 2){
-    if(!habits.length){ el.innerHTML = ''; return; }
+    if(!habits.length){ el.replaceChildren(); return; }
     el.innerHTML = `<div class="corr-wrap">
       <div class="corr-title">${t('roi.title')}</div>
       <div class="corr-hint">${t('roi.empty')}</div>
@@ -3566,7 +3622,7 @@ function renderSynergyPreview(){
   const active = SYNERGIES.filter(s => s.quads.every(q => arr.includes(q)));
   const missing = SYNERGIES.filter(s => !s.quads.every(q => arr.includes(q)) && s.quads.some(q => arr.includes(q)))
     .sort((a, b) => b.quads.filter(q => arr.includes(q)).length - a.quads.filter(q => arr.includes(q)).length);
-  if (!active.length && !missing.length) { el.innerHTML = ''; return; }
+  if (!active.length && !missing.length) { el.replaceChildren(); return; }
   const nameOf = k => QUAD_INDEX[k];
   let html = '';
   if (active.length) {
@@ -3586,7 +3642,7 @@ function renderSynergyReport(){
   if(!el) return;
   const week = synergyStats(7);
   const all = synergyStats(null);
-  if (!all.days) { el.innerHTML = ''; return; }
+  if (!all.days) { el.replaceChildren(); return; }
   const nameOf = k => QUAD_INDEX[k];
   const hitted = Object.keys(all.hit).sort((a, b) => all.hit[b] - all.hit[a]);
   el.innerHTML = `<div class="corr-wrap">
@@ -3805,8 +3861,8 @@ function renderInsights(){
     rows.push({ q, sub, n, v, pressure: n * 10 - v * 1.0 });
   }));
   // 排序：行動多且分數低的最該注意（pressure 大）
-  const hot = rows.slice().sort((a,b) => b.pressure - a.pressure)[0];
-  const cold = rows.slice().sort((a,b) => a.pressure - b.pressure).find(r => r.v <= 5);
+  const hot = rows.toSorted((a,b) => b.pressure - a.pressure)[0];
+  const cold = rows.toSorted((a,b) => a.pressure - b.pressure).find(r => r.v <= 5);
 
   let advice = '';
   if(hot.n > 0 && hot.v <= 5) advice = t('insight.hot', { sub: hot.sub.name, n: hot.n, v: hot.v });
@@ -3835,7 +3891,7 @@ function renderSnapshots(){
   const toSel = document.getElementById('snapTo');
   const grid = document.getElementById('snapGrid');
   if (ass.length < 2) {
-    fromSel.innerHTML = toSel.innerHTML = '';
+    fromSel.replaceChildren(); toSel.replaceChildren();
     grid.innerHTML = `<div class="review-empty">${t('snap.needTwo')}</div>`;
     return;
   }
@@ -3868,7 +3924,7 @@ function drawSnapshot(){
 // ============ 日記列表 ============
 function renderDiary(){
   const el = document.getElementById('diaryList');
-  const all = db.getCheckins().slice().reverse();
+  const all = db.getCheckins().toReversed();
   if(!all.length){ el.innerHTML=`<div style="color:#9ca3af;font-size:14px">${t('diary.empty')}</div>`; return; }
   // 子維度 key → {name, color} 查表
   const subMap = {};
@@ -4732,10 +4788,10 @@ function dismissLegacyImport(){
         const val = currentSubs[subKey];
         const goal = db.get('subGoals', {})[subKey] || 0;
         const actions = subActionDates(subKey);
-        const actionDays = [...actions].sort().reverse();
+        const actionDays = [...actions].toSorted((a,b) => b.localeCompare(a));
         // 分數變化歷程
         const histHtml = hist.length
-          ? `<div class="entry-list">${hist.slice().reverse().map(h => `<div class="entry-row"><span class="ed">${h.date}</span><span class="es" style="color:var(--qc)">${h.val}</span></div>`).join('')}</div>`
+          ? `<div class="entry-list">${hist.toReversed().map(h => `<div class="entry-row"><span class="ed">${h.date}</span><span class="es" style="color:var(--qc)">${h.val}</span></div>`).join('')}</div>`
           : `<div class="subdetail-empty">${t('subdetail.emptyScore')}</div>`;
         // 行動日歷程
         const actHtml = actionDays.length
@@ -5038,6 +5094,13 @@ function dismissLegacyImport(){
       // ============ 底部導航：卡片分頁切換 ============
       const TAB_KEY = 'life-game-v2:tab';
       const TAB_TARGETS = ['today','review','log','growth','settings'];
+      const TAB_LABELS = { today:'tab.today', review:'tab.review', log:'tab.log', growth:'tab.growth', settings:'tab.settings' };
+      // 分頁切換僅是客戶端內叻，用 history 記錄以便「上一頁」回到上一個分頁
+      let tabPushed = false;
+      function tabFromLocation(){
+        const m = (location.hash || '').match(/tab=([a-z]+)/);
+        return m && TAB_TARGETS.includes(m[1]) ? m[1] : null;
+      }
       function activateCardTab(card){
         if(!card || !card.dataset.tab) return;
         switchTab(card.dataset.tab, true);
@@ -5047,12 +5110,21 @@ function dismissLegacyImport(){
         document.querySelectorAll('main.app-grid > .card[data-tab]').forEach(c => {
           c.classList.toggle('tab-active', c.dataset.tab === tab);
         });
+        // 分頁用原生 tablist 語義：當前鍵高亮 + aria-selected
         document.querySelectorAll('.tabbar-btn').forEach(b => {
           const on = b.dataset.target === tab;
           b.classList.toggle('active', on);
-          b.setAttribute('aria-current', on ? 'page' : 'false');
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.tabIndex = on ? 0 : -1;
         });
+        const tabsEl = document.querySelector('main.app-grid');
+        if(tabsEl) tabsEl.setAttribute('aria-label', t(TAB_LABELS[tab] || 'tab.today'));
         try { localStorage.setItem(TAB_KEY, tab); } catch(_){}
+        // 網址 hash 同步（不堆疊歷史）
+        try {
+          const next = location.pathname + location.search + '#tab=' + tab;
+          (history.replaceState || (()=>{}))(null, '', next);
+        } catch(_){}
         // 切換後雷達/趨勢圖若在隱藏 tab 曾建於 0 尺寸，重繪一次
         if(tab === 'today' || tab === 'review'){
           setTimeout(() => { try { renderRadar(); renderTrend(); } catch(_){}
@@ -5064,8 +5136,14 @@ function dismissLegacyImport(){
       function initTabs(){
         let saved = null;
         try { saved = localStorage.getItem(TAB_KEY); } catch(_){}
+        const initial = tabFromLocation() || (saved && TAB_TARGETS.includes(saved) ? saved : 'today');
         document.body.classList.add('tabs-ready');
-        switchTab(saved && TAB_TARGETS.includes(saved) ? saved : 'today', true);
+        switchTab(initial, true);
+        // 瀏覽器「上一頁/下一頁」回到其他分頁
+        window.addEventListener('hashchange', () => {
+          const tab = tabFromLocation();
+          if(tab) switchTab(tab, true);
+        });
       }
 
       // ============ 新手引導 ============
