@@ -78,6 +78,9 @@
   .radar-wrap { display:flex; justify-content:center; height: clamp(220px, 62vw, 320px); }
   @media (min-width: 760px) { .radar-wrap { height: clamp(280px, 30vw, 400px); } }
   .radar-wrap > canvas { display:block; }
+  .radar-hint { text-align:center; font-size:12px; line-height:1.6; margin:2px 0 8px; color: light-dark(#6b7280, #94a3b8); }
+  .radar-hint.warn { color: light-dark(#b45309, #fbbf24); }
+  .radar-hint:empty { display:none; }
   .chart-box { position:relative; height:180px; }
   .chart-empty {
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
@@ -849,6 +852,7 @@
     <!-- 雷達圖 + 分數（桌面端佔滿兩欄，因為它是視覺主體） -->
     <div class="card span-2" data-tab="today">
       <div class="radar-wrap"><canvas id="radar" height="240"></canvas></div>
+      <div class="radar-hint" id="radarHint"></div>
       <div class="scores">
         <div class="score-item s-mind"><div class="val" id="sv-mind">5</div><div class="label" data-i18n="score.mind">心 Mind</div></div>
         <div class="score-item s-body"><div class="val" id="sv-body">5</div><div class="label" data-i18n="score.body">身 Body</div></div>
@@ -1290,6 +1294,9 @@ function setToggleLabel(toggleEl){
         'heat.hint': '提示：點格子跳到滑桿 · 長按查看子維度詳情',
         'rate.goalRow': '象限目標分（虛線圈）',
         'radar.score': '分數', 'radar.goal': '目標',
+        'radar.noGoal': '未設定',
+        'radar.hint': '實線＝現狀，虛線＝目標。在「複盤 → 四象限評分」設定目標分會出現虛線。',
+        'radar.hintNoChart': '圖表未載入，無法顯示現狀與目標線。',
         'rate.unsaved': '有未保存的調整，記得按「保存評分」',
         'insight.balanced': '✅ 四象限相當均衡（{avg} 分）。下一步可以均勻提升，或為每個象限設定更高目標。',
         'insight.bottleneck': '⚠️ <b>{icon} {low}</b> 是你的瓶頸（{v} 分，比最高的 {high} 低 {gap} 分）。',
@@ -1618,6 +1625,9 @@ function setToggleLabel(toggleEl){
         'heat.hint': 'Tip: tap a cell to jump to the slider · long-press for details',
         'rate.goalRow': 'Quadrant target (dashed ring)',
         'radar.score': 'Score', 'radar.goal': 'Goal',
+        'radar.noGoal': 'Not set',
+        'radar.hint': 'Solid = current, dashed = goal. Set quadrant goals in Review → Quadrants to add the dashed line.',
+        'radar.hintNoChart': 'Chart not loaded — cannot draw the current / goal lines.',
         'rate.unsaved': 'You have unsaved changes — remember to press “Save Ratings”',
         'insight.balanced': '✅ The four quadrants are quite balanced ({avg}). Next, raise them evenly or set a higher goal for each.',
         'insight.bottleneck': '⚠️ <b>{icon} {low}</b> is your bottleneck ({v} pts, {gap} below the highest, {high}).',
@@ -2690,6 +2700,8 @@ const coloredAxesPlugin = {
 };
 
 // 建立雷達圖（只跑一次）
+// 目標線：深灰（深色主題用淺灰）——與任何象限色都不同，且比琥珀色更中性
+function GOAL_COLOR(){ return isDark() ? 'rgba(226,232,240,.95)' : 'rgba(51,65,85,.95)'; }
 function createRadarChart(){
   const ctx = document.getElementById('radar');
   if (!ctx) return null;
@@ -2714,13 +2726,17 @@ function createRadarChart(){
           pointHoverRadius: 6,
         },
         {
+          // 未設目標的象限給 null：Chart.js 會斷開線段，避免畫出一條與現狀完全重疊的「假目標」
           label: t('radar.goal'),
-          data: DIM_ORDER.map(d => db.getGoals()[d] != null ? db.getGoals()[d] : currentScores[d]),
-          borderColor: 'rgba(148,163,184,.9)',
-          borderDash: [5,4], borderWidth: 1.5,
+          data: DIM_ORDER.map(d => db.getGoals()[d] != null ? db.getGoals()[d] : null),
+          // 目標線用深灰 + 白色空心點，在任何背景上都可與現狀（象限色實心點）區分；虛線本身即「目標」語義
+          borderColor: GOAL_COLOR(),
+          borderDash: [6, 4], borderWidth: 2,
           backgroundColor: 'transparent',
-          pointRadius: 0, fill: false,
-          hidden: true,
+          pointRadius: 4, pointBackgroundColor: isDark() ? '#0f172a' : '#ffffff',
+          pointBorderColor: GOAL_COLOR(), pointBorderWidth: 2,
+          pointHoverRadius: 6,
+          fill: false,
         },
       ],
     },
@@ -2732,15 +2748,15 @@ function createRadarChart(){
         r:{
           min:0, max:10,
           ticks:{stepSize:2, color:chartTickColor(), showLabelBackdrop:false},
-          pointLabels:{ color:(c)=>colors[c.index % 4], font:{ weight:'600' } },
+          pointLabels:{ color:(c)=>colors[c.index % 4], font:{ weight:'600', size:12 } },
           grid:{ color:chartGridColor() },
           angleLines:{ color:chartAngleColor() }
         }
       },
       plugins:{
         coloredAxes: {},
-        legend:{display:false, position:'bottom', labels:{ color:chartLegendColor() }},
-        tooltip:{ callbacks:{ label:(c)=>`${c.dataset.label}·${c.chart.data.labels[c.dataIndex]}：${c.parsed.r}` } }
+        legend:{display:true, position:'bottom', labels:{ color:chartLegendColor(), font:{ size:11 }, boxWidth:10, boxHeight:10, usePointStyle:true, pointStyle:(c)=> c.datasetIndex === 1 ? 'rectRot' : 'circle' }},
+        tooltip:{ callbacks:{ label:(c)=> c.parsed.r == null ? `${c.dataset.label}·${c.chart.data.labels[c.dataIndex]}：${t('radar.noGoal')}` : `${c.dataset.label}·${c.chart.data.labels[c.dataIndex]}：${c.parsed.r}` } }
       }
     }
   });
@@ -2751,14 +2767,15 @@ function createRadarChart(){
 function updateRadarData(){
   if (!radarChart) { createRadarChart(); return; }
   const goals = db.getGoals();
-  const hasGoals = DIM_ORDER.some(d => goals[d] != null);
   const line = radarChart.data.datasets[0];
   line.data = DIM_ORDER.map(d => currentScores[d]);
   line.pointBackgroundColor = DIM_ORDER.map(d => DIM_COLORS[d]);
   const goalDs = radarChart.data.datasets[1];
-  goalDs.data = DIM_ORDER.map(d => goals[d] != null ? goals[d] : currentScores[d]);
-  goalDs.hidden = !hasGoals;
-  radarChart.options.plugins.legend.display = hasGoals;
+  // 未設的象限用 null：線段斷開，避免目標線與現狀線完全重疊而看不出差別
+  goalDs.data = DIM_ORDER.map(d => goals[d] != null ? goals[d] : null);
+  goalDs.borderColor = GOAL_COLOR();
+  goalDs.pointBorderColor = GOAL_COLOR();
+  radarChart.options.plugins.legend.display = true;
   radarChart.update('none'); // 不做動畫，拖動時更順
   syncScoreCards();
 }
@@ -2778,6 +2795,16 @@ function renderRadar(){
   syncScoreCards();
   renderInsight();
   renderHeatmap();
+  renderRadarHint();
+}
+
+// 圖例文字下方的小提示：確保使用者知道實線是現狀、虛線是目標
+// 若圖表根本沒載入，也直接說清楚，避免看到空白圖而以為壞了
+function renderRadarHint(){
+  const el = document.getElementById('radarHint');
+  if (!el) return;
+  el.textContent = chartReady() ? t('radar.hint') : t('radar.hintNoChart');
+  el.classList.toggle('warn', !chartReady());
 }
 
 // ============ 象限失衡提示 ============
