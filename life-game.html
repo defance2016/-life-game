@@ -73,10 +73,23 @@
   .prof-field input:focus, .prof-field textarea:focus { border-color:#0f766e; }
   .prof-note { font-size:12px; color:#9ca3af; }
 
-  .radar-wrap { display:flex; justify-content:center; }
+  /* 圖表容器必須有高度（Chart.js maintainAspectRatio:false + 父層 height=0 會畫不出來）
+     全寬卡片用 clamp 控制高度，避免雷達圖被拉成正方形時過高 */
+  .radar-wrap { display:flex; justify-content:center; height: clamp(220px, 62vw, 320px); }
+  @media (min-width: 760px) { .radar-wrap { height: clamp(280px, 30vw, 400px); } }
+  .radar-wrap > canvas { display:block; }
+  .chart-box { position:relative; height:180px; }
+  .chart-empty {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:16px; font-size:13px; line-height:1.6;
+    color: light-dark(#9ca3af, #64748b);
+    border:1px dashed light-dark(#e5e7eb, #334155); border-radius:12px;
+  }
+  @media (min-width: 760px) { .chart-box { height:240px; } }
   canvas { max-width:100%; }
 
   .scores { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  @media (min-width: 760px) { .scores { grid-template-columns:repeat(4, 1fr); } }
   .score-item { text-align:center; padding:10px; border-radius:12px; }
   .score-item .val { font-size:28px; font-weight:700; }
   .score-item .label { font-size:12px; color:#6b7280; }
@@ -164,6 +177,11 @@
   .heat-title { font-size:13px; color:#6b7280; margin-bottom:8px; }
   .heat-grid { display:flex; flex-direction:column; gap:6px; }
   .heat-row { display:grid; grid-template-columns:64px 1fr 1fr 1fr; gap:6px; align-items:center; }
+  @media (min-width: 760px) {
+    /* 雷達卡全寬時，熱力圖改為兩欄象限（每象限 3 子維度）避免橫向拉太長 */
+    .heat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px 24px; }
+    .heat-row { grid-template-columns:80px repeat(3, minmax(0,1fr)); }
+  }
   .heat-row .heat-label { font-size:12px; font-weight:600; }
   .heat-cell { height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; cursor:pointer; transition:transform .15s; }
   .heat-cell:hover { transform:scale(1.04); }
@@ -567,22 +585,27 @@
     .chart-fail { background:#3a2e12; border-color:#78560f; color:#fcd34d; }
   }
 
-  /* ===== 寬螢幕：兩欄布局（左：狀態與雷達；右：打卡與記錄） ===== */
+  /* ===== 寬螢幕：兩欄網格（左：狀態與雷達；右：打卡與記錄） ===== */
+  /* 用 grid 而非 multi-column：multi-column 會把卡片拆到兩欄、欄高失衡、
+     且與 tab 隱藏規則衝突（display:inline-block 權重蓋不掉 tabs-ready 的 display:none）。 */
   @media (min-width: 760px) {
-    body { max-width:1040px; padding:24px;
+    body { max-width:1100px; padding:24px;
       padding-left:max(24px, env(safe-area-inset-left));
       padding-right:max(24px, env(safe-area-inset-right));
     }
     main.app-grid {
-      column-count:2;
-      column-gap:16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: dense;
+      gap: 16px;
+      align-items: start;
     }
-    main.app-grid > .card {
-      break-inside: avoid;
-      display: inline-block;
-      width: 100%;
-      vertical-align: top;
-    }
+    /* 卡片内的 margin-bottom 改由 grid gap 管，避免累加 */
+    main.app-grid > .card { margin-bottom: 0; }
+    /* 卡片可自行隢入短欄，避免左欄底部留大片空白 */
+    main.app-grid > .card.tab-active { grid-row-end: span 1; }
+    /* 單卡片分頁（如「今日」雷達全寬）可自行拉伸：id 為 radar 卡 */
+    main.app-grid > .card[data-tab].tab-active.span-2 { grid-column: 1 / -1; }
   }
 
   /* ===== 分頁（底部導航）切換：只顯示目前 tab 的卡片 ===== */
@@ -590,7 +613,9 @@
   body.tabs-ready main.app-grid > .card[data-tab] { display: none; }
   body.tabs-ready main.app-grid > .card.tab-active { display: block; }
   @media (min-width: 760px) {
-    body.tabs-ready main.app-grid > .card.tab-active { display: inline-block; }
+    /* 必須蓋回 grid（而非 inline-block），否則卡片會被拆到占卜定位 */
+    body.tabs-ready main.app-grid > .card.tab-active { display: block; grid-column: auto; }
+    body.tabs-ready main.app-grid > .card.tab-active.span-2 { grid-column: 1 / -1; }
   }
 
   /* ===== 底部導航欄 ===== */
@@ -661,6 +686,27 @@
     .tabbar-btn:focus-visible { outline-color: #2dd4bf; }
     .card { border-color: rgba(148,163,184,.08); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5); }
     .tabbar-btn.active { background: rgba(45,212,191,.12); }
+  }
+
+  /* ===== 桌面端：底部導航改為置中膠囊（不再橫跨全屏） ===== */
+  @media (min-width: 760px) {
+    /* header 與標題也跟內容同寬居中 */
+    #appHeader, h1, .sub { max-width: 1100px; margin-left: auto; margin-right: auto; }
+    .tabbar {
+      left: auto; right: 24px; transform: none;
+      bottom: 20px; width: auto; gap: 0;
+      padding: 5px; border-radius: 999px;
+      border: 1px solid light-dark(rgba(15,23,42,.08), rgba(148,163,184,.1));
+      box-shadow: 0 8px 28px -6px light-dark(rgba(15,23,42,.18), rgba(0,0,0,.6));
+    }
+    .tabbar-btn {
+      flex: 0 0 auto; flex-direction: column; gap: 2px;
+      padding: 7px 14px; border-radius: 999px;
+    }
+    .tabbar-btn .tb-label { font-size: 11px; }
+    .tabbar-btn.active .tb-ico { transform: scale(1.06); }
+    .tabbar-btn.active::after { display: none; }
+    body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   }
 
   /* ===== 寫死的「深色專用」底色 → 一處定義、兩色自動切換 =====
@@ -756,8 +802,8 @@
       </div>
     </div>
 
-    <!-- 雷達圖 + 分數 -->
-    <div class="card" data-tab="today">
+    <!-- 雷達圖 + 分數（桌面端佔滿兩欄，因為它是視覺主體） -->
+    <div class="card span-2" data-tab="today">
       <div class="radar-wrap"><canvas id="radar" height="240"></canvas></div>
       <div class="scores">
         <div class="score-item s-mind"><div class="val" id="sv-mind">5</div><div class="label" data-i18n="score.mind">心 Mind</div></div>
@@ -872,7 +918,7 @@
           <span class="tab" data-view="sub" onclick="setTrendView('sub')" data-i18n="trend.sub">子維度</span>
           <span class="tab" data-view="mood" onclick="setTrendView('mood')" data-i18n="trend.mood">心情</span>
         </div>
-        <canvas id="line" height="160"></canvas>
+        <div class="chart-box"><canvas id="line" height="160"></canvas></div>
       </div>
     </div>
 
@@ -1229,6 +1275,7 @@ function setToggleLabel(toggleEl){
         'diary.count': '共 {n} 筆', 'diary.countFiltered': '共 {n} 筆（篩選後）',
         'diary.syn': '🔗 {names} +{xp}XP',
         'trend.quad': '四象限', 'trend.sub': '子維度', 'trend.mood': '心情',
+        'trend.empty': '還沒有可畫的資料——先保存一次評分或打一次卡吧。',
         'reminder.unsupported': '此瀏覽器不支援通知，但提醒邏輯仍會在頁面開啟時運作。',
         'reminder.denied': '通知已被封鎖，請到瀏覽器設定允許本網站通知。',
         'reminder.on': '已開啟：每天 {time} 提醒你打卡（需保持頁面在背景或已加到主畫面）。',
@@ -1556,6 +1603,7 @@ function setToggleLabel(toggleEl){
         'diary.count': '{n} in total', 'diary.countFiltered': '{n} in total (filtered)',
         'diary.syn': '🔗 {names} +{xp}XP',
         'trend.quad': 'Quadrants', 'trend.sub': 'Sub-dimensions', 'trend.mood': 'Mood',
+        'trend.empty': 'Nothing to plot yet — save a score or check in first.',
         'reminder.unsupported': 'This browser doesn\u2019t support notifications, but reminders still run while the page is open.',
         'reminder.denied': 'Notifications are blocked. Please allow them for this site in your browser settings.',
         'reminder.on': 'On: a daily reminder at {time} (requires the page in the background or added to the home screen).',
@@ -2634,6 +2682,8 @@ function createRadarChart(){
     },
     plugins: [coloredAxesPlugin],
     options: {
+      responsive: true,
+      maintainAspectRatio: false,
       scales:{
         r:{
           min:0, max:10,
@@ -3240,10 +3290,25 @@ function renderTrend(){
   if(lineChart){ lineChart.destroy(); lineChart = null; }
   if(!ctx || !chartReady()){ showChartUnavailable(); return; }
 
+  // 無資料時給空狀態提示（否則卡片只剩一片空白，看起來像壞了）
+  const trendEmpty = () => {
+    const box = ctx.parentElement;
+    if(ctx) ctx.style.display = 'none';
+    let hint = box.querySelector('.chart-empty');
+    if(!hint){ hint = document.createElement('div'); hint.className = 'chart-empty'; box.appendChild(hint); }
+    hint.textContent = t('trend.empty');
+  };
+  const clearEmpty = () => {
+    ctx.style.display = '';
+    const hint = ctx.parentElement.querySelector('.chart-empty');
+    if(hint) hint.remove();
+  };
+
   if (trendView === 'mood') {
     // 心情：每個打卡日一條折線（同一天多筆取平均）
     const cks = db.getCheckins().filter(c => c.mood);
-    if(cks.length === 0) return;
+    if(cks.length === 0){ trendEmpty(); return; }
+    clearEmpty();
     const byDate = {};
     cks.forEach(c => { (byDate[c.date] = byDate[c.date] || []).push(c.mood); });
     const labels = Object.keys(byDate).sort();
@@ -3251,13 +3316,14 @@ function renderTrend(){
     lineChart = new Chart(ctx, {
       type:'line',
       data:{ labels, datasets:[{ label:t('trend.mood'), data, borderColor:'#0f766e', backgroundColor:'rgba(15,118,110,.10)', fill:true, tension:.3, pointRadius:3 }] },
-      options:{ scales:{ y:{ min:0, max:5, ticks:{ stepSize:1, color:chartTickColor() }, grid:{ color:chartGridColor() }, border:{ color:chartGridColor() } }, x:{ ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() } } }, plugins:{ legend:{ display:false } } }
+      options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ min:0, max:5, ticks:{ stepSize:1, color:chartTickColor() }, grid:{ color:chartGridColor() }, border:{ color:chartGridColor() } }, x:{ ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() } } }, plugins:{ legend:{ display:false } } }
     });
     return;
   }
 
   const ass = db.getDailyAssessments();
-  if(ass.length < 1) return;
+  if(ass.length < 1){ trendEmpty(); return; }
+  clearEmpty();
   const labels = ass.map(a=>a.date);
   let ds;
   if (trendView === 'sub') {
@@ -3279,7 +3345,7 @@ function renderTrend(){
   lineChart = new Chart(ctx, {
     type:'line',
     data:{ labels, datasets: ds },
-    options:{ scales:{ y:{min:0,max:10, ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() }, border:{ color:chartGridColor() } }, x:{ ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() } } }, plugins:{legend:{display:true, position:'bottom', labels:{ color:chartLegendColor(), boxWidth:10, font:{ size:10 } }}} }
+    options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{min:0,max:10, ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() }, border:{ color:chartGridColor() } }, x:{ ticks:{ color:chartTickColor() }, grid:{ color:chartGridColor() } } }, plugins:{legend:{display:true, position:'bottom', labels:{ color:chartLegendColor(), boxWidth:10, font:{ size:10 } }}} }
   });
 }
 
