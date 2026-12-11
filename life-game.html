@@ -644,6 +644,10 @@
     main.app-grid > .card.tab-active { grid-row-end: span 1; }
     /* 單卡片分頁（如「今日」雷達全寬）可自行拉伸：id 為 radar 卡 */
     main.app-grid > .card[data-tab].tab-active.span-2 { grid-column: 1 / -1; }
+
+    /* 「今日」維持單列：一天一個動線，不需要左右跳看 */
+    /* 單列時內容不要被拉到 1100px 寬；限制可讀寬並置中 */
+    main.app-grid > .card.tab-active[data-tab="today"] { max-width: 760px; margin-inline: auto; width: 100%; }
   }
 
   /* ===== 分頁（底部導航）切換：只顯示目前 tab 的卡片 ===== */
@@ -654,6 +658,8 @@
     /* 必須蓋回 grid（而非 inline-block），否則卡片會被拆到占卜定位 */
     body.tabs-ready main.app-grid > .card.tab-active { display: block; grid-column: auto; }
     body.tabs-ready main.app-grid > .card.tab-active.span-2 { grid-column: 1 / -1; }
+    /* 注意：必須寫在上述兩條之後，且權重不低于它們，否則今日的單列會被 grid-column:auto 蓋掉 */
+    body.tabs-ready main.app-grid > .card.tab-active[data-tab="today"] { grid-column: 1 / -1; }
   }
 
   /* ===== 底部導航欄 ===== */
