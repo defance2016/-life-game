@@ -131,6 +131,44 @@
   .slider-row .row-head .dim { font-weight:600; }
   .slider-row .row-head .score { color:#0f766e; font-weight:700; }
   input[type=range] { width:100%; accent-color:#0f766e; }
+  /* 自繪滑杆軌道：不依賴瀏覽器預設（部分 WebKit/無頭渲染會把未填充段畫成黑軌） */
+  @supports (appearance: none) {
+    input[type=range] {
+      -webkit-appearance: none; appearance: none;
+      height: 22px; background: transparent; cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 5px; border-radius: 3px;
+      background: light-dark(#e2e8f0, #334155);
+    }
+    input[type=range]::-moz-range-track {
+      height: 5px; border-radius: 3px;
+      background: light-dark(#e2e8f0, #334155);
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%;
+      background: var(--qc, #0f766e); border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(15,23,42,.3);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--qc, #0f766e); border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(15,23,42,.3);
+    }
+    input[type=range]:focus-visible { outline: 2px solid #2dd4bf; outline-offset: 4px; border-radius: 6px; }
+    /* 目標分滑桿：灰藍色、稍小 */
+    input[type=range].goal-range::-webkit-slider-thumb { background: light-dark(#94a3b8, #64748b); width:14px; height:14px; margin-top:-4.5px; }
+    input[type=range].goal-range::-moz-range-thumb { background: light-dark(#94a3b8, #64748b); width:12px; height:12px; }
+  }
+  /* 卡片/區塊不強制深色：避免頁首上的原生滑桿軌道在淺色主題下被畫成黑色 */
+  .card, .quad, .sub-row, .settings-row { color-scheme: inherit; }
+  .card input[type=range], .card input[type=checkbox], .card input[type=radio] { color-scheme: only light; }
+  @media (prefers-color-scheme: dark) {
+    .card input[type=range], .card input[type=checkbox], .card input[type=radio] { color-scheme: only dark; }
+  }
+  /* 象限目標分的滑桿：低調灰藍，但同樣自己控制規則，不依賴 inline style */
+  .card input[type=range].goal-range { accent-color: light-dark(#94a3b8, #64748b); }
 
   .quad { margin-bottom:10px; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
   .quad-head { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; cursor:pointer; user-select:none; background:#f8fafc; }
@@ -2861,8 +2899,7 @@ function renderQuadrants(){
           <span class="sub-name">${t('rate.goalRow')}</span>
           <span class="score" id="goal-${q.key}-val" style="color:#94a3b8">${goal != null ? goal : '—'}</span>
         </div>
-        <input type="range" min="1" max="10" value="${goal != null ? goal : 5}"
-          style="accent-color:#cbd5e1"
+        <input class="goal-range" type="range" min="1" max="10" value="${goal != null ? goal : 5}"
           oninput="setGoal('${q.key}',this.value)">
       </div>`;
     return `
@@ -5235,12 +5272,28 @@ function dismissLegacyImport(){
         i.scrollIntoView({ behavior:'smooth', block:'center' });
         i.focus();
       }
-      // 引導點擊：打開指定區塊並滾動到它（若在別的 tab 先切過去）
+      // 引導點擊：切到對應分頁、展開該區塊、展開子象限，再滾動到「真正可操作的位置」
+      // 注意：不能只靠 setTimeout + scrollIntoView —— 切 tab 後卡片才顯示，節點重排會讓滾動落空
       function gotoSec(id){
         const el = document.getElementById(id);
         if(!el) return;
+        // 1) 先切到卡片所屬的分頁（不立即滾動）
+        const card = el.closest('.card');
+        if(card && card.dataset.tab) switchTab(card.dataset.tab, true);
+        // 2) 展開區塊
         if(!el.classList.contains('open')) toggleSec(id);
-        setTimeout(() => { el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 60);
+        // 3) 洽評分區：預設全部展開子象限，使用者一點就能拖滑桿
+        if(id === 'rate'){
+          document.querySelectorAll('#quadrantList .quad').forEach(q => q.classList.add('open'));
+        }
+        // 4) 等分頁/ 展開的重排完成後，滾到實際目標
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const target = id === 'rate'
+            ? (document.getElementById('quadrantList') || el)
+            : el;
+          const top = target.getBoundingClientRect().top + window.scrollY - 12;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }));
       }
 
       // ============ 訊息 ============
