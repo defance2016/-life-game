@@ -11,7 +11,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', 'Noto Sans TC', sans-serif; }
-  body { background:#f4f6f8; color:#1f2937; padding:16px; max-width:520px; margin:0 auto; }
+  body { background:#f4f6f8; color:#1f2937; max-width:520px; margin:0 auto;
+    padding:16px;
+    padding-top:max(16px, env(safe-area-inset-top));
+    padding-left:max(16px, env(safe-area-inset-left));
+    padding-right:max(16px, env(safe-area-inset-right));
+    padding-bottom:max(16px, env(safe-area-inset-bottom));
+  }
+  /* 移動端表單控件字號 ≥16px：避免 iOS Safari 聚焦時自動放大頁面 */
+  input, textarea, select { font-size:16px; }
   h1 { font-size:22px; text-align:center; margin-bottom:4px; color:#0f766e; }
   .vbadge { display:inline-block; font-size:11px; font-weight:700; vertical-align:super; padding:1px 6px; border-radius:8px; background:#ccfbf1; color:#0f766e; }
   .sub { text-align:center; color:#6b7280; font-size:13px; margin-bottom:20px; }
@@ -19,7 +27,7 @@
   .card { background:#fff; border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
 
   .vision { text-align:center; font-style:italic; color:#374151; margin-bottom:16px; font-size:14px; }
-  .vision input { width:100%; border:none; border-bottom:1px dashed #d1d5db; text-align:center; padding:6px; font-size:14px; outline:none; }
+  .vision input { width:100%; border:none; border-bottom:1px dashed #d1d5db; text-align:center; padding:6px; font-size:16px; outline:none; }
 
   .pillar-goal { margin-top:8px; padding-top:10px; border-top:1px dashed #e5e7eb; }
   .pillar-goal-bar { height:6px; border-radius:4px; background:#e5e7eb; overflow:hidden; margin:6px 0; }
@@ -44,7 +52,7 @@
   /* ===== 個人資料 ===== */
   .prof-field { margin-bottom:12px; }
   .prof-field label { display:block; font-size:12px; color:#6b7280; margin-bottom:4px; }
-  .prof-field input, .prof-field textarea { width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; font-size:14px; outline:none; }
+  .prof-field input, .prof-field textarea { width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; font-size:16px; outline:none; }
   .prof-field input:focus, .prof-field textarea:focus { border-color:#0f766e; }
   .prof-note { font-size:12px; color:#9ca3af; }
 
@@ -67,7 +75,10 @@
   .section-title { font-size:16px; font-weight:700; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
   .collapse { display:none; }
   .collapse.open { display:block; }
-  .toggle { cursor:pointer; color:#0f766e; font-size:14px; user-select:none; }
+  .toggle { cursor:pointer; color:#0f766e; font-size:14px; user-select:none;
+    display:inline-block; min-height:32px; min-width:44px; padding:6px 2px;
+    margin:-6px 0; text-align:right;
+  }
   /* 鍵盤焦點可見：span 型控件也顯示輪廓 */
   .toggle:focus-visible, .mood:focus-visible, .tag:focus-visible,
   .guide-step:focus-visible, .quad-pill:focus-visible, .df-chip:focus-visible {
@@ -82,7 +93,7 @@
   .tag { padding:8px 12px; border-radius:20px; background:#f1f5f9; font-size:13px; cursor:pointer; border:2px solid transparent; }
   .tag.selected { border-color:#0f766e; background:#ecfdf5; }
 
-  textarea, input[type=text] { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; outline:none; }
+  textarea, input[type=text] { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:16px; outline:none; }
   textarea:focus, input:focus { border-color:#0f766e; }
 
   .slider-row { margin:12px 0; }
@@ -114,7 +125,7 @@
   .df-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
   .df-chip { font-size:12px; padding:4px 10px; border-radius:20px; border:1px solid #e5e7eb; color:#6b7280; cursor:pointer; background:#fff; }
   .df-chip.active { border-color:var(--c,#0f766e); color:var(--c,#0f766e); background:#ecfdf5; font-weight:600; }
-  .df-search { width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:7px 10px; font-size:13px; outline:none; }
+  .df-search { width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:7px 10px; font-size:16px; outline:none; }
   .df-search:focus { border-color:#0f766e; }
   .diary-more { text-align:center; font-size:13px; color:#0f766e; font-weight:600; padding:10px; cursor:pointer; border-radius:10px; background:#f0fdfa; margin-top:8px; }
   .diary-count { text-align:center; font-size:12px; color:#9ca3af; padding-top:8px; }
@@ -177,7 +188,7 @@
 
   /* ===== 快照對比 ===== */
   .snap-selects { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
-  .snap-selects select { flex:1; padding:8px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#fff; }
+  .snap-selects select { flex:1; padding:8px; border:1px solid #d1d5db; border-radius:8px; font-size:16px; background:#fff; }
   .snap-grid { display:flex; flex-direction:column; gap:4px; }
   .snap-item { display:flex; align-items:center; justify-content:space-between; font-size:13px; padding:5px 8px; border-radius:8px; background:#f8fafc; }
   .snap-item .delta { font-weight:700; }
@@ -273,7 +284,7 @@
   /* ===== 每日提醒 / PWA ===== */
   .settings-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; }
   .settings-row:last-child { border-bottom:none; }
-  .settings-row input[type=time] { padding:6px 8px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; }
+  .settings-row input[type=time] { padding:6px 8px; border:1px solid #d1d5db; border-radius:8px; font-size:16px; }
   .switch { position:relative; width:46px; height:26px; background:#cbd5e1; border-radius:20px; cursor:pointer; transition:.2s; }
   .switch.on { background:#0f766e; }
   .switch::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:.2s; }
@@ -540,7 +551,10 @@
 
   /* ===== 寬螢幕：兩欄布局（左：狀態與雷達；右：打卡與記錄） ===== */
   @media (min-width: 760px) {
-    body { max-width:1040px; padding:24px; }
+    body { max-width:1040px; padding:24px;
+      padding-left:max(24px, env(safe-area-inset-left));
+      padding-right:max(24px, env(safe-area-inset-right));
+    }
     main.app-grid {
       column-count:2;
       column-gap:16px;
