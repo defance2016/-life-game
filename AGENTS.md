@@ -69,6 +69,12 @@ python3 scripts/check-manifest.py                     # manifest 可安裝性（
 cat js/*.js > /tmp/joined.js && node --check /tmp/joined.js
 ```
 
+效能壓測（非 CI 檢查，改到 `buildStats`／遷移時手動跑）：
+
+```sh
+node scripts/bench-data.mjs    # 以合成資料量 1/5/10 年的 buildStats 與遷移耗時
+```
+
 CI：`.github/workflows/verify.yml` 在 push 到 `v2/master`／`main` 與 PR 時跑上面的檢查，
 另外驗證 `icons/` 與 `scripts/gen-icons.py` 的輸出一致（圖示是產生物，不可手改）。
 

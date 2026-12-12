@@ -132,8 +132,16 @@ LEVELS.forEach(l => Object.defineProperty(l, 'name', { get(){ return t('level.' 
 const QUAD_LEVEL_STEPS = [10, 25, 50, 100]; // 象限行動天數 → Lv2 / Lv3 / Lv4 / Lv5
 
 // 歷史最長連續打卡天數 + 連續週末
+// 日期字串一律是 YYYY-MM-DD；用 Date.UTC 算日數远比每次 new Date(字串) 便宜
+// （buildStats 的連續判斷會呼叫數萬次，10 年資料下解析 Date 佔去一半以上耗時）。
+// 非法或空字串回傳 NaN，讓呼叫端的 !== 1 / !== j 判斷自然失敗。
 function dayDiff(a, b){
-  return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+  const pa = ymdToUTC(a), pb = ymdToUTC(b);
+  return Math.round((pb - pa) / 86400000);
+}
+function ymdToUTC(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
 }
 function dateDiff(a, b){
   return dayDiff(a, b);
@@ -186,12 +194,15 @@ if (q.subs.some(s => (c.subs || []).includes(s.key))) quadActionDays[q.key]++;
   const experiments = issues.reduce((a, it) => a + ((it.experiments || []).length), 0);
   const habitsFromExp = (Array.isArray(data.habits) ? data.habits : []).filter(h => h.fromIssue).length;
   // 心情：連續 7 天 mood === 5
+  // valid 已依日期升冪排序，只要測「與前一天相差 1 天」就能累積連續長度，
+  // 不需每輪再回看 7 筆、更不需 slice。原本寫法在 10 年資料下呼叫 dateDiff 上萬次，
+  // 而每次打卡保存都會重跑 buildStats，是實際操作中感受得到卡頓的地方。
   let lucky7 = false;
-  for(let i = 0; i + 6 < valid.length; i++){
-    const run = valid.slice(i, i + 7);
-    let ok = true;
-    for(let j = 1; j < 7; j++){ if(dateDiff(run[j-1].date, run[j].date) !== 1) ok = false; }
-    if(ok && run.every(c => c.mood === 5)) { lucky7 = true; break; }
+  let run5 = 0;
+  for(let i = 0; i < valid.length; i++){
+    const consecutive = i === 0 || dateDiff(valid[i - 1].date, valid[i].date) === 1;
+    run5 = (consecutive && valid[i].mood === 5) ? run5 + 1 : (valid[i].mood === 5 ? 1 : 0);
+    if(run5 >= 7){ lucky7 = true; break; }
   }
   // 彩蛋：夜 / 晨 / 連續週末
   const nightOwl = valid.some(c => c.ts > 0 && new Date(c.ts).getHours() >= 23);
