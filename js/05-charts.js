@@ -86,6 +86,8 @@ datasets: [
     pointBorderColor: GOAL_COLOR(), pointBorderWidth: 2,
     pointHoverRadius: 6,
     fill: false,
+    // 完全沒設目標時先隱藏；已有目標則直接顯示（renderRadar 會重建圖表，不能只靠 updateRadarData 補）
+    hidden: !DIM_ORDER.some(d => db.getGoals()[d] != null),
   },
 ],
     },
@@ -93,6 +95,7 @@ datasets: [
     options: {
 responsive: true,
 maintainAspectRatio: false,
+events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'],
 scales:{
   r:{
     min:0, max:10,
@@ -114,7 +117,7 @@ plugins:{
 
 // 只更新資料（拖滑桿等高頻路徑）：不重建圖表、不重繪熱力圖
 function updateRadarData(){
-  if (!radarChart) { createRadarChart(); return; }
+  if (!radarChart) { createRadarChart(); refreshRadarChart(); return; }
   const goals = db.getGoals();
   const line = radarChart.data.datasets[0];
   line.data = DIM_ORDER.map(d => currentScores[d]);
@@ -122,11 +125,25 @@ function updateRadarData(){
   const goalDs = radarChart.data.datasets[1];
   // 未設的象限用 null：線段斷開，避免目標線與現狀線完全重疊而看不出差別
   goalDs.data = DIM_ORDER.map(d => goals[d] != null ? goals[d] : null);
+  // 有目標才顯示目標線（否則空寫入的圖例會讓使用者以為目標與否都存在）
+  goalDs.hidden = !goalDs.data.some(v => v != null);
   goalDs.borderColor = GOAL_COLOR();
   goalDs.pointBorderColor = GOAL_COLOR();
-  radarChart.options.plugins.legend.display = true;
   radarChart.update('none'); // 不做動畫，拖動時更順
   syncScoreCards();
+}
+
+// 圖表剛建立時可能因容器隱藏（如分頁尚未激活）而量到 0 高度，Chart.js 會自行隱藏畫布。
+// 切回該分頁後重新量測尺寸：canvasPx 保留使用者設定的預設尺寸，存在才重新判定是否需隱藏。
+function refreshRadarChart(){
+  if (!radarChart) return;
+  try {
+    radarChart.resize();
+    const el = radarChart.canvas;
+    if (!el) return;
+    const box = el.parentElement && el.parentElement.getBoundingClientRect();
+    if (box && box.width > 0 && box.height > 0) el.style.display = '';
+  } catch(e){ console.error('[radar-resize]', e); }
 }
 
 // 分數卡片同步
@@ -141,6 +158,7 @@ function syncScoreCards(){
 // 全量重繪雷達區（保存評分、初始化、切換語言等低頻路徑）
 function renderRadar(){
   createRadarChart();
+  refreshRadarChart();
   syncScoreCards();
   renderInsight();
   renderHeatmap();

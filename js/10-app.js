@@ -195,17 +195,22 @@ async function installApp(){
 function chartReady(){
   return typeof Chart !== 'undefined';
 }
+// 圖表未就緒（例如 Chart.js 以 defer 載入）：隱藏畫布、顯示提示；就緒後再還原
 function showChartUnavailable(){
   ['radar', 'line'].forEach(id => {
+    const tip = document.getElementById('chartFail-' + id);
+    // 佔位元素是靜態寫在 HTML 裡的，文字要在這裡補上（原本動態建立節點時順帶寫入）
+    if (tip) { tip.textContent = t('chart.offline'); tip.hidden = false; }
     const canvas = document.getElementById(id);
-    if (!canvas || !canvas.parentNode) return;
-    if (document.getElementById('chartFail-' + id)) return;
-    const tip = document.createElement('div');
-    tip.id = 'chartFail-' + id;
-    tip.className = 'chart-fail';
-    tip.textContent = t('chart.offline');
-    canvas.style.display = 'none';
-    canvas.parentNode.insertBefore(tip, canvas);
+    if (canvas) canvas.style.display = 'none';
+  });
+}
+function hideChartUnavailable(){
+  ['radar', 'line'].forEach(id => {
+    const tip = document.getElementById('chartFail-' + id);
+    if (tip) tip.hidden = true;
+    const canvas = document.getElementById(id);
+    if (canvas) canvas.style.display = '';
   });
 }
 
@@ -349,13 +354,13 @@ if(window.matchMedia){
 document.getElementById('snapFrom').onchange = drawSnapshot;
 document.getElementById('snapTo').onchange = drawSnapshot;
 
-// 兜底：若 Chart.js 在初始化時尚未就緒（如 CDN 回退異步載入），
-// 等它載入完成後再重繪一次圖表，避免一直停在降級提示。
+// 兜底：若 Chart.js 在初始化時尚未就緒（例如以 defer 載入、或 CDN 回退異步載入），
+// 等它載入完成後再重繪一次圖表，並移除降級提示，避免一直停在「圖表無法載入」。
 if(!chartReady()){
   let tries = 0;
   const waitChart = setInterval(() => {
     tries++;
-    if(chartReady()){ clearInterval(waitChart); try { renderRadar(); renderTrend(); } catch(e){ console.error('[chart-late]', e); } }
+    if(chartReady()){ clearInterval(waitChart); try { hideChartUnavailable(); renderRadar(); renderTrend(); } catch(e){ console.error('[chart-late]', e); } }
     else if(tries > 100){ clearInterval(waitChart); }
   }, 100);
 }
