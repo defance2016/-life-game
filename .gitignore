@@ -7,3 +7,7 @@ backup*/
 
 # 測試暫存
 .test/
+
+# Python 快取
+__pycache__/
+*.pyc

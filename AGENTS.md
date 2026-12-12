@@ -75,6 +75,13 @@ cat js/*.js > /tmp/joined.js && node --check /tmp/joined.js
 node scripts/bench-data.mjs    # 以合成資料量 1/5/10 年的 buildStats 與遷移耗時
 ```
 
+瀏覽器實測（選用，需 Python Playwright；驗證雷達圖有畫出像素、SW active、離線可開）：
+
+```sh
+python3 -m http.server 8137 &
+python3 scripts/smoke_test.py
+```
+
 CI：`.github/workflows/verify.yml` 在 push 到 `v2/master`／`main` 與 PR 時跑上面的檢查，
 另外驗證 `icons/` 與 `scripts/gen-icons.py` 的輸出一致（圖示是產生物，不可手改）。
 
