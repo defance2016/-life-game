@@ -92,11 +92,27 @@ python3 -m http.server 8000
 
 ```
 2026Ren/
-├── life-game.html   # 主程式（單檔：HTML + CSS + JS）
-├── life-sw.js       # Service Worker（離線快取）
+├── life-game.html   # 頁面骨架（HTML + 內嵌 CSS），以 defer 依序載入 js/*.js
+├── js/              # 頁面腳本：經典 script（非 module），共用全域作用域，順序不可調換
+│   ├── 00-globals.js  # 全域錯誤兜底
+│   ├── 01-strings.js  # i18n：zh-Hant / en 字典
+│   ├── 02-data.js     # 資料服務層：命名空間、Schema 版本、遷移
+│   ├── 03-model.js    # LocalStorage 存取、日期、四象限／子維度模型
+│   ├── 04-badges.js   # 成就系統：等級、行動、徽章、XP
+│   ├── 05-charts.js   # 今日頁狀態、雷達圖
+│   ├── 06-today.js    # 象限提示、熱力圖、子維度評分、存檔
+│   ├── 07-checkin.js  # 打卡、標籤、習慣、連續天數
+│   ├── 08-stats.js    # 趨勢、複盤、相關性、月度回顧、洞察、快照
+│   ├── 09-log.js      # 日記、徽章牆、分享圖、備份、問題追蹤、個人資料
+│   └── 10-app.js      # 區塊收合、分頁、引導、PWA、初始化、可訪問性
+├── vendor/
+│   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）
+├── life-sw.js       # Service Worker（離線快取，含 js/*.js 預快取）
+├── scripts/         # 開發輔助腳本（defer 檢查、拆分／驗證工具）
 └── README.md        # 本文件
 ```
 
+- **腳本為何用經典 script 而非 ES module**：頁面大量使用行內 `onclick="..."` 與 `window.safeRender` 這類全域函式，module 作用域會讓它們失效；因此改用 `defer` 依序載入、共用全域作用域。**載入順序即原始碼順序，不可調換。**
 - **技術棧**：原生 HTML／CSS／JavaScript、[Chart.js v4](https://www.chartjs.org/)（CDN）、Service Worker。
 - 沒有建置步驟、沒有 npm 依賴，打開即用。
 
