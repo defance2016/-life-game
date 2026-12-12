@@ -1,0 +1,36 @@
+name: verify
+
+# 專案沒有 build 步驟，CI 只做一件事：確保共用的全域作用域與離線快取沒被改壞。
+# 這裡呼叫的就是本機用的 scripts/verify.sh，避免「本機能過、CI 會錯」的分歧。
+on:
+  push:
+    branches: [v2/master, main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # check-sw-cache 需要 git 才能比對工作區與 HEAD
+      - name: 靜態檢查（語法、defer、行內事件、前向引用、SW 快取）
+        run: sh scripts/verify.sh
+
+      - name: manifest 可安裝性
+        run: python3 scripts/check-manifest.py
+
+      # 圖示是產生物：手改 PNG 或忘記重跑腳本都會讓兩者不一致。
+      - name: 圖示需與 gen-icons.py 一致
+        run: |
+          python3 scripts/gen-icons.py
+          if ! git --no-optional-locks diff --quiet -- icons; then
+            echo "::error::icons/ 與 scripts/gen-icons.py 輸出不一致，請重跑 python3 scripts/gen-icons.py 並提交"
+            git --no-pager diff --stat -- icons
+            exit 1
+          fi

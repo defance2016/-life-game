@@ -60,6 +60,7 @@ node scripts/check-scripts.mjs                         # 外連 script 是否都
 node scripts/check-handlers.mjs                        # 行內事件處理函式是否都存在
 node scripts/check-forward.mjs                         # 跨檔前向引用
 node scripts/check-sw-cache.mjs                       # CORE 覆蓋率 + 改 js 是否已升 CACHE 版號
+python3 scripts/check-manifest.py                     # manifest 可安裝性（192/512/maskable）
 ```
 
 拼接後的全域語法檢查（可選，最接近瀏覽器實際行為）：
@@ -67,6 +68,9 @@ node scripts/check-sw-cache.mjs                       # CORE 覆蓋率 + 改 js 
 ```sh
 cat js/*.js > /tmp/joined.js && node --check /tmp/joined.js
 ```
+
+CI：`.github/workflows/verify.yml` 在 push 到 `v2/master`／`main` 與 PR 時跑上面的檢查，
+另外驗證 `icons/` 與 `scripts/gen-icons.py` 的輸出一致（圖示是產生物，不可手改）。
 
 ## 寫程式風格
 
