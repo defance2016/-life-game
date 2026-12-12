@@ -220,13 +220,46 @@ function sharePalette(dark){
 
 // ============ 分享成圖片 ============
 // 用 canvas 繪製一張可分享的方形卡片：標題 + 願景 + 雷達 + 四象限分數 + 瓶頸提示
+// 版面採「先量算、後繪製」：先得到願景行數等可變量，推導所有 y 座標與畫布高度，
+// 確保任何情境（無願景／長願景／英文介面）都不會讓雷達、徽章、卡片、文字互相重疊。
 function shareCard(){
-  const W = 1080, H = 1350;
+  const W = 1080;
+  const dark = isDark();
+  const { bg, cardBg, fg, muted, accent, accentFill } = sharePalette(dark);
+  const family = '"Segoe UI", "Noto Sans TC", sans-serif';
+
+  // ---- 1) 量算：願景先試排一次，只為了知道行數 ----
+  const vision = db.getVision().trim();
+  const measure = document.createElement('canvas').getContext('2d');
+  let visionLines = 0;
+  if(vision){
+    measure.font = `italic 400 32px ${family}`;
+    visionLines = wrapText(measure, vision, W/2, 210, W-160, 44, 2, true);
+  }
+
+  // ---- 2) 垂直節奏（所有間距集中在此，方便調整）----
+  const TITLE_Y = 100, TAGLINE_Y = 142;
+  const VISION_Y = 210, VISION_LH = 44;
+  // 願景下緣：last line baseline + 字高一半（descender）
+  const visionBottom = visionLines ? VISION_Y + (visionLines - 1) * VISION_LH + 16 : TAGLINE_Y;
+  const BADGE_GAP = 46;          // 願景/副標 → 徽章
+  const badgeY = visionBottom + BADGE_GAP;
+  const RADAR_GAP = 70;          // 徽章基準線 → 雷達頂端軸標籤中心
+  const R = 215, LABEL_OFF = 46, LABEL_H = 30;
+  const cy = badgeY + RADAR_GAP + LABEL_H / 2 + LABEL_OFF + R;
+  const radarBottom = cy + R + LABEL_OFF + LABEL_H / 2;
+  const cardW = 220, cardH = 120, gap = 24;
+  const startX = W/2 - (cardW*2 + gap)/2;
+  const startY = radarBottom + 34;
+  const cardsBottom = startY + cardH*2 + gap;
+  const lowY = cardsBottom + 45;   // 瓶頸文字基準線
+  const dateY = lowY + 48;         // 日期基準線
+  const H = Math.round(dateY + 40);
+
+  // ---- 3) 繪製 ----
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const dark = isDark();
-  const { bg, cardBg, fg, muted, accent, accentFill } = sharePalette(dark);
 
   // 背景
   g.fillStyle = bg; g.fillRect(0,0,W,H);
@@ -234,18 +267,17 @@ function shareCard(){
   // 標題
   g.textAlign = 'center';
   g.fillStyle = accent;
-  g.font = '700 52px "Segoe UI", "Noto Sans TC", sans-serif';
-  g.fillText(t('share.cardTitle'), W/2, 100);
+  g.font = `700 52px ${family}`;
+  g.fillText(t('share.cardTitle'), W/2, TITLE_Y);
   g.fillStyle = muted;
-  g.font = '400 26px "Segoe UI", "Noto Sans TC", sans-serif';
-  g.fillText(t('app.tagline'), W/2, 142);
+  g.font = `400 26px ${family}`;
+  g.fillText(t('app.tagline'), W/2, TAGLINE_Y);
 
   // 願景
-  const vision = db.getVision().trim();
   if(vision){
     g.fillStyle = fg;
-    g.font = 'italic 400 32px "Segoe UI", "Noto Sans TC", sans-serif';
-    wrapText(g, vision, W/2, 210, W-160, 44, 2);
+    g.font = `italic 400 32px ${family}`;
+    wrapText(g, vision, W/2, VISION_Y, W-160, VISION_LH, 2);
   }
   g.textAlign = 'center';
 
@@ -253,15 +285,13 @@ function shareCard(){
   try {
     const prog = computeProgress();
     const lvTxt = `⚡ Lv${prog.level.lv} ${prog.level.name}   🏅 ${prog.unlockedCount}/${prog.totalCount}`;
-    g.textAlign = 'center';
     g.fillStyle = accent;
-    g.font = '700 28px "Segoe UI", "Noto Sans TC", sans-serif';
-    g.fillText(lvTxt, W/2, 296);
+    g.font = `700 28px ${family}`;
+    g.fillText(lvTxt, W/2, badgeY);
   } catch(e){}
-  g.textAlign = 'center';
 
   // 雷達圖（手繪）
-  const cx = W/2, cy = 560, R = 250;
+  const cx = W/2;
   const axes = QUADRANTS; // 4 軸
   const scoreOf = (q)=> currentScores[q.key];
   // 同心網格
@@ -302,19 +332,19 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
   });
   axes.forEach((q,i)=>{
     const a = -Math.PI/2 + i * (2*Math.PI/4);
-    const lx = cx + Math.cos(a)*(R+46), ly = cy + Math.sin(a)*(R+46);
-    g.fillStyle = q.color;
-    g.font = '700 30px "Segoe UI", "Noto Sans TC", sans-serif';
+    const lx = cx + Math.cos(a)*(R+LABEL_OFF), ly = cy + Math.sin(a)*(R+LABEL_OFF);
+    const label = `${q.icon} ${q.short}`;
+    g.font = `700 30px ${family}`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(`${q.icon} ${q.short}`, lx, ly);
+    // 先描一層背景色，讓標籤即使壓到網格線/多邊形也保持可讀
+    g.lineWidth = 8; g.strokeStyle = dark ? '#0f172a' : '#f4f6f8';
+    g.lineJoin = 'round'; g.strokeText(label, lx, ly);
+    g.fillStyle = q.color;
+    g.fillText(label, lx, ly);
   });
   g.textBaseline = 'alphabetic';
 
   // 四象限分數卡片
-  const cardW = 220, cardH = 120, gap = 24;
-  const totalW = cardW*2 + gap;
-  const startX = W/2 - totalW/2;
-  const startY = 900;
   axes.forEach((q,i)=>{
     const col = i % 2, row = Math.floor(i/2);
     const x = startX + col*(cardW+gap);
@@ -325,7 +355,7 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
     g.fillStyle = q.color;
     g.font = '700 56px "Segoe UI", sans-serif';
     g.fillText(String(scoreOf(q)), x + cardW/2, y + 62);
-    g.font = '400 22px "Segoe UI", "Noto Sans TC", sans-serif';
+    g.font = `400 22px ${family}`;
     g.fillStyle = muted;
     g.fillText(q.name, x + cardW/2, y + 96);
   });
@@ -333,13 +363,14 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
   // 瓶頸提示
   const vals = axes.map(q=>scoreOf(q));
   const lowQ = axes[vals.indexOf(Math.min(...vals))];
+  const lowTxt = t('share.lowest', { icon: lowQ.icon, name: lowQ.name, score: scoreOf(lowQ) });
   g.textAlign = 'center';
   g.fillStyle = fg;
-  g.font = '700 30px "Segoe UI", "Noto Sans TC", sans-serif';
-  g.fillText(t('share.lowest', { icon: lowQ.icon, name: lowQ.name, score: scoreOf(lowQ) }), W/2, 1220);
+  fitFont(g, lowTxt, W-120, '700', 30, 20);
+  g.fillText(lowTxt, W/2, lowY);
   g.fillStyle = muted;
-  g.font = '400 22px "Segoe UI", "Noto Sans TC", sans-serif';
-  g.fillText(new Intl.DateTimeFormat(LANG === 'zh-Hant' ? 'zh-TW' : 'en-US', { dateStyle: 'long' }).format(new Date()), W/2, 1300);
+  g.font = `400 22px ${family}`;
+  g.fillText(new Intl.DateTimeFormat(LANG === 'zh-Hant' ? 'zh-TW' : 'en-US', { dateStyle: 'long' }).format(new Date()), W/2, dateY);
 
   const dataUrl = c.toDataURL('image/png');
   showSharePreview(dataUrl);
@@ -350,22 +381,47 @@ function hexToRgba(hex, a){
   const r = parseInt(h.slice(0,2),16), gg = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
   return `rgba(${r},${gg},${b},${a})`;
 }
+// 設定字級：從 maxSize 逐步降到 minSize，直到文字寬度不超 maxW（用於單行標題避免溢出畫布）。
+function fitFont(g, text, maxW, weight, maxSize, minSize){
+  const family = '"Segoe UI", "Noto Sans TC", sans-serif';
+  let size = maxSize;
+  for(; size > minSize; size--){
+    g.font = `${weight} ${size}px ${family}`;
+    if(g.measureText(text).width <= maxW) break;
+  }
+  g.font = `${weight} ${size}px ${family}`;
+}
+
 function roundRect(g, x, y, w, h, r){
   g.beginPath();
   g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
   g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
 }
-function wrapText(g, text, x, y, maxW, lineH, maxLines){
-  const chars = Array.from(text);
-  let line = '', lines = [];
-  for(const ch of chars){
-    const test = line + ch;
-    if(g.measureText(test).width > maxW && line){ lines.push(line); line = ch; if(lines.length >= maxLines) break; }
-    else line = test;
+// 自動換行繪製；measureOnly=true 時只回傳行數不實際繪製（供 shareCard 先量算版面）。
+// 拉丁文字按「單字」斷行，避免 every single d / ay. 這種從單字中間切開；
+// CJK 逐字斷行（中文無空白可依存，全角標點後的空白也不能把它們黏成一行）。
+function wrapText(g, text, x, y, maxW, lineH, maxLines, measureOnly){
+  // 先按空白切成「詞」，再把含 CJK 的詞拆成單個字元，讓中文能逐字換行
+  const tokens = text.split(/(?<=\s+)(?=\S)/).filter(Boolean).flatMap(tk =>
+    /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(tk) ? Array.from(tk) : [tk]
+  );
+  let line = '', lines = [], truncated = false;
+  for(const tk of tokens){
+    const test = line + tk;
+    if(g.measureText(test).width > maxW && line){
+      lines.push(line.trimEnd()); line = tk;
+      if(lines.length >= maxLines){ truncated = true; break; }
+    } else line = test;
   }
-  if(lines.length < maxLines && line) lines.push(line);
-  if(lines.length === maxLines && line && lines[lines.length-1] !== line && g.measureText(lines[lines.length-1]+line).width > maxW){ lines[lines.length-1] = lines[lines.length-1].slice(0,-1) + '…'; }
-  lines.forEach((ln,i)=> g.fillText(ln, x, y + i*lineH));
+  if(lines.length < maxLines && line) lines.push(line.trimEnd());
+  // 超出 maxLines 仍有剩餘文字：把最後一行截到不超寬再加省略號，避免文字溢出畫布
+  if(truncated){
+    let cut = Array.from(lines[lines.length-1]);
+    while(cut.length && g.measureText(cut.join('') + '…').width > maxW) cut.pop();
+    lines[lines.length-1] = cut.join('').trimEnd() + '…';
+  }
+  if(!measureOnly) lines.forEach((ln,i)=> g.fillText(ln, x, y + i*lineH));
+  return lines.length;
 }
 
 // 分享預覽彈層
