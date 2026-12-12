@@ -1,0 +1,17 @@
+{
+  "name": "生命遊戲框架 · Life Game Framework",
+  "short_name": "生命遊戲",
+  "description": "以 HUMAN 3.0 為藍本的自我覺察 PWA：四象限雷達、每日打卡、實驗紀錄與洞察。資料只留在你的瀏覽器。",
+  "lang": "zh-Hant",
+  "start_url": "./life-game.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

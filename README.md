@@ -93,6 +93,9 @@ python3 -m http.server 8000
 ```
 2026Ren/
 ├── life-game.html   # 頁面骨架（HTML + 內嵌 CSS），以 defer 依序載入 js/*.js
+├── manifest.json    # PWA manifest（安裝名稱、圖示、standalone 模式）
+├── icons/           # PWA 圖示 PNG（由 scripts/gen-icons.py 生成）
+│   ├── icon-192.png  icon-512.png  icon-maskable-512.png  apple-touch-icon.png
 ├── js/              # 頁面腳本：經典 script（非 module），共用全域作用域，順序不可調換
 │   ├── 00-globals.js  # 全域錯誤兜底
 │   ├── 01-strings.js  # i18n：zh-Hant / en 字典
@@ -109,6 +112,7 @@ python3 -m http.server 8000
 │   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）
 ├── life-sw.js       # Service Worker（離線快取，含 js/*.js 預快取）
 ├── scripts/         # 開發輔助腳本（defer 檢查、拆分／驗證工具）
+│   └── verify.sh    # 全部驗證的總入口：sh scripts/verify.sh
 └── README.md        # 本文件
 ```
 

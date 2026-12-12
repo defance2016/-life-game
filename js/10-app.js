@@ -124,48 +124,13 @@ function log(msg){
   setTimeout(()=>{ l.textContent=''; }, 2000);
 }
 
-// ============ PWA：動態 manifest + 圖標 + 安裝 ============
-// 單一 HTML 檔無法放獨立 sw.js / icon，因此用 SVG data URI 生成圖標，
-// 並用 Blob 動態建立 manifest（需 HTTP 環境）。
-function pwaIconSvg(size){
-  const r = Math.round(size * 0.22);
-  const fs = Math.round(size * 0.5);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`
-    + `<rect width="${size}" height="${size}" rx="${r}" fill="#0f766e"/>`
-    + `<text x="50%" y="54%" font-size="${fs}" text-anchor="middle" dominant-baseline="middle">🌱</text></svg>`;
-}
-const PWA_ICON = 'data:image/svg+xml,' + encodeURIComponent(pwaIconSvg(192));
+// ============ PWA：安裝提示 ============
+// manifest.json 與 PNG 圖示已改為靜態檔案（見 life-game.html 的 <link rel="manifest">）。
+// 不再動態生成：SVG 圖示不被 Chrome 接受為安裝圖示，且兩份 manifest 會讓瀏覽器無所適從。
+const PWA_ICON = 'icons/icon-192.png';
 let deferredInstall = null;
 
 function setupPWA(){
-  // 加入圖標
-  ['icon','apple-touch-icon'].forEach(rel => {
-    const l = document.createElement('link');
-    l.rel = rel; l.href = PWA_ICON; document.head.appendChild(l);
-  });
-  // 動態 manifest
-  try {
-    const manifest = {
-      name: t('app.title'),
-      short_name: t('app.shortName'),
-      start_url: location.pathname,
-      display: 'standalone',
-      background_color: '#f4f6f8',
-      theme_color: '#0f766e',
-      icons: [
-        { src: pwaIconSvg(192), sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-        { src: pwaIconSvg(512), sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
-      ],
-    };
-    // 把內嵌 SVG 轉成 data URI，manifest 才能引用
-    manifest.icons = manifest.icons.map(i => ({ ...i, src: 'data:image/svg+xml,' + encodeURIComponent(i.src) }));
-    const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-    const link = document.createElement('link');
-    link.rel = 'manifest'; link.href = blobUrl;
-    document.head.appendChild(link);
-  } catch(e){}
-
-  // 註冊 service worker（離線可開）；單檔模式下用 Blob 註冊會受限，所以只嘗試一般 SW
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('life-sw.js').catch(() => {});
   }
