@@ -12,6 +12,8 @@
 
 ```
 life-game.html      頁面骨架 + 內嵌 <style> + 11 個 <script defer>
+manifest.json       PWA manifest（standalone、圖示、theme_color）
+icons/              icon-192 / icon-512 / icon-maskable-512 / apple-touch-icon（PNG）
 js/00-globals.js    全域錯誤兜底
 js/01-strings.js    i18n（zh-Hant / en 字典 + t / setLang / applyI18n）
 js/02-data.js       儲存命名空間、Schema 版本、遷移
@@ -23,7 +25,7 @@ js/07-checkin.js    打卡、心情、標籤、習慣、連續天數
 js/08-stats.js      趨勢、複盤、相關性、聯動、月度回顧、洞察、快照
 js/09-log.js        日記、徽章牆、分享圖、備份（IDB）、問題追蹤、個人資料
 js/10-app.js        分頁、引導、PWA、a11y、初始化與 boot
-life-sw.js          Service Worker（CORE 預快取頁面 + 全部 js/*.js）
+life-sw.js          Service Worker（CORE 預快取頁面 + 全部 js/*.js + manifest/圖示）
 vendor/             Chart.js 本地副本（載入失敗才退回 CDN）
 scripts/            開發用檢查腳本（見下）
 ```
@@ -47,14 +49,17 @@ scripts/            開發用檢查腳本（見下）
 
 - `CORE` 陣列列出所有要預快取的腳本，新增檔案要加進去。
 - **同時把 `CACHE` 版本號往上加**（如 `life-game-v2.1` → `v2.2`），否則使用者會一直吃舊快取。
+- `node scripts/check-sw-cache.mjs` 會檢查上面兩件事：漏放 `CORE`、改了 js 卻沒升版號都會報錯。
 
 ## 改程式碼前的驗證指令
 
 ```sh
+sh scripts/verify.sh                                  # 下面全部檢查的總入口（CI 也用這支）
 for f in js/*.js; do node --check "$f"; done          # 逐檔語法
 node scripts/check-scripts.mjs                         # 外連 script 是否都有 defer
 node scripts/check-handlers.mjs                        # 行內事件處理函式是否都存在
 node scripts/check-forward.mjs                         # 跨檔前向引用
+node scripts/check-sw-cache.mjs                       # CORE 覆蓋率 + 改 js 是否已升 CACHE 版號
 ```
 
 拼接後的全域語法檢查（可選，最接近瀏覽器實際行為）：
@@ -80,6 +85,12 @@ cat js/*.js > /tmp/joined.js && node --check /tmp/joined.js
 
 - `vendor/chart.umd.min.js` 由 `life-game.html` 以 `defer` 載入；失敗才用 CDN fallback。
 - 使用圖表前必須確認 `chartReady()`；`js/10-app.js` 有等待 Chart.js 就緒的重試迴圈。
+
+## PWA 圖示
+
+- `icons/*.png` 由 `python3 scripts/gen-icons.py` 生成（純標準庫，改色或造型請改腳本後重跑，不要手改 PNG）。
+- 只能用 PNG：Chrome 的安裝提示與 Android splash 不接受 SVG 圖示。
+- 新增或更名圖示後要同步更新 `manifest.json` 與 `life-sw.js` 的 `CORE`，`check-sw-cache.mjs` 會驗證兩邊一致。
 
 ## 已知的版面計算注意事項
 
