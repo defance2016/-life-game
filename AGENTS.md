@@ -75,6 +75,13 @@ python3 -m http.server 8137 &
 python3 scripts/smoke_test.py
 ```
 
+載入時間對照（改動檔案切分後手動跑，比較上一版與目前工作區）：
+
+```sh
+python3 scripts/timing.py              # 預設比較 HEAD~1 vs 工作區
+python3 scripts/timing.py --base v2.8  # 指定基準
+```
+
 ## 寫程式風格
 
 - 沿用現有風格：2 空格縮排、`if(...)` 不加空格、繁體中文註解。

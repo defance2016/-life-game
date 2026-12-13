@@ -122,6 +122,7 @@ python3 -m http.server 8000
 │   └── guides/      # 按需閱讀：charts / pwa-icons / layout
 ├── scripts/         # 開發輔助腳本（defer 檢查、拆分／驗證工具）
 │   ├── gen-index.mjs # 重新產生 docs/INDEX.md（--check 驗證同步）
+│   ├── timing.py    # 載入時間對照（改檔案切分時手動跑）
 │   └── verify.sh    # 全部驗證的總入口：sh scripts/verify.sh
 └── README.md        # 本文件
 ```
