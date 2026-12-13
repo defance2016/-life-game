@@ -1,5 +1,5 @@
 /* 09b-share — 分享圖配色與 canvas 繪製
- * 由 09-log.js 拆出；sharePalette 只供本檔與 08-stats.js 的分享圖使用。 */
+ * 由 09-log.js 拆出；sharePalette 只供本檔與 08b-monthly.js 的分享圖使用。 */
 
 // ============ 分享圖配色 ============
 // 深色模式下主題色 #0f766e 對比不足，改用較亮的 #5eead4（與 CSS 深色主題一致）。

@@ -35,7 +35,7 @@ sandbox.globalThis = sandbox;
 sandbox.navigator = { language: 'zh-Hant' };
 vm.createContext(sandbox);
 
-for (const f of ['01-strings.js', '02-data.js', '03-model.js', '04-badges.js', '08-stats.js']) {
+for (const f of ['01-strings.js', '02-data.js', '03-model.js', '04-badges.js', '08a-trends.js', '08b-monthly.js']) {
   vm.runInContext(readFileSync(resolve(root, 'js', f), 'utf8'), sandbox, { filename: f });
 }
 // 經典 script 的頂層 const 在瀏覽器會掛到全域，但 vm 的 const/let 不會掛到 sandbox 物件；

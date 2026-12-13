@@ -11,7 +11,7 @@
 ## 檔案結構
 
 ```
-life-game.html      頁面骨架 + 內嵌 <style> + 16 個 <script defer>
+life-game.html      頁面骨架 + 內嵌 <style> + 17 個 <script defer>
 manifest.json       PWA manifest（standalone、圖示、theme_color）
 icons/              icon-192 / icon-512 / icon-maskable-512 / apple-touch-icon（PNG）
 js/00-globals.js    全域錯誤兜底
@@ -22,7 +22,8 @@ js/04-badges.js     等級、ACTION_MAP、徽章定義、XP / 統計
 js/05-charts.js     今日頁狀態（currentScores 等）、雷達圖繪製
 js/06-today.js      象限提示、熱力圖、子維度評分與存檔
 js/07-checkin.js    打卡、心情、標籤、習慣、連續天數
-js/08-stats.js      趨勢、複盤、相關性、聯動、月度回顧、洞察、快照
+js/08a-trends.js    趨勢圖、每週複盤、最佳行動建議、心情相關性、跨象限聯動
+js/08b-monthly.js   策略庫、習慣 ROI、月度回顧、關聯洞察、評分快照
 js/09a-diary.js     日記列表、里程碑等級、徽章牆
 js/09b-share.js     分享圖配色 + canvas 手繪分享卡
 js/09c-backup.js    匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移

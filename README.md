@@ -105,7 +105,8 @@ python3 -m http.server 8000
 │   ├── 05-charts.js   # 今日頁狀態、雷達圖
 │   ├── 06-today.js    # 象限提示、熱力圖、子維度評分、存檔
 │   ├── 07-checkin.js  # 打卡、標籤、習慣、連續天數
-│   ├── 08-stats.js    # 趨勢、複盤、相關性、月度回顧、洞察、快照
+│   ├── 08a-trends.js  # 趨勢圖、每週複盤、最佳行動建議、心情相關性、跨象限聯動
+│   ├── 08b-monthly.js # 策略庫、習慣 ROI、月度回顧、關聯洞察、評分快照
 │   ├── 09a-diary.js   # 日記列表、里程碑等級、徽章牆
 │   ├── 09b-share.js   # 分享圖配色與 canvas 繪製
 │   ├── 09c-backup.js  # 匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
