@@ -34,6 +34,7 @@ function applyI18n(root = document){
   root.querySelectorAll('[data-i18n]').forEach(el => { if (!el.classList.contains('toggle')) el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  root.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   // 收合按鈕恢復「展開/收合」文案（依目前展開狀態決定，切換語言後也正確）
   root.querySelectorAll('.toggle[data-toggle]').forEach(el => setToggleLabel(el));
   document.title = t('app.title');
@@ -301,6 +302,9 @@ const ZH = {
         'profileNote.needBirth': '填入生日後，標題會顯示你的年齡與人生進度。',
         'profileNote.badDate': '生日日期無法解析，請重新選擇。',
         'profileNote.futureDate': '生日不能晚於今天，請重新選擇。',
+        'profile.birthYear': '年', 'profile.birthMonth': '月', 'profile.birthDay': '日',
+        'profile.birthPick': '請選擇', 'profileNote.partialBirth': '請把年、月、日都選好，接著會自動算年齡。',
+        'profileNote.badDay': '這個月份沒有那一天，請重新選日期。',
         'badge.toastKicker': '🏅 解鎖新徽章', 'badge.toastMore': '還有 {n} 枚待揭曉',
         'badge.toastUnlocked': '🏅 解鎖徽章：{name}', 'badge.toastDate': '解鎖於 {date}',
 
@@ -631,6 +635,9 @@ const EN = {
         'profileNote.needBirth': 'Add your birthday to show your age and life progress in the header.',
         'profileNote.badDate': 'Couldn\u2019t parse the birthday. Please pick again.',
         'profileNote.futureDate': 'Birthday can\u2019t be in the future. Please pick again.',
+        'profile.birthYear': 'Year', 'profile.birthMonth': 'Month', 'profile.birthDay': 'Day',
+        'profile.birthPick': 'Select', 'profileNote.partialBirth': 'Pick year, month and day — your age calculates automatically.',
+        'profileNote.badDay': 'That day does not exist in this month. Please pick another date.',
         'badge.toastKicker': '🏅 New badge unlocked', 'badge.toastMore': '{n} more to reveal',
         'badge.toastUnlocked': '🏅 Badge unlocked: {name}', 'badge.toastDate': 'Unlocked {date}',
 

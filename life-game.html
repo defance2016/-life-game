@@ -74,6 +74,11 @@
   .prof-field label { display:block; font-size:12px; color:#6b7280; margin-bottom:4px; }
   .prof-field input, .prof-field textarea { width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; font-size:16px; outline:none; }
   .prof-field input:focus, .prof-field textarea:focus { border-color:#0f766e; }
+  /* 生日三段下拉：年寬、月/日窄，避免年只能顯示三碼被截掉 */
+  .birth-row { display:flex; gap:8px; }
+  .birth-row select { flex:1; min-width:0; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; font-size:16px; background:#fff; outline:none; }
+  .birth-row select:focus { border-color:#0f766e; }
+  .birth-row #profBirthY { flex:1.4; }
   .prof-note { font-size:12px; color:#9ca3af; }
 
   /* 圖表容器必須有高度（Chart.js maintainAspectRatio:false + 父層 height=0 會畫不出來）
@@ -613,6 +618,7 @@
     .pillar-goal-txt.todo { color:#fbbf24; }
     .prof-field label, .subdetail-sec { color:#94a3b8; }
     .prof-field input, .prof-field textarea { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    .birth-row select { background:#0f172a; color:#e2e8f0; border-color:#334155; }
     .lifebar { background:#334155; }
     .header-mission { color:#94a3b8; }
     .entry-list { border-color:#334155; }
@@ -804,7 +810,13 @@
         </div>
         <div class="prof-field">
           <label data-i18n="profile.birth">生日</label>
-          <input id="profBirth" type="date" onchange="saveProfileField('birth', this.value)">
+          <!-- 拆成年/月/日三段下拉：原生 date 的日曆一次只能翻一個月，
+               設定 1990 年代生日要翻數百次；年份下拉可直接跳到目標年。 -->
+          <div class="birth-row">
+            <select id="profBirthY" data-i18n-title="profile.birthYear" data-i18n-aria="profile.birthYear" onchange="onBirthChange()"></select>
+            <select id="profBirthM" data-i18n-title="profile.birthMonth" data-i18n-aria="profile.birthMonth" onchange="onBirthChange()"></select>
+            <select id="profBirthD" data-i18n-title="profile.birthDay" data-i18n-aria="profile.birthDay" onchange="onBirthChange()"></select>
+          </div>
         </div>
         <div class="prof-field">
           <label data-i18n="profile.mission">使命宣言</label>
