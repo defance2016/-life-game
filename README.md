@@ -117,7 +117,11 @@ python3 -m http.server 8000
 ├── vendor/
 │   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）
 ├── life-sw.js       # Service Worker（離線快取，含 js/*.js 預快取）
+├── docs/
+│   ├── INDEX.md     # 函式／全域變數 → 檔案 索引（由 scripts/gen-index.mjs 產生）
+│   └── guides/      # 按需閱讀：charts / pwa-icons / layout
 ├── scripts/         # 開發輔助腳本（defer 檢查、拆分／驗證工具）
+│   ├── gen-index.mjs # 重新產生 docs/INDEX.md（--check 驗證同步）
 │   └── verify.sh    # 全部驗證的總入口：sh scripts/verify.sh
 └── README.md        # 本文件
 ```

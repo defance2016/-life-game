@@ -21,6 +21,7 @@ run "行內事件處理函式" node scripts/check-handlers.mjs
 run "跨檔前向引用" node scripts/check-forward.mjs
 run "Service Worker 快取" node scripts/check-sw-cache.mjs
 run "manifest 可安裝性" python3 scripts/check-manifest.py
+run "docs/INDEX.md 索引同步" node scripts/gen-index.mjs --check
 
 # 拼接後再檢查一次，最接近瀏覽器實際的「共用全域作用域」行為。
 tmp="${TMPDIR:-/tmp}/life-game-joined.js"
