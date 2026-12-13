@@ -11,7 +11,7 @@
 ## 檔案結構
 
 ```
-life-game.html      頁面骨架 + 內嵌 <style> + 11 個 <script defer>
+life-game.html      頁面骨架 + 內嵌 <style> + 14 個 <script defer>
 manifest.json       PWA manifest（standalone、圖示、theme_color）
 icons/              icon-192 / icon-512 / icon-maskable-512 / apple-touch-icon（PNG）
 js/00-globals.js    全域錯誤兜底
@@ -23,7 +23,10 @@ js/05-charts.js     今日頁狀態（currentScores 等）、雷達圖繪製
 js/06-today.js      象限提示、熱力圖、子維度評分與存檔
 js/07-checkin.js    打卡、心情、標籤、習慣、連續天數
 js/08-stats.js      趨勢、複盤、相關性、聯動、月度回顧、洞察、快照
-js/09-log.js        日記、徽章牆、分享圖、備份（IDB）、問題追蹤、個人資料
+js/09a-diary.js     日記列表、里程碑等級、徽章牆
+js/09b-share.js     分享圖配色 + canvas 手繪分享卡
+js/09c-backup.js    匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
+js/09d-issues.js    問題追蹤、實驗時間軸、個人資料、子維度／問題詳情、提醒、願景
 js/10-app.js        分頁、引導、PWA、a11y、初始化與 boot
 life-sw.js          Service Worker（CORE 預快取頁面 + 全部 js/*.js + manifest/圖示）
 vendor/             Chart.js 本地副本（載入失敗才退回 CDN）
@@ -111,7 +114,7 @@ CI：`.github/workflows/verify.yml` 在 push 到 `v2/master`／`main` 與 PR 時
 
 ## 已知的版面計算注意事項
 
-- `js/09-log.js` 的 `shareCard()` 用 canvas 手繪分享圖，採「先量算、後繪製」：
+- `js/09b-share.js` 的 `shareCard()` 用 canvas 手繪分享圖，採「先量算、後繪製」：
   所有 y 座標由具名間距常數推導，畫布高度隨內容自動調整。要調整版面時請改間距常數，
   不要改硬編碼座標（否則會重現元素重疊）。
 - `wrapText()` 對拉丁文字按單字斷行、CJK 逐字斷行；新增呼叫端時記得 `measureOnly` 參數。

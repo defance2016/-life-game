@@ -106,7 +106,10 @@ python3 -m http.server 8000
 │   ├── 06-today.js    # 象限提示、熱力圖、子維度評分、存檔
 │   ├── 07-checkin.js  # 打卡、標籤、習慣、連續天數
 │   ├── 08-stats.js    # 趨勢、複盤、相關性、月度回顧、洞察、快照
-│   ├── 09-log.js      # 日記、徽章牆、分享圖、備份、問題追蹤、個人資料
+│   ├── 09a-diary.js   # 日記列表、里程碑等級、徽章牆
+│   ├── 09b-share.js   # 分享圖配色與 canvas 繪製
+│   ├── 09c-backup.js  # 匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
+│   ├── 09d-issues.js  # 問題追蹤、實驗時間軸、個人資料、子維度／問題詳情、提醒、願景
 │   └── 10-app.js      # 區塊收合、分頁、引導、PWA、初始化、可訪問性
 ├── vendor/
 │   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）
