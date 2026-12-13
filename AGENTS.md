@@ -11,7 +11,7 @@
 ## 檔案結構
 
 ```
-life-game.html      頁面骨架 + 內嵌 <style> + 14 個 <script defer>
+life-game.html      頁面骨架 + 內嵌 <style> + 16 個 <script defer>
 manifest.json       PWA manifest（standalone、圖示、theme_color）
 icons/              icon-192 / icon-512 / icon-maskable-512 / apple-touch-icon（PNG）
 js/00-globals.js    全域錯誤兜底
@@ -26,7 +26,9 @@ js/08-stats.js      趨勢、複盤、相關性、聯動、月度回顧、洞察
 js/09a-diary.js     日記列表、里程碑等級、徽章牆
 js/09b-share.js     分享圖配色 + canvas 手繪分享卡
 js/09c-backup.js    匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
-js/09d-issues.js    問題追蹤、實驗時間軸、個人資料、子維度／問題詳情、提醒、願景
+js/09d-issues.js    問題追蹤、實驗時間軸、每日提醒、願景
+js/09e-profile.js   個人資料、Header 人生進度、生日三段下拉
+js/09f-detail.js    子維度詳情、問題詳情／實驗紀錄
 js/10-app.js        分頁、引導、PWA、a11y、初始化與 boot
 life-sw.js          Service Worker（CORE 預快取頁面 + 全部 js/*.js + manifest/圖示）
 vendor/             Chart.js 本地副本（載入失敗才退回 CDN）

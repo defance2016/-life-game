@@ -109,7 +109,9 @@ python3 -m http.server 8000
 │   ├── 09a-diary.js   # 日記列表、里程碑等級、徽章牆
 │   ├── 09b-share.js   # 分享圖配色與 canvas 繪製
 │   ├── 09c-backup.js  # 匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
-│   ├── 09d-issues.js  # 問題追蹤、實驗時間軸、個人資料、子維度／問題詳情、提醒、願景
+│   ├── 09d-issues.js  # 問題追蹤、實驗時間軸、每日提醒、願景
+│   ├── 09e-profile.js # 個人資料、Header 人生進度、生日三段下拉
+│   ├── 09f-detail.js  # 子維度詳情、問題詳情／實驗紀錄
 │   └── 10-app.js      # 區塊收合、分頁、引導、PWA、初始化、可訪問性
 ├── vendor/
 │   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）
