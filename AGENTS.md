@@ -13,6 +13,7 @@
 
 ```
 life-game.html      頁面骨架 + 內嵌 <style> + 17 個 <script defer>
+index.html          GitHub Pages 首頁轉址到 life-game.html
 manifest.json       PWA manifest（standalone、圖示、theme_color）
 icons/              PWA 圖示 PNG（產生物，勿手改；見 docs/guides/pwa-icons.md）
 js/00-globals.js    全域錯誤兜底

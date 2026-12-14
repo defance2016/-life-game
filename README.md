@@ -118,6 +118,7 @@ python3 -m http.server 8000
 ├── vendor/
 │   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）
 ├── life-sw.js       # Service Worker（離線快取，含 js/*.js 預快取）
+├── index.html       # GitHub Pages 首頁轉址（/ → life-game.html）
 ├── docs/
 │   ├── INDEX.md     # 函式／全域變數 → 檔案 索引（由 scripts/gen-index.mjs 產生）
 │   └── guides/      # 按需閱讀：charts / pwa-icons / layout

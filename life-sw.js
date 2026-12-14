@@ -1,10 +1,12 @@
 // 生命遊戲框架 v2 — Service Worker（離線快取）
 // 注意：CACHE 名稱需與 v1（life-game-v1）不同，否則同源下兩個版本會互相覆蓋快取。
 // 只快取同源頁面；Chart.js CDN 用 cache-first 暫存。
-const CACHE = 'life-game-v2.11';
+const CACHE = 'life-game-v2.12';
 const CORE = [
   './life-game.html',
   './',
+  // Pages 首頁轉址頁：離線時導覽到 / 也要能開，所以一起預快取
+  './index.html',
   // PWA：manifest 與圖示（Chrome 安裝提示與 Android splash 只讀得到預快取的靜態檔）
   './manifest.json',
   './icons/icon-192.png',
