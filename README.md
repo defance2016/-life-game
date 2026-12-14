@@ -121,7 +121,7 @@ python3 -m http.server 8000
 ├── index.html       # GitHub Pages 首頁轉址（/ → life-game.html）
 ├── docs/
 │   ├── INDEX.md     # 函式／全域變數 → 檔案 索引（由 scripts/gen-index.mjs 產生）
-│   └── guides/      # 按需閱讀：charts / pwa-icons / layout
+│   └── guides/      # 按需閱讀：charts / pwa-icons / layout / release
 ├── scripts/         # 開發輔助腳本（defer 檢查、拆分／驗證工具）
 │   ├── gen-index.mjs # 重新產生 docs/INDEX.md（--check 驗證同步）
 │   ├── timing.py    # 載入時間對照（改檔案切分時手動跑）

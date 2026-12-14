@@ -37,7 +37,7 @@ life-sw.js          Service Worker（CORE 預快取頁面 + 全部 js/*.js + man
 vendor/             Chart.js 本地副本（載入失敗才退回 CDN）
 scripts/            開發用檢查腳本（見下）
 docs/INDEX.md       函式／全域變數 → 檔案 索引（自動產生）
-docs/guides/        按需閱讀：charts / pwa-icons / layout
+docs/guides/        按需閱讀：charts / pwa-icons / layout / release
 ```
 
 ## 最重要的三條規則
@@ -104,3 +104,4 @@ python3 scripts/timing.py --base v2.8  # 指定基準
 - 動圖表 → `docs/guides/charts.md`
 - 動 PWA 圖示 → `docs/guides/pwa-icons.md`
 - 動分享圖版面 → `docs/guides/layout.md`
+- 改完要發布／推送 → `docs/guides/release.md`
