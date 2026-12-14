@@ -5,6 +5,9 @@
 backup*/
 *.bak
 
+# 本機憑證（存 GitHub PAT，絕不入版控）
+.git-token.txt
+
 # 測試暫存
 .test/
 
