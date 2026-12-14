@@ -141,7 +141,7 @@ const ZH = {
         'synergy.body-voc.name': '體力即生產力', 'synergy.body-voc.hint': '體能／恢復 搭配 專業技能／產出',
 
         // ===== P3：介面區塊 / 打卡 / 日記 / 習慣 / 引導 =====
-        'app.tagline': 'Life Game Framework · 全目标领航',
+        'app.tagline': 'Life Game Framework · 全目標領航',
         'app.h1': '生命遊戲框架',
         'sec.profile': '我的資料', 'sec.checkin': '今日打卡', 'sec.rate': '四象限評分',
         'sec.review': '每週複盤', 'sec.compare': '評分快照對比', 'sec.trend': '趨勢',
@@ -217,7 +217,7 @@ const ZH = {
         'backup.installHint': 'ℹ️ 請從瀏覽器選單選「加到主畫面」',
         'share.preview': '分享預覽', 'share.imgAlt': '分享卡片',
         'share.hint': '手機可長按圖片儲存，或按「分享到…」',
-        'share.filename': '生命遊戲-{date}.png', 'share.title': '生命遊戲框架', 'share.text': '我的全目标领航',
+        'share.filename': '生命遊戲-{date}.png', 'share.title': '生命遊戲框架', 'share.text': '我的全目標領航',
         'share.cardTitle': '生命遊戲框架',
         'share.lowest': '最需突破：{icon} {name}（{score} 分）',
         'legacy.detected': '偵測到 v1 版本的舊資料（約 {n} 筆打卡）。匯入只是「複製」到 v2，v1 原資料不會被刪，可以隨時回去用。',
