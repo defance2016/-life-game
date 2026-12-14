@@ -141,7 +141,7 @@ const ZH = {
         'synergy.body-voc.name': '體力即生產力', 'synergy.body-voc.hint': '體能／恢復 搭配 專業技能／產出',
 
         // ===== P3：介面區塊 / 打卡 / 日記 / 習慣 / 引導 =====
-        'app.tagline': 'Life Game Framework · HUMAN 3.0',
+        'app.tagline': 'Life Game Framework · 自我覺察四象限',
         'app.h1': '生命遊戲框架',
         'sec.profile': '我的資料', 'sec.checkin': '今日打卡', 'sec.rate': '四象限評分',
         'sec.review': '每週複盤', 'sec.compare': '評分快照對比', 'sec.trend': '趨勢',
@@ -217,7 +217,7 @@ const ZH = {
         'backup.installHint': 'ℹ️ 請從瀏覽器選單選「加到主畫面」',
         'share.preview': '分享預覽', 'share.imgAlt': '分享卡片',
         'share.hint': '手機可長按圖片儲存，或按「分享到…」',
-        'share.filename': '生命遊戲-{date}.png', 'share.title': '生命遊戲框架', 'share.text': '我的 HUMAN 3.0 象限',
+        'share.filename': '生命遊戲-{date}.png', 'share.title': '生命遊戲框架', 'share.text': '我的四象限自我覺察',
         'share.cardTitle': '生命遊戲框架',
         'share.lowest': '最需突破：{icon} {name}（{score} 分）',
         'legacy.detected': '偵測到 v1 版本的舊資料（約 {n} 筆打卡）。匯入只是「複製」到 v2，v1 原資料不會被刪，可以隨時回去用。',
@@ -475,7 +475,7 @@ const EN = {
         'synergy.mind-spirit.name': 'Alignment', 'synergy.mind-spirit.hint': 'Reflection/Emotion paired with Meditation/Meaning',
         'synergy.body-voc.name': 'Energy is Productivity', 'synergy.body-voc.hint': 'Fitness/Recovery paired with Skill/Output',
 
-        'app.tagline': 'Life Game Framework · HUMAN 3.0',
+        'app.tagline': 'Life Game Framework · Four-Quadrant Self-Awareness',
         'app.h1': 'Life Game Framework',
         'sec.profile': 'My Profile', 'sec.checkin': 'Today\u2019s Check-in', 'sec.rate': 'Rate the Four Quadrants',
         'sec.review': 'Weekly Review', 'sec.compare': 'Rating Snapshots', 'sec.trend': 'Trends',
@@ -551,7 +551,7 @@ const EN = {
         'backup.installHint': 'ℹ️ Use your browser menu to “Add to Home Screen”',
         'share.preview': 'Share preview', 'share.imgAlt': 'Share card',
         'share.hint': 'On mobile, long-press the image to save, or tap “Share to…”',
-        'share.filename': 'life-game-{date}.png', 'share.title': 'Life Game Framework', 'share.text': 'My HUMAN 3.0 quadrants',
+        'share.filename': 'life-game-{date}.png', 'share.title': 'Life Game Framework', 'share.text': 'My four-quadrant self-check',
         'share.cardTitle': 'Life Game Framework',
         'share.lowest': 'Biggest gap: {icon} {name} ({score} pts)',
         'legacy.detected': 'Found v1 data (about {n} check-ins). Importing only copies into v2 — your v1 data stays untouched.',

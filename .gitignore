@@ -1,7 +1,7 @@
 # macOS
 .DS_Store
 
-# 本機備份 / 暫存
+# 本機備份 / 暫存（如 backup1208/ 等舊版副本，不入版控）
 backup*/
 *.bak
 
