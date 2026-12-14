@@ -125,8 +125,11 @@ python3 -m http.server 8000
 │   ├── gen-index.mjs # 重新產生 docs/INDEX.md（--check 驗證同步）
 │   ├── timing.py    # 載入時間對照（改檔案切分時手動跑）
 │   └── verify.sh    # 全部驗證的總入口：sh scripts/verify.sh
+├── LICENSE          # MIT 授權
 └── README.md        # 本文件
 ```
+
+- 授權與第三方套件來源見 `LICENSE` 與 `docs/THIRD-PARTY-NOTICES.md`。
 
 - **腳本為何用經典 script 而非 ES module**：頁面大量使用行內 `onclick="..."` 與 `window.safeRender` 這類全域函式，module 作用域會讓它們失效；因此改用 `defer` 依序載入、共用全域作用域。**載入順序即原始碼順序，不可調換。**
 - **技術棧**：原生 HTML／CSS／JavaScript、[Chart.js v4](https://www.chartjs.org/)（CDN）、Service Worker。
