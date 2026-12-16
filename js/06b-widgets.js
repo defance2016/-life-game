@@ -5,24 +5,29 @@
  *   4. 專注計時器
  * 全部重用既有資料（checkins / assessments / currentScores），不新增 Schema。 */
 
-// ============ 1. 打卡年曆（Heatmap 月曆）============
-// 近 12 週，每格一天；有打卡亮色，深淺依打卡日數（同一天多筆也算 1 天）。
+// ============ 1. 打卡年曆（Heatmap 年曆）============
+// 顯示一整年（1~12 月），每格一天，預設當前年份，可切換年份。
+// 沒有星期標題；月份標示對齊在該月第一欄上方（GitHub 風格）。
 // 點格子 → 顯示該日摘要（心情 / 子維度 / 日記）。
-function calendarWeeks(n = 12){
-  // 以「本周的週一」為最後一週的起點，往前推 n-1 週
-  const end = new Date();
-  const dow = (end.getDay() + 6) % 7; // 週一=0
-  end.setDate(end.getDate() - dow);
-  const start = new Date(end);
-  start.setDate(start.getDate() - (n - 1) * 7);
+let calYear = new Date().getFullYear();
+
+// 取得某年的一整年週陣列：每週 7 天（週一~週日），首尾不完整週用 null 補齊
+function calendarWeeks(year){
+  const y = year || calYear;
+  const firstDow = (new Date(y, 0, 1).getDay() + 6) % 7; // 週一=0，前面的空格數
+  const start = new Date(y, 0, 1 - firstDow);
+  const endDate = new Date(y, 11, 31);
   const weeks = [];
   const cur = new Date(start);
   const todayStr = dateStr(new Date());
-  for(let w = 0; w < n; w++){
+  while(cur <= endDate){
     const days = [];
     for(let d = 0; d < 7; d++){
-      const ds = dateStr(cur);
-      days.push({ date: ds, future: ds > todayStr });
+      if(cur.getFullYear() !== y) days.push(null);
+      else {
+        const ds = dateStr(cur);
+        days.push({ date: ds, future: ds > todayStr });
+      }
       cur.setDate(cur.getDate() + 1);
     }
     weeks.push(days);
@@ -41,7 +46,7 @@ function checkinCountByDate(){
 function renderCalendar(){
   const el = document.getElementById('calBox');
   if(!el) return;
-  const weeks = calendarWeeks(12);
+  const weeks = calendarWeeks(calYear);
   const counts = checkinCountByDate();
   const maxCount = Math.max(1, ...Object.values(counts));
   // 方格顏色：無打卡 → 淡灰；有打卡 → 依筆數深淺（取 3 級）
@@ -52,29 +57,42 @@ function renderCalendar(){
     const lv = n >= maxCount ? 3 : n >= 2 ? 2 : 1;
     return `background:${lv === 3 ? '#0f766e' : lv === 2 ? '#2dd4bf' : '#99f6e4'}`;
   };
-  const dows = ['一','二','三','四','五','六','日'];
-  const weeksHtml = weeks.map(wk => `<div class="cal-col">${wk.map(d => {
-    const isToday = d.date === today();
+  const todayStr = today();
+  // 每欄一週：同一欄是「週一~週日」固定 7 格
+  const cols = weeks.map(wk => `<div class="cal-col">${wk.map(d => {
+    if(!d) return `<span class="cal-cell cal-empty"></span>`;
+    const isToday = d.date === todayStr;
     const cls = `cal-cell${isToday ? ' today' : ''}${d.future ? ' future' : ''}`;
     return `<span class="${cls}" data-date="${d.date}" style="${cellStyle(d.date, d.future)}" title="${d.date}" onclick="showDaySummary('${d.date}')"></span>`;
   }).join('')}</div>`).join('');
-  // 月份標示：取每欄第一格所屬年月，只顯示該欄第一個「月」的標記
-  const monthOf = (wk) => wk[0].date.slice(0, 7);
-  let lastM = '';
+  // 月份標示：該欄第一天所在的月份與上一欄不同時，放大月標（對齊該欄上方）
+  let lastM = -1;
   const monthLabels = weeks.map(wk => {
-    const m = monthOf(wk);
-    if(m !== lastM){ lastM = m; return `<span class="cal-month">${parseInt(m.slice(5), 10)}月</span>`; }
+    const first = wk.find(d => d);
+    const m = first ? Number(first.date.slice(5, 7)) : -1;
+    if(m > 0 && m !== lastM){ lastM = m; return `<span class="cal-month">${m}月</span>`; }
+    if(m > 0) lastM = m;
     return '<span class="cal-month"></span>';
   }).join('');
+  const curY = new Date().getFullYear();
   el.innerHTML = `<div class="cal-wrap">
-    <div class="cal-months">${monthLabels}</div>
-    <div class="cal-body">
-      <div class="cal-dow">${dows.map(d => `<span>${d}</span>`).join('')}</div>
-      <div class="cal-grid">${weeksHtml}</div>
+    <div class="cal-head">
+      <button class="cal-nav" onclick="calYearPrev()" aria-label="prev year">‹</button>
+      <span class="cal-year">${calYear}</span>
+      <button class="cal-nav" onclick="calYearNext()" aria-label="next year">›</button>
+    </div>
+    <div class="cal-scroll">
+      <div class="cal-months">${monthLabels}</div>
+      <div class="cal-grid">${cols}</div>
     </div>
     <div class="cal-legend"><span>少</span><i style="background:#f1f5f9"></i><i style="background:#99f6e4"></i><i style="background:#2dd4bf"></i><i style="background:#0f766e"></i><span>多</span></div>
   </div>`;
+
+  // 年份切換：只重畫年曆，不動其他區塊
 }
+
+function calYearPrev(){ calYear--; renderCalendar(); }
+function calYearNext(){ calYear++; renderCalendar(); }
 
 // 點擊年曆格子 → 顯示當日摘要（用一個簡單提示區塊，不開新彈層）
 function showDaySummary(date){

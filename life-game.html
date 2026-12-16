@@ -383,19 +383,22 @@
   .moment-left { font-size:11px; color:#9ca3af; margin-top:8px; min-height:16px; }
   .moment-modal .btn { margin-top:14px; }
 
-  /* ===== V3.1-1：打卡年曆（Heatmap 月曆）===== */
-  .cal-wrap { display:flex; flex-direction:column; gap:6px; --cal-w:14px; }
-  .cal-months { display:flex; gap:4px; font-size:10px; color:#9ca3af; padding-left:18px; height:14px; }
-  .cal-month { flex:1 1 0; min-width:0; white-space:nowrap; overflow:visible; }
-  .cal-body { display:flex; gap:4px; align-items:flex-start; }
-  .cal-dow { display:flex; flex-direction:column; gap:4px; font-size:10px; color:#9ca3af; }
-  .cal-dow span { width:14px; height:20px; line-height:20px; text-align:center; flex:none; }
-  .cal-grid { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:4px; min-width:0; flex:1; }
-  .cal-col { display:flex; flex-direction:column; gap:4px; min-width:0; }
-  .cal-cell { width:100%; aspect-ratio:1 / 1; border-radius:3px; cursor:pointer; box-sizing:border-box; }
+  /* ===== V3.1-1：打卡年曆（Heatmap 年曆）===== */
+  .cal-wrap { display:flex; flex-direction:column; gap:6px; --cal-w:12px; }
+  .cal-head { display:flex; align-items:center; justify-content:center; gap:12px; }
+  .cal-year { font-size:14px; font-weight:700; color:#374151; font-variant-numeric:tabular-nums; }
+  .cal-nav { border:none; background:transparent; color:#6b7280; font-size:18px; line-height:1; padding:2px 8px; cursor:pointer; border-radius:6px; }
+  .cal-nav:hover { background:#f1f5f9; }
+  .cal-scroll { overflow-x:auto; }
+  .cal-months { display:flex; gap:4px; font-size:10px; color:#9ca3af; height:14px; }
+  .cal-month { width:var(--cal-w); flex:none; white-space:nowrap; overflow:visible; }
+  .cal-grid { display:flex; gap:4px; padding-bottom:2px; }
+  .cal-col { display:flex; flex-direction:column; gap:4px; flex:none; }
+  .cal-cell { width:var(--cal-w); height:var(--cal-w); border-radius:2px; flex:none; box-sizing:border-box; }
+  .cal-cell.cal-empty { background:transparent; }
   .cal-cell.today { outline:2px solid #0f766e; outline-offset:1px; }
   .cal-cell.future { border:1px dashed #e5e7eb; }
-  .cal-cell:hover { outline:2px solid #0f766e; outline-offset:1px; }
+  .cal-cell:not(.cal-empty):hover { outline:2px solid #0f766e; outline-offset:1px; cursor:pointer; }
   .cal-legend { display:flex; align-items:center; gap:4px; font-size:10px; color:#9ca3af; }
   .cal-legend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
   .cal-note { font-size:12px; color:#6b7280; margin-top:8px; min-height:16px; }
@@ -660,8 +663,11 @@
     .score-item.weak { background:#3a2e12; box-shadow:inset 0 0 0 2px #78560f; }
     .moment-name { color:#f1f5f9; }
     .ring-bg { stroke:#334155; }
-    .ring-lbl, .timer-sub, .cal-dow, .cal-legend, .cal-note { color:#94a3b8; }
+    .ring-lbl, .timer-sub, .cal-legend, .cal-note { color:#94a3b8; }
     .cal-months { color:#94a3b8; }
+    .cal-year { color:#e2e8f0; }
+    .cal-nav { color:#94a3b8; }
+    .cal-nav:hover { background:#334155; }
     .timer-display { color:#f1f5f9; }
     .timer-display.running { color:#5eead4; }
     .snap-item .from-to { color:#94a3b8; }
