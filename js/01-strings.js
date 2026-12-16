@@ -57,7 +57,7 @@ function setToggleLabel(toggleEl){
 // 文字順序用 {param} 插值，中文/英文可各自調整語序。
 // ============================================================
 const ZH = {
-        'app.title': '生命遊戲框架 v2',
+        'app.title': 'Level up your life v2',
         'app.shortName': '生命遊戲',
         'tab.today': '今日', 'tab.review': '複盤', 'tab.log': '記錄', 'tab.growth': '成長', 'tab.settings': '設定',
         'profile.lang': '語言 / Language',
@@ -141,8 +141,8 @@ const ZH = {
         'synergy.body-voc.name': '體力即生產力', 'synergy.body-voc.hint': '體能／恢復 搭配 專業技能／產出',
 
         // ===== P3：介面區塊 / 打卡 / 日記 / 習慣 / 引導 =====
-        'app.tagline': 'Life Game Framework · 全目標領航',
-        'app.h1': '生命遊戲框架',
+        'app.tagline': 'Level up your life · 全目標領航',
+        'app.h1': 'Level up your life',
         'sec.profile': '我的資料', 'sec.checkin': '今日打卡', 'sec.rate': '四象限評分',
         'sec.review': '每週複盤', 'sec.compare': '評分快照對比', 'sec.trend': '趨勢',
         'sec.diary': '我的日記', 'sec.badges': '🏅 成就與等級', 'sec.issues': '問題追蹤',
@@ -203,7 +203,7 @@ const ZH = {
         'reminder.on': '已開啟：每天 {time} 提醒你打卡（需保持頁面在背景或已加到主畫面）。',
         'reminder.offHint': '開啟後，到了設定時間會提醒你完成當日打卡。',
         'reminder.switch': '開啟提醒', 'reminder.time': '提醒時間',
-        'reminder.title': '生命遊戲框架 · 每日提醒',
+        'reminder.title': 'Level up your life · 每日提醒',
         'reminder.body': '該打卡了！記錄今天的心情與行動，持續往前。',
         'backup.auto': '自動備份', 'backup.view': '查看快照 →',
         'backup.note': '每次保存評分／打卡後自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可還原或下載。',
@@ -217,8 +217,8 @@ const ZH = {
         'backup.installHint': 'ℹ️ 請從瀏覽器選單選「加到主畫面」',
         'share.preview': '分享預覽', 'share.imgAlt': '分享卡片',
         'share.hint': '手機可長按圖片儲存，或按「分享到…」',
-        'share.filename': '生命遊戲-{date}.png', 'share.title': '生命遊戲框架', 'share.text': '我的全目標領航',
-        'share.cardTitle': '生命遊戲框架',
+        'share.filename': 'life-game-{date}.png', 'share.title': 'Level up your life', 'share.text': '我的全目標領航',
+        'share.cardTitle': 'Level up your life',
         'share.lowest': '最需突破：{icon} {name}（{score} 分）',
         'legacy.detected': '偵測到 v1 版本的舊資料（約 {n} 筆打卡）。匯入只是「複製」到 v2，v1 原資料不會被刪，可以隨時回去用。',
         'legacy.decline': '不用了',
@@ -458,7 +458,7 @@ const ZH = {
 };
 
 const EN = {
-        'app.title': 'Life Game Framework v2',
+        'app.title': 'Level up your life v2',
         'app.shortName': 'Life Game',
         'tab.today': 'Today', 'tab.review': 'Review', 'tab.log': 'Log', 'tab.growth': 'Growth', 'tab.settings': 'Settings',
         'profile.lang': 'Language',
@@ -532,8 +532,8 @@ const EN = {
         'synergy.mind-spirit.name': 'Alignment', 'synergy.mind-spirit.hint': 'Reflection/Emotion paired with Meditation/Meaning',
         'synergy.body-voc.name': 'Energy is Productivity', 'synergy.body-voc.hint': 'Fitness/Recovery paired with Skill/Output',
 
-        'app.tagline': 'Life Game Framework · All-Goal Navigation',
-        'app.h1': 'Life Game Framework',
+        'app.tagline': 'Level up your life · All-Goal Navigation',
+        'app.h1': 'Level up your life',
         'sec.profile': 'My Profile', 'sec.checkin': 'Today\u2019s Check-in', 'sec.rate': 'Rate the Four Quadrants',
         'sec.review': 'Weekly Review', 'sec.compare': 'Rating Snapshots', 'sec.trend': 'Trends',
         'sec.diary': 'My Journal', 'sec.badges': '🏅 Achievements & Levels', 'sec.issues': 'Questions',
@@ -594,7 +594,7 @@ const EN = {
         'reminder.on': 'On: a daily reminder at {time} (requires the page in the background or added to the home screen).',
         'reminder.offHint': 'Turn on to be reminded to check in at the set time.',
         'reminder.switch': 'Enable reminder', 'reminder.time': 'Reminder time',
-        'reminder.title': 'Life Game Framework · Daily Reminder',
+        'reminder.title': 'Level up your life · Daily Reminder',
         'reminder.body': 'Time to check in! Log today\u2019s mood and actions and keep moving.',
         'backup.auto': 'Auto backup', 'backup.view': 'View snapshots →',
         'backup.note': 'A snapshot is saved to IndexedDB after each rating or check-in. The latest 10 are kept and can be restored or downloaded.',
@@ -608,8 +608,8 @@ const EN = {
         'backup.installHint': 'ℹ️ Use your browser menu to “Add to Home Screen”',
         'share.preview': 'Share preview', 'share.imgAlt': 'Share card',
         'share.hint': 'On mobile, long-press the image to save, or tap “Share to…”',
-        'share.filename': 'life-game-{date}.png', 'share.title': 'Life Game Framework', 'share.text': 'My All-Goal Navigation',
-        'share.cardTitle': 'Life Game Framework',
+        'share.filename': 'life-game-{date}.png', 'share.title': 'Level up your life', 'share.text': 'My All-Goal Navigation',
+        'share.cardTitle': 'Level up your life',
         'share.lowest': 'Biggest gap: {icon} {name} ({score} pts)',
         'legacy.detected': 'Found v1 data (about {n} check-ins). Importing only copies into v2 — your v1 data stays untouched.',
         'legacy.decline': 'Not now',
