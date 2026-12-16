@@ -57,7 +57,7 @@ function setToggleLabel(toggleEl){
 // 文字順序用 {param} 插值，中文/英文可各自調整語序。
 // ============================================================
 const ZH = {
-        'app.title': 'Level up your life v2',
+        'app.title': '人生的作業系統 v2',
         'app.shortName': '生命遊戲',
         'tab.today': '今日', 'tab.review': '複盤', 'tab.log': '記錄', 'tab.growth': '成長', 'tab.settings': '設定',
         'profile.lang': '語言 / Language',
@@ -141,8 +141,8 @@ const ZH = {
         'synergy.body-voc.name': '體力即生產力', 'synergy.body-voc.hint': '體能／恢復 搭配 專業技能／產出',
 
         // ===== P3：介面區塊 / 打卡 / 日記 / 習慣 / 引導 =====
-        'app.tagline': 'Level up your life · 全目標領航',
-        'app.h1': 'Level up your life',
+        'app.tagline': '人生的作業系統 · 全目標領航',
+        'app.h1': '人生的作業系統',
         'sec.profile': '我的資料', 'sec.checkin': '今日打卡', 'sec.rate': '四象限評分',
         'sec.review': '每週複盤', 'sec.compare': '評分快照對比', 'sec.trend': '趨勢',
         'sec.diary': '我的日記', 'sec.badges': '🏅 成就與等級', 'sec.issues': '問題追蹤',
