@@ -188,16 +188,21 @@ function shareWeeklyImage(){
   g.fillStyle = muted;
   g.fillText(t('weekly.weekOf', { from: st.from, to: st.to }), pad + 56, pad + 156);
   g.fillText(t('app.title'), pad + 56, pad + 194);
-  let y = pad + 280;
+  let y = pad + 268;
   g.font = '30px system-ui, -apple-system, "PingFang TC", sans-serif';
   g.fillStyle = fg;
-  weeklyInsightLines(st).forEach(l => {
-    y = wrapText(g, '• ' + l.text, pad + 64, y, W - pad*2 - 128, 42, 3);
-    y += 18;
-  });
+  // wrapText 回傳「行數」而非新 y 座標，要自己按行數推下一段位置
+  const lineH = 42, maxLines = 2;
+  const footerY = H - pad - 48; // 底部出品字基線
+  const bottomLimit = footerY - 60; // 多少 y 以上要停（保留出品字空間）
+  for(const l of weeklyInsightLines(st)){
+    if(y + lineH > bottomLimit) break;
+    const n = wrapText(g, '• ' + l.text, pad + 64, y, W - pad*2 - 128, lineH, maxLines);
+    y += n * lineH + 16;
+  }
   g.fillStyle = accent;
   g.font = 'bold 34px system-ui, -apple-system, "PingFang TC", sans-serif';
   g.textAlign = 'right';
-  g.fillText(t('app.shortName'), W - pad - 56, H - pad - 48);
+  g.fillText(t('app.shortName'), W - pad - 56, footerY);
   showSharePreview(c.toDataURL('image/png'));
 }
