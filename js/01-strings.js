@@ -141,7 +141,7 @@ const ZH = {
         'synergy.body-voc.name': '體力即生產力', 'synergy.body-voc.hint': '體能／恢復 搭配 專業技能／產出',
 
         // ===== P3：介面區塊 / 打卡 / 日記 / 習慣 / 引導 =====
-        'app.tagline': '人生的作業系統 · 全目標領航',
+        'app.tagline': '提升你的人生 · 全目標領航',
         'app.h1': '人生的作業系統',
         'sec.profile': '我的資料', 'sec.checkin': '今日打卡', 'sec.rate': '四象限評分',
         'sec.review': '每週複盤', 'sec.compare': '評分快照對比', 'sec.trend': '趨勢',
