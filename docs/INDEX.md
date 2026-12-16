@@ -82,6 +82,17 @@
 - fn：`renderHabitROI` `renderSynergyPreview` `renderSynergyReport` `monthlyStats` `monthlyStatsFor` `renderMonthly` `shareMonthly` `renderInsights` `renderSnapshots` `drawSnapshot`
 - var：`STRATEGY_LIBRARY` `a` `deltaTxt` `deltaColor` `s` `a` `dl` `rec` `gapCls`
 
+### `08c-ritual.js`
+- fn：`focusStore` `focusToday` `saveFocusStore` `startFocus` `pickFocusSub` `setFocusWhy` `setFocusAction` `finishFocus` `clearFocus` `focusPendingCount` `focusStreak` `renderFocus`
+- var：`FOCUS_DAYS_KEEP`
+
+### `08d-weekly.js`
+- fn：`weekRange` `inRange` `assessmentsIn` `avgQuadScores` `quadAvgSafe` `weeklyStats` `weeklyInsightLines` `renderWeekly` `weeklyPlainText` `copyWeeklyText` `fallbackCopy` `shareWeeklyImage`
+
+### `08e-moment.js`
+- fn：`momentStore` `saveMomentStore` `checkSkillMoments` `checkSkillMomentsAndToast` `weeklyExtremes` `renderQuadHighlight` `showMomentToast` `flushMomentToast` `nextMomentToast`
+- var：`MOMENT_THRESHOLDS` `momentQueue` `momentOpenFlag`
+
 ### `09a-diary.js`
 - fn：`renderDiary` `setDiaryFilter` `setDiaryQuery` `loadMoreDiary` `currentStreak` `tierChip` `renderBadges` `renderHeaderLevel` `showBadgeToast` `flushBadgeToast` `nextBadgeToast` `openBadgeWall`
 - var：`subNames` `diaryFilter` `diaryLimit` `diaryQueryTimer` `on` `pr` `prTxt` `badgeToastQueue` `badgeToastOpen`

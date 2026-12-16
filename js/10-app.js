@@ -192,6 +192,12 @@ db.on('assessments', () => {
   safeRender('review', renderReview, 'reviewBox');
   safeRender('snapshots', renderSnapshots);
   safeRender('pillarGoals', renderPillarGoals);
+  safeRender('weekly', renderWeekly, 'weeklyBox');
+  safeRender('quadHighlight', renderQuadHighlight);
+
+  // V3-C：評分保存後，若子維度跨過門檻 → 彈成就時刻
+  // 只在 saveScores 觸發（renderQuadHighlight 會非常多次更新，不能在這里彈）
+  // 由 saveScores 包裝器直接呼叫，避免 db 事件在初始化／匯入時誤彈。
 });
 
 // ============ 可訪問性（鍵盤 / ARIA）============
@@ -280,6 +286,10 @@ function reloadAppState(){
   renderGuide();
   renderLegacyImport();
   renderBackupStatus();
+  // V3：今日聚焦（A）、週報（B）、分數卡高亮（C）
+  safeRender('focus', renderFocus);
+  safeRender('weekly', renderWeekly, 'weeklyBox');
+  safeRender('quadHighlight', renderQuadHighlight);
 }
 // 明確啟動遷移：首次開啟／舊版資料升級，完成後才建圖表
 Object.assign(I18N['zh-Hant'], ZH);
@@ -294,8 +304,8 @@ initTabs();
 renderSynergyPreview();
 // 保存評分／打卡後，子維度目標進度須重算
 const _saveScores = saveScores, _saveCheckin = saveCheckin;
-saveScores = function(){ _saveScores.apply(this, arguments); renderPillarGoals(); };
-saveCheckin = function(){ _saveCheckin.apply(this, arguments); renderPillarGoals(); };
+saveScores = function(){ _saveScores.apply(this, arguments); renderPillarGoals(); renderFocus(); checkSkillMomentsAndToast(); };
+saveCheckin = function(){ _saveCheckin.apply(this, arguments); renderPillarGoals(); renderFocus(); renderWeekly(); };
 renderTagGroups();
 renderIssueQuads();
 renderHabitList();

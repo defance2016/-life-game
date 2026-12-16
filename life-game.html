@@ -347,6 +347,42 @@
   .bm-left { font-size:11px; color:#9ca3af; margin-top:8px; min-height:16px; }
   .badge-modal .btn { margin-top:14px; }
 
+  /* ===== V3-A：今日聚焦 ===== */
+  .focus-start .btn { margin-top:0; }
+  .focus-hint { font-size:12px; color:#9ca3af; margin-top:8px; line-height:1.6; }
+  .focus-streak { font-size:12px; color:#b45309; margin-top:10px; font-weight:600; }
+  .focus-step { font-size:13px; font-weight:700; color:#374151; margin-bottom:8px; }
+  .focus-chips { display:flex; flex-direction:column; gap:8px; }
+  .focus-group { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .focus-ql { font-size:12px; font-weight:700; width:56px; }
+  .focus-input { width:100%; padding:9px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; box-sizing:border-box; }
+  .focus-actions { display:flex; gap:10px; margin-top:12px; }
+  .focus-actions .btn { margin-top:0; flex:1; }
+  .focus-done { display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+  .focus-done-ico { font-size:22px; }
+  .focus-done-txt { font-size:13px; line-height:1.6; }
+  .focus-done-sub { font-size:12px; color:#6b7280; margin-top:2px; }
+
+  /* ===== V3-B：週報洞察 ===== */
+  .weekly-wrap { display:flex; flex-direction:column; gap:8px; }
+  .weekly-head { font-size:14px; font-weight:700; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; }
+  .weekly-range { font-size:11px; color:#9ca3af; font-weight:400; }
+  .weekly-line { font-size:13px; line-height:1.7; color:#374151; padding:2px 0; }
+  .weekly-actions { display:flex; gap:10px; margin-top:6px; }
+  .weekly-actions .btn { margin-top:0; flex:1; }
+
+  /* ===== V3-C：成就時刻 ===== */
+  .score-item.strong { background:#ecfdf5; box-shadow:inset 0 0 0 2px #a7f3d0; }
+  .score-item.weak { background:#fffbeb; box-shadow:inset 0 0 0 2px #fde68a; }
+  .moment-modal { max-width:340px; text-align:center; overflow:hidden; }
+  .moment-body { padding:26px 22px 20px; }
+  .moment-kicker { font-size:12px; font-weight:700; color:#b45309; letter-spacing:1px; }
+  .moment-ico { font-size:56px; margin:12px 0 4px; animation:bmPop .5s ease-out; }
+  .moment-name { font-size:20px; font-weight:800; }
+  .moment-desc { font-size:14px; font-weight:700; margin-top:6px; }
+  .moment-left { font-size:11px; color:#9ca3af; margin-top:8px; min-height:16px; }
+  .moment-modal .btn { margin-top:14px; }
+
   /* ===== 問題追蹤 ===== */
   .issue-add { display:flex; gap:8px; margin-bottom:12px; }
   .issue-add input { flex:1; }
@@ -576,6 +612,12 @@
     .header-level .hl-lv { color:#5eead4; }
     .header-level .hl-xp, .header-level .hl-hint { color:#64748b; }
     .badge-modal .bm-desc { color:#94a3b8; }
+    .focus-step, .weekly-line { color:#cbd5e1; }
+    .focus-done-sub, .weekly-range, .focus-hint { color:#94a3b8; }
+    .focus-input { background:#1e293b; border-color:#334155; color:#f1f5f9; }
+    .score-item.strong { background:#14532d; box-shadow:inset 0 0 0 2px #166534; }
+    .score-item.weak { background:#3a2e12; box-shadow:inset 0 0 0 2px #78560f; }
+    .moment-name { color:#f1f5f9; }
     .snap-item .from-to { color:#94a3b8; }
     .insight-row .bar-wrap, .corr-mini .cm-track, .tl-wrap::before { background:#334155; }
 
@@ -837,6 +879,12 @@
       </div>
     </div>
 
+    <!-- 今日聚焦（V3-A）：每天選一個子維度調整 -->
+    <div class="card" data-tab="today">
+      <div class="section-title"><span data-i18n="focus.title">🎯 今日聚焦</span></div>
+      <div id="focusBox"></div>
+    </div>
+
     <!-- 願景 -->
     <div class="card" data-tab="today">
       <div class="vision">
@@ -930,6 +978,16 @@
         <div id="quadrantList"></div>
         <button class="btn btn-primary" onclick="saveScores()" data-i18n="btn.saveScores">保存評分</button>
         <div class="stale-tip" id="staleTip"></div>
+      </div>
+    </div>
+
+    <!-- 本週洞察（V3-B）：週報模板 + 分享 -->
+    <div class="card" data-tab="review">
+      <div class="section-title"><span data-i18n="sec.weekly">本週洞察</span>
+        <span class="toggle" data-toggle="weekly" onclick="toggleSec('weekly')" data-i18n="toggle.open">展開 ▾</span>
+      </div>
+      <div id="weekly" class="collapse">
+        <div id="weeklyBox"></div>
       </div>
     </div>
 
@@ -1151,6 +1209,9 @@
 <script src="js/07-checkin.js" defer></script>
 <script src="js/08a-trends.js" defer></script>
 <script src="js/08b-monthly.js" defer></script>
+<script src="js/08c-ritual.js" defer></script>
+<script src="js/08d-weekly.js" defer></script>
+<script src="js/08e-moment.js" defer></script>
 <script src="js/09a-diary.js" defer></script>
 <script src="js/09b-share.js" defer></script>
 <script src="js/09c-backup.js" defer></script>
