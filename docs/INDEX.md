@@ -71,7 +71,7 @@
 - var：`heatLongPressed` `PILLAR_GOAL_PRESETS` `dirty`
 
 ### `06b-widgets.js`
-- fn：`calendarWeeks` `checkinCountByDate` `renderCalendar` `calYearPrev` `calYearNext` `showDaySummary` `renderBalanceRings` `quickSaveCheckin` `updateTimerDisplay` `renderFocusTimer` `syncTimerButtons` `startTimer` `pauseTimer` `resetTimer` `tickTimer` `finishTimer` `pickTimerSub`
+- fn：`calendarWeeks` `checkinRichnessByDate` `renderCalendar` `calYearPrev` `calYearNext` `showDaySummary` `renderBalanceRings` `quickSaveCheckin` `updateTimerDisplay` `renderFocusTimer` `syncTimerButtons` `startTimer` `pauseTimer` `resetTimer` `tickTimer` `finishTimer` `pickTimerSub`
 - var：`calYear` `focusTimer` `timerTid` `FOCUS_MINUTES`
 
 ### `07-checkin.js`

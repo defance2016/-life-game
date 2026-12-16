@@ -35,10 +35,15 @@ function calendarWeeks(year){
   return weeks;
 }
 
-function checkinCountByDate(){
+// 當天打卡「內容豐富度」→ 年曆深淺用
+// 心情 1 分、日記 1 分、子維度每項 1 分、習慣每項 1 分，同一天多筆取最豐富的那筆
+function checkinRichnessByDate(){
   const out = {};
   db.getCheckins().forEach(c => {
-    if(isMeaningfulCheckin(c)) out[c.date] = (out[c.date] || 0) + 1;
+    if(!isMeaningfulCheckin(c)) return;
+    const score = (c.mood ? 1 : 0) + (String(c.entry || '').trim() ? 1 : 0)
+      + (c.subs || []).length + (c.habits || []).length;
+    out[c.date] = Math.max(out[c.date] || 0, score);
   });
   return out;
 }
@@ -47,14 +52,14 @@ function renderCalendar(){
   const el = document.getElementById('calBox');
   if(!el) return;
   const weeks = calendarWeeks(calYear);
-  const counts = checkinCountByDate();
-  const maxCount = Math.max(1, ...Object.values(counts));
-  // 方格顏色：無打卡 → 淡灰；有打卡 → 依筆數深淺（取 3 級）
+  const richness = checkinRichnessByDate();
+  // 方格顏色：無打卡 → 淡灰；有打卡 → 依當天內容豐富度分 3 級
+  // （只寫日記/只點心情=淺；心情+子維度或習慣=中；4 項以上=深）
   const cellStyle = (date, future) => {
-    const n = counts[date] || 0;
     if(future) return 'background:transparent;border:1px dashed #e5e7eb';
-    if(!n) return 'background:#f1f5f9';
-    const lv = n >= maxCount ? 3 : n >= 2 ? 2 : 1;
+    const sc = richness[date] || 0;
+    if(!sc) return 'background:#f1f5f9';
+    const lv = sc >= 4 ? 3 : sc >= 2 ? 2 : 1;
     return `background:${lv === 3 ? '#0f766e' : lv === 2 ? '#2dd4bf' : '#99f6e4'}`;
   };
   const todayStr = today();
