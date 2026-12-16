@@ -71,8 +71,8 @@
 - var：`heatLongPressed` `PILLAR_GOAL_PRESETS` `dirty`
 
 ### `06b-widgets.js`
-- fn：`calendarWeeks` `checkinCountByDate` `renderCalendar` `showDaySummary` `renderBalanceRings` `quickSaveCheckin` `renderFocusTimer` `startTimer` `pauseTimer` `resetTimer` `tickTimer` `finishTimer` `pickTimerSub`
-- var：`focusTimer` `FOCUS_MINUTES`
+- fn：`calendarWeeks` `checkinCountByDate` `renderCalendar` `showDaySummary` `renderBalanceRings` `quickSaveCheckin` `updateTimerDisplay` `renderFocusTimer` `syncTimerButtons` `startTimer` `pauseTimer` `resetTimer` `tickTimer` `finishTimer` `pickTimerSub`
+- var：`focusTimer` `timerTid` `FOCUS_MINUTES`
 
 ### `07-checkin.js`
 - fn：`isMeaningfulCheckin` `validCheckinDates` `renderTagGroups` `renderHabits` `toggleHabitSubEditor` `setHabitSub` `renderHabitList` `renderStrategyList` `addStrategy` `toggleHabitActive` `deleteHabit` `toggleHabit` `checkAllHabits` `checkYesterdayMissed` `clearHabitChecks` `pickMood` `toggleSubTag` `loadCheckinToForm` `renderCheckinEditState` `resetCheckinForm` `cancelEditCheckin` `prefillTodayCheckin` `continueYesterday` `saveCheckin` `streakInfo` `updateStreak`

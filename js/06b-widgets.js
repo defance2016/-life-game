@@ -134,7 +134,23 @@ function quickSaveCheckin(){
 // 25 分鐘專注；開始前先選一個子維度，時間到自動把該子維度加入打卡（未保存狀態）。
 // 用時間戳計算剩餘時間（背景分頁會節流 setInterval，不能只靠計數）。
 let focusTimer = null; // { endAt, subKey, paused, remainMs }
+let timerTid = null;
 const FOCUS_MINUTES = 25;
+
+// 只更新數字，不重建 DOM：按鈕是穩定元素，點擊當下不會被 innerHTML 換掉導致回饋消失
+function updateTimerDisplay(){
+  const el = document.getElementById('timerBox');
+  if(!el) return;
+  const disp = el.querySelector('.timer-display');
+  if(!disp) return;
+  const st = focusTimer;
+  const remainMs = st ? Math.max(0, (st.paused ? st.remainMs : st.endAt - Date.now())) : FOCUS_MINUTES * 60000;
+  const mm = String(Math.floor(remainMs / 60000)).padStart(2, '0');
+  const ss = String(Math.floor((remainMs % 60000) / 1000)).padStart(2, '0');
+  const running = !!(st && !st.paused);
+  disp.className = `timer-display${running ? ' running' : ''}`;
+  disp.textContent = `${running ? '⏱' : '⏰'} ${mm}:${ss}`;
+}
 
 function renderFocusTimer(){
   const el = document.getElementById('timerBox');
@@ -142,20 +158,35 @@ function renderFocusTimer(){
   const st = focusTimer;
   const subKey = st && st.subKey;
   const sub = subKey && SUB_INDEX[subKey] ? SUB_INDEX[subKey].sub : null;
-  const remainMs = st ? Math.max(0, st.endAt - Date.now()) : FOCUS_MINUTES * 60000;
-  const mm = String(Math.floor(remainMs / 60000)).padStart(2, '0');
-  const ss = String(Math.floor((remainMs % 60000) / 1000)).padStart(2, '0');
-  const running = st && !st.paused;
   el.innerHTML = `<div class="timer-wrap">
-    <div class="timer-display ${running ? 'running' : ''}">${running ? '⏱' : '⏰'} ${mm}:${ss}</div>
+    <div class="timer-display"></div>
     ${sub ? `<div class="timer-sub" style="color:${SUB_INDEX[subKey].quad.color}">${sub.short}</div>` : `<div class="timer-sub">${t('timer.pickSub')}</div>`}
     <div class="timer-actions">
-      ${running
-        ? `<button class="btn btn-secondary" onclick="pauseTimer()">${t('timer.pause')}</button>`
-        : `<button class="btn btn-primary" onclick="startTimer()">${st ? t('timer.resume') : t('timer.start')}</button>`}
-      ${st ? `<button class="btn btn-secondary" onclick="resetTimer()">${t('timer.reset')}</button>` : ''}
+      <button class="btn btn-primary" id="timerMainBtn" onclick="startTimer()"></button>
+      <button class="btn btn-secondary${st ? '' : ' hide'}" id="timerResetBtn" onclick="resetTimer()">${t('timer.reset')}</button>
     </div>
   </div>`;
+  syncTimerButtons();
+  updateTimerDisplay();
+}
+
+// 按主按鈕在「開始/繼續/暫停」間切換，只改文字與事件，不重建按鈕
+function syncTimerButtons(){
+  const el = document.getElementById('timerBox');
+  if(!el) return;
+  const main = el.querySelector('#timerMainBtn');
+  const reset = el.querySelector('#timerResetBtn');
+  const st = focusTimer;
+  if(main){
+    if(st && !st.paused){
+      main.textContent = t('timer.pause');
+      main.setAttribute('onclick', 'pauseTimer()');
+    } else {
+      main.textContent = st ? t('timer.resume') : t('timer.start');
+      main.setAttribute('onclick', 'startTimer()');
+    }
+  }
+  if(reset) reset.classList.toggle('hide', !st);
 }
 
 // 開始 / 繼續計時；若尚未選子維度，用目前最弱的子維度當預設
@@ -172,6 +203,8 @@ function startTimer(){
     focusTimer.endAt = Date.now() + focusTimer.remainMs;
     focusTimer.paused = false;
   }
+  syncTimerButtons();
+  updateTimerDisplay();
   tickTimer();
 }
 
@@ -179,25 +212,29 @@ function pauseTimer(){
   if(!focusTimer || focusTimer.paused) return;
   focusTimer.remainMs = Math.max(0, focusTimer.endAt - Date.now());
   focusTimer.paused = true;
+  syncTimerButtons();
+  updateTimerDisplay();
   tickTimer();
 }
 
 function resetTimer(){
   focusTimer = null;
-  tickTimer();
+  renderFocusTimer();
+  clearTimeout(timerTid);
+  timerTid = null;
 }
 
 // 每秒更新顯示；計時到 0 → 完成
 function tickTimer(){
-  renderFocusTimer();
+  updateTimerDisplay();
   if(focusTimer && !focusTimer.paused && focusTimer.endAt <= Date.now()){
     finishTimer();
     return;
   }
-  clearTimeout(focusTimer && focusTimer._tid);
+  clearTimeout(timerTid);
+  timerTid = null;
   if(focusTimer && !focusTimer.paused){
-    const tid = setTimeout(tickTimer, 250);
-    focusTimer._tid = tid;
+    timerTid = setTimeout(tickTimer, 250);
   }
 }
 
