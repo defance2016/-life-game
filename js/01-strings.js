@@ -440,6 +440,21 @@ const ZH = {
         'moment.continue': '繼續',
         'moment.great': '很不錯！',
         'weekly.pickTitle': '本週最值得關注',
+        // ===== V3.1：今日頁小工具 =====
+        'rings.title': '🟢 生命平衡環',
+        'timer.title': '⏱ 專注計時器',
+        'timer.pickSub': '最弱的子維度（預設）',
+        'timer.start': '開始專注',
+        'timer.resume': '繼續',
+        'timer.pause': '暫停',
+        'timer.reset': '重設',
+        'timer.done': '⏱ 專注完成，已把「{sub}」加入打卡',
+        'timer.doneNoSub': '⏱ 專注完成',
+        'cal.title': '🗓 打卡年曆',
+        'cal.empty': '{date}：這天沒有打卡',
+        'cal.noDetail': '已打卡',
+        'quick.oneTap': '⚡ 一鍵打卡',
+        'quick.saved': '✅ 已沿用 {date} 的打卡',
 };
 
 const EN = {
@@ -814,6 +829,21 @@ const EN = {
         'moment.continue': 'Continue',
         'moment.great': 'Great!',
         'weekly.pickTitle': 'Worth your attention this week',
+        // ===== V3.1 =====
+        'rings.title': '🟢 Balance Rings',
+        'timer.title': '⏱ Focus Timer',
+        'timer.pickSub': 'Weakest sub-dimension (default)',
+        'timer.start': 'Start focus',
+        'timer.resume': 'Resume',
+        'timer.pause': 'Pause',
+        'timer.reset': 'Reset',
+        'timer.done': '⏱ Focus done — “{sub}” added to check-in',
+        'timer.doneNoSub': '⏱ Focus done',
+        'cal.title': '🗓 Check-in Calendar',
+        'cal.empty': '{date}: no check-in',
+        'cal.noDetail': 'Checked in',
+        'quick.oneTap': '⚡ One-tap check-in',
+        'quick.saved': '✅ Reused check-in from {date}',
 };
 
 Object.assign(I18N['zh-Hant'], ZH);

@@ -70,6 +70,10 @@
 - fn：`renderInsight` `balanceIndex` `heatColor` `renderHeatmap` `onHeatClick` `bindLongPress` `jumpToSub` `renderQuadrants` `subActionDates` `recentActionCount` `setPillarGoal` `renderPillarGoals` `renderGoalSummary` `toggleQuad` `setSub` `setGoal` `markStale` `clearStale` `saveScores`
 - var：`heatLongPressed` `PILLAR_GOAL_PRESETS` `dirty`
 
+### `06b-widgets.js`
+- fn：`calendarWeeks` `checkinCountByDate` `renderCalendar` `showDaySummary` `renderBalanceRings` `quickSaveCheckin` `renderFocusTimer` `startTimer` `pauseTimer` `resetTimer` `tickTimer` `finishTimer` `pickTimerSub`
+- var：`focusTimer` `FOCUS_MINUTES`
+
 ### `07-checkin.js`
 - fn：`isMeaningfulCheckin` `validCheckinDates` `renderTagGroups` `renderHabits` `toggleHabitSubEditor` `setHabitSub` `renderHabitList` `renderStrategyList` `addStrategy` `toggleHabitActive` `deleteHabit` `toggleHabit` `checkAllHabits` `checkYesterdayMissed` `clearHabitChecks` `pickMood` `toggleSubTag` `loadCheckinToForm` `renderCheckinEditState` `resetCheckinForm` `cancelEditCheckin` `prefillTodayCheckin` `continueYesterday` `saveCheckin` `streakInfo` `updateStreak`
 - var：`selectedSubTags` `checkedHabits` `habitSubEditor` `q` `sub` `on` `open` `label` `editor` `editingCheckin`

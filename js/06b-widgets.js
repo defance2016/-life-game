@@ -1,0 +1,223 @@
+/* 06b-widgets — 今日頁小工具（V3.1）：
+ *   1. 打卡年曆（Heatmap 月曆）
+ *   2. 生命平衡環（四象限圓環 + 平衡指數）
+ *   3. 快速一鍵打卡
+ *   4. 專注計時器
+ * 全部重用既有資料（checkins / assessments / currentScores），不新增 Schema。 */
+
+// ============ 1. 打卡年曆（Heatmap 月曆）============
+// 近 12 週，每格一天；有打卡亮色，深淺依打卡日數（同一天多筆也算 1 天）。
+// 點格子 → 顯示該日摘要（心情 / 子維度 / 日記）。
+function calendarWeeks(n = 12){
+  // 以「本周的週一」為最後一週的起點，往前推 n-1 週
+  const end = new Date();
+  const dow = (end.getDay() + 6) % 7; // 週一=0
+  end.setDate(end.getDate() - dow);
+  const start = new Date(end);
+  start.setDate(start.getDate() - (n - 1) * 7);
+  const weeks = [];
+  const cur = new Date(start);
+  const todayStr = dateStr(new Date());
+  for(let w = 0; w < n; w++){
+    const days = [];
+    for(let d = 0; d < 7; d++){
+      const ds = dateStr(cur);
+      days.push({ date: ds, future: ds > todayStr });
+      cur.setDate(cur.getDate() + 1);
+    }
+    weeks.push(days);
+  }
+  return weeks;
+}
+
+function checkinCountByDate(){
+  const out = {};
+  db.getCheckins().forEach(c => {
+    if(isMeaningfulCheckin(c)) out[c.date] = (out[c.date] || 0) + 1;
+  });
+  return out;
+}
+
+function renderCalendar(){
+  const el = document.getElementById('calBox');
+  if(!el) return;
+  const weeks = calendarWeeks(12);
+  const counts = checkinCountByDate();
+  const maxCount = Math.max(1, ...Object.values(counts));
+  // 方格顏色：無打卡 → 淡灰；有打卡 → 依筆數深淺（取 3 級）
+  const cellStyle = (date, future) => {
+    const n = counts[date] || 0;
+    if(future) return 'background:transparent;border:1px dashed #e5e7eb';
+    if(!n) return 'background:#f1f5f9';
+    const lv = n >= maxCount ? 3 : n >= 2 ? 2 : 1;
+    return `background:${lv === 3 ? '#0f766e' : lv === 2 ? '#2dd4bf' : '#99f6e4'}`;
+  };
+  const dows = ['一','二','三','四','五','六','日'];
+  el.innerHTML = `<div class="cal-wrap">
+    <div class="cal-dow">${dows.map(d => `<span>${d}</span>`).join('')}</div>
+    <div class="cal-grid">
+      ${weeks.map(wk => `<div class="cal-col">${wk.map(d => `<span class="cal-cell" data-date="${d.date}" style="${cellStyle(d.date, d.future)}" onclick="showDaySummary('${d.date}')"></span>`).join('')}</div>`).join('')}
+    </div>
+    <div class="cal-legend"><span>少</span><i style="background:#f1f5f9"></i><i style="background:#99f6e4"></i><i style="background:#2dd4bf"></i><i style="background:#0f766e"></i><span>多</span></div>
+  </div>`;
+}
+
+// 點擊年曆格子 → 顯示當日摘要（用一個簡單提示區塊，不開新彈層）
+function showDaySummary(date){
+  const el = document.getElementById('calNote');
+  if(!el) return;
+  const ck = db.getCheckins().find(c => c.date === date && isMeaningfulCheckin(c));
+  if(!ck){ el.textContent = t('cal.empty', { date }); return; }
+  const mood = ['','😢','😔','😐','🙂','😄'][ck.mood] || '';
+  const subs = (ck.subs || []).map(k => SUB_INDEX[k] ? SUB_INDEX[k].sub.short : k).join('、');
+  const parts = [mood, subs, ck.entry ? `「${ck.entry}」` : ''].filter(Boolean).join(' · ');
+  el.textContent = `${date}：${parts || t('cal.noDetail')}`;
+}
+
+// ============ 2. 生命平衡環（四象限圓環 + 平衡指數）============
+// 用 SVG 畫四個圓環（每個象限一個），旁邊顯示平衡指數。
+function renderBalanceRings(){
+  const el = document.getElementById('ringsBox');
+  if(!el) return;
+  const scores = currentScores;
+  const bi = balanceIndex(scores);
+  const R = 30, C = 2 * Math.PI * R;
+  const ring = (key) => {
+    const q = QUAD_INDEX[key];
+    const v = Math.max(0, Math.min(10, scores[key] || 0));
+    const off = C * (1 - v / 10);
+    return `<div class="ring-item" style="--qc:${q.color}">
+      <svg viewBox="0 0 80 80" class="ring-svg">
+        <circle cx="40" cy="40" r="${R}" class="ring-bg"/>
+        <circle cx="40" cy="40" r="${R}" class="ring-fg" stroke="${q.color}"
+          stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 40 40)"/>
+      </svg>
+      <div class="ring-val" style="color:${q.color}">${v}</div>
+      <div class="ring-lbl">${q.short}</div>
+    </div>`;
+  };
+  const biColor = bi >= 75 ? '#047857' : bi >= 50 ? '#b45309' : '#b91c1c';
+  el.innerHTML = `<div class="rings-wrap">
+    <div class="rings-grid">${DIM_ORDER.map(ring).join('')}</div>
+    <div class="rings-bi"><span class="bi-num" style="color:${biColor}">${bi}</span><span class="bi-lbl">${t('balance.label')}</span></div>
+  </div>`;
+}
+
+// ============ 3. 快速一鍵打卡 ============
+// 把昨天的打卡（心情 / 子維度 / 習慣）直接當今天打卡保存；沒有昨天就沿用上週同一天。
+function quickSaveCheckin(){
+  const yesterday = sinceDate(1);
+  let src = db.getCheckins().find(c => c.date === yesterday && isMeaningfulCheckin(c));
+  if(!src){
+    // 找不到昨天 → 找最近一筆（最多過去 7 天）
+    const cks = db.getCheckins().filter(c => isMeaningfulCheckin(c) && c.date < today()).sort((a,b) => a.date < b.date ? 1 : -1);
+    src = cks[0] || null;
+  }
+  if(!src){
+    log(t('quick.noYesterday'));
+    return;
+  }
+  const validHabits = (src.habits || []).filter(id => db.getHabits().some(h => h.id === id && h.active));
+  db.saveCheckin({
+    date: today(),
+    mood: src.mood || 0,
+    subs: (src.subs || []).slice(),
+    habits: validHabits,
+    entry: '',
+    ts: Date.now(),
+  });
+  log(t('quick.saved', { date: src.date }));
+  // 重繪由 db.on('checkins') 訂閱處理
+}
+
+// ============ 4. 專注計時器（番茄鐘）============
+// 25 分鐘專注；開始前先選一個子維度，時間到自動把該子維度加入打卡（未保存狀態）。
+// 用時間戳計算剩餘時間（背景分頁會節流 setInterval，不能只靠計數）。
+let focusTimer = null; // { endAt, subKey, paused, remainMs }
+const FOCUS_MINUTES = 25;
+
+function renderFocusTimer(){
+  const el = document.getElementById('timerBox');
+  if(!el) return;
+  const st = focusTimer;
+  const subKey = st && st.subKey;
+  const sub = subKey && SUB_INDEX[subKey] ? SUB_INDEX[subKey].sub : null;
+  const remainMs = st ? Math.max(0, st.endAt - Date.now()) : FOCUS_MINUTES * 60000;
+  const mm = String(Math.floor(remainMs / 60000)).padStart(2, '0');
+  const ss = String(Math.floor((remainMs % 60000) / 1000)).padStart(2, '0');
+  const running = st && !st.paused;
+  el.innerHTML = `<div class="timer-wrap">
+    <div class="timer-display ${running ? 'running' : ''}">${running ? '⏱' : '⏰'} ${mm}:${ss}</div>
+    ${sub ? `<div class="timer-sub" style="color:${SUB_INDEX[subKey].quad.color}">${sub.short}</div>` : `<div class="timer-sub">${t('timer.pickSub')}</div>`}
+    <div class="timer-actions">
+      ${running
+        ? `<button class="btn btn-secondary" onclick="pauseTimer()">${t('timer.pause')}</button>`
+        : `<button class="btn btn-primary" onclick="startTimer()">${st ? t('timer.resume') : t('timer.start')}</button>`}
+      ${st ? `<button class="btn btn-secondary" onclick="resetTimer()">${t('timer.reset')}</button>` : ''}
+    </div>
+  </div>`;
+}
+
+// 開始 / 繼續計時；若尚未選子維度，用目前最弱的子維度當預設
+function startTimer(){
+  if(!focusTimer){
+    // 選最弱的子維度當預設（找不到就選第一個）
+    let weakKey = null, weakV = Infinity;
+    Object.keys(SUB_INDEX).forEach(k => {
+      const v = Number(currentSubs[k]) || 0;
+      if(v < weakV){ weakV = v; weakKey = k; }
+    });
+    focusTimer = { endAt: Date.now() + FOCUS_MINUTES * 60000, subKey: weakKey, paused: false, remainMs: FOCUS_MINUTES * 60000 };
+  } else if(focusTimer.paused){
+    focusTimer.endAt = Date.now() + focusTimer.remainMs;
+    focusTimer.paused = false;
+  }
+  tickTimer();
+}
+
+function pauseTimer(){
+  if(!focusTimer || focusTimer.paused) return;
+  focusTimer.remainMs = Math.max(0, focusTimer.endAt - Date.now());
+  focusTimer.paused = true;
+  tickTimer();
+}
+
+function resetTimer(){
+  focusTimer = null;
+  tickTimer();
+}
+
+// 每秒更新顯示；計時到 0 → 完成
+function tickTimer(){
+  renderFocusTimer();
+  if(focusTimer && !focusTimer.paused && focusTimer.endAt <= Date.now()){
+    finishTimer();
+    return;
+  }
+  clearTimeout(focusTimer && focusTimer._tid);
+  if(focusTimer && !focusTimer.paused){
+    const tid = setTimeout(tickTimer, 250);
+    focusTimer._tid = tid;
+  }
+}
+
+function finishTimer(){
+  const subKey = focusTimer && focusTimer.subKey;
+  focusTimer = null;
+  renderFocusTimer();
+  if(subKey && SUB_INDEX[subKey]){
+    // 時間到 → 把子維度加入打卡表單（未保存，由使用者決定要不要存）
+    if(!selectedSubTags.has(subKey)) selectedSubTags.add(subKey);
+    renderTagGroups();
+    log(t('timer.done', { sub: SUB_INDEX[subKey].sub.short }));
+  } else {
+    log(t('timer.doneNoSub'));
+  }
+  checkAndUnlockBadges();
+}
+
+function pickTimerSub(quadKey, subKey){
+  if(!focusTimer) focusTimer = { endAt: Date.now() + FOCUS_MINUTES * 60000, subKey, paused: false, remainMs: FOCUS_MINUTES * 60000 };
+  else focusTimer.subKey = subKey;
+  renderFocusTimer();
+}

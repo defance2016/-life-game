@@ -186,6 +186,7 @@ db.on('checkins', () => {
   safeRender('trend', renderTrend);
   safeRender('review', renderReview, 'reviewBox');
   safeRender('pillarGoals', renderPillarGoals);
+  safeRender('calendar', renderCalendar);
 });
 db.on('assessments', () => {
   safeRender('trend', renderTrend);
@@ -194,6 +195,7 @@ db.on('assessments', () => {
   safeRender('pillarGoals', renderPillarGoals);
   safeRender('weekly', renderWeekly, 'weeklyBox');
   safeRender('quadHighlight', renderQuadHighlight);
+  safeRender('rings', renderBalanceRings);
 
   // V3-C：評分保存後，若子維度跨過門檻 → 彈成就時刻
   // 只在 saveScores 觸發（renderQuadHighlight 會非常多次更新，不能在這里彈）
@@ -290,6 +292,10 @@ function reloadAppState(){
   safeRender('focus', renderFocus);
   safeRender('weekly', renderWeekly, 'weeklyBox');
   safeRender('quadHighlight', renderQuadHighlight);
+  // V3.1：打卡年曆、生命平衡環、專注計時器
+  safeRender('calendar', renderCalendar);
+  safeRender('rings', renderBalanceRings);
+  safeRender('focusTimer', renderFocusTimer);
 }
 // 明確啟動遷移：首次開啟／舊版資料升級，完成後才建圖表
 Object.assign(I18N['zh-Hant'], ZH);
@@ -304,8 +310,9 @@ initTabs();
 renderSynergyPreview();
 // 保存評分／打卡後，子維度目標進度須重算
 const _saveScores = saveScores, _saveCheckin = saveCheckin;
-saveScores = function(){ _saveScores.apply(this, arguments); renderPillarGoals(); renderFocus(); checkSkillMomentsAndToast(); };
+saveScores = function(){ _saveScores.apply(this, arguments); renderPillarGoals(); renderFocus(); checkSkillMomentsAndToast(); renderBalanceRings(); };
 saveCheckin = function(){ _saveCheckin.apply(this, arguments); renderPillarGoals(); renderFocus(); renderWeekly(); };
+// 拖子維度的滑桿時不需要重新畫圓環（高頻），保存時再畫
 renderTagGroups();
 renderIssueQuads();
 renderHabitList();
