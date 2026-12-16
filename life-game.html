@@ -384,12 +384,17 @@
   .moment-modal .btn { margin-top:14px; }
 
   /* ===== V3.1-1：打卡年曆（Heatmap 月曆）===== */
-  .cal-wrap { display:flex; flex-direction:column; gap:6px; }
-  .cal-dow { display:flex; justify-content:space-between; font-size:10px; color:#9ca3af; padding-left:0; }
-  .cal-dow span { flex:1; text-align:center; }
-  .cal-grid { display:flex; gap:4px; overflow-x:auto; padding-bottom:2px; }
-  .cal-col { display:flex; flex-direction:column; gap:4px; }
-  .cal-cell { width:14px; height:14px; border-radius:3px; flex:none; cursor:pointer; }
+  .cal-wrap { display:flex; flex-direction:column; gap:6px; --cal-w:14px; }
+  .cal-months { display:flex; gap:4px; font-size:10px; color:#9ca3af; padding-left:18px; height:14px; }
+  .cal-month { flex:1 1 0; min-width:0; white-space:nowrap; overflow:visible; }
+  .cal-body { display:flex; gap:4px; align-items:flex-start; }
+  .cal-dow { display:flex; flex-direction:column; gap:4px; font-size:10px; color:#9ca3af; }
+  .cal-dow span { width:14px; height:20px; line-height:20px; text-align:center; flex:none; }
+  .cal-grid { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:4px; min-width:0; flex:1; }
+  .cal-col { display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .cal-cell { width:100%; aspect-ratio:1 / 1; border-radius:3px; cursor:pointer; box-sizing:border-box; }
+  .cal-cell.today { outline:2px solid #0f766e; outline-offset:1px; }
+  .cal-cell.future { border:1px dashed #e5e7eb; }
   .cal-cell:hover { outline:2px solid #0f766e; outline-offset:1px; }
   .cal-legend { display:flex; align-items:center; gap:4px; font-size:10px; color:#9ca3af; }
   .cal-legend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
@@ -656,6 +661,7 @@
     .moment-name { color:#f1f5f9; }
     .ring-bg { stroke:#334155; }
     .ring-lbl, .timer-sub, .cal-dow, .cal-legend, .cal-note { color:#94a3b8; }
+    .cal-months { color:#94a3b8; }
     .timer-display { color:#f1f5f9; }
     .timer-display.running { color:#5eead4; }
     .snap-item .from-to { color:#94a3b8; }

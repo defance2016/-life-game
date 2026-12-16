@@ -53,10 +53,24 @@ function renderCalendar(){
     return `background:${lv === 3 ? '#0f766e' : lv === 2 ? '#2dd4bf' : '#99f6e4'}`;
   };
   const dows = ['一','二','三','四','五','六','日'];
+  const weeksHtml = weeks.map(wk => `<div class="cal-col">${wk.map(d => {
+    const isToday = d.date === today();
+    const cls = `cal-cell${isToday ? ' today' : ''}${d.future ? ' future' : ''}`;
+    return `<span class="${cls}" data-date="${d.date}" style="${cellStyle(d.date, d.future)}" title="${d.date}" onclick="showDaySummary('${d.date}')"></span>`;
+  }).join('')}</div>`).join('');
+  // 月份標示：取每欄第一格所屬年月，只顯示該欄第一個「月」的標記
+  const monthOf = (wk) => wk[0].date.slice(0, 7);
+  let lastM = '';
+  const monthLabels = weeks.map(wk => {
+    const m = monthOf(wk);
+    if(m !== lastM){ lastM = m; return `<span class="cal-month">${parseInt(m.slice(5), 10)}月</span>`; }
+    return '<span class="cal-month"></span>';
+  }).join('');
   el.innerHTML = `<div class="cal-wrap">
-    <div class="cal-dow">${dows.map(d => `<span>${d}</span>`).join('')}</div>
-    <div class="cal-grid">
-      ${weeks.map(wk => `<div class="cal-col">${wk.map(d => `<span class="cal-cell" data-date="${d.date}" style="${cellStyle(d.date, d.future)}" onclick="showDaySummary('${d.date}')"></span>`).join('')}</div>`).join('')}
+    <div class="cal-months">${monthLabels}</div>
+    <div class="cal-body">
+      <div class="cal-dow">${dows.map(d => `<span>${d}</span>`).join('')}</div>
+      <div class="cal-grid">${weeksHtml}</div>
     </div>
     <div class="cal-legend"><span>少</span><i style="background:#f1f5f9"></i><i style="background:#99f6e4"></i><i style="background:#2dd4bf"></i><i style="background:#0f766e"></i><span>多</span></div>
   </div>`;
