@@ -126,6 +126,6 @@
 - var：`activeIssueId` `pendingHabit`
 
 ### `10-app.js`
-- fn：`toggleSec` `tabFromLocation` `activateCardTab` `switchTab` `initTabs` `guideDismissed` `renderGuide` `dismissGuide` `focusVision` `gotoSec` `log` `setupPWA` `installApp` `feedbackEnvText` `renderFeedback` `copyFeedbackEnv` `reportIssue` `reportEmail` `chartReady` `showChartUnavailable` `hideChartUnavailable` `a11yDecorate` `initA11y` `syncA11yState` `reloadAppState`
+- fn：`toggleSec` `tabFromLocation` `activateCardTab` `switchTab` `initTabs` `guideDismissed` `renderGuide` `dismissGuide` `focusVision` `gotoSec` `log` `setupPWA` `showUpdateToast` `installApp` `feedbackEnvText` `renderFeedback` `copyFeedbackEnv` `reportIssue` `reportEmail` `chartReady` `showChartUnavailable` `hideChartUnavailable` `a11yDecorate` `initA11y` `syncA11yState` `reloadAppState`
 - var：`TAB_KEY` `TAB_TARGETS` `TAB_LABELS` `tabPushed` `PWA_ICON` `deferredInstall` `FEEDBACK_REPO` `FEEDBACK_EMAIL` `_a11yPending` `_saveScores`
 <!-- END AUTO-GEN -->

@@ -135,6 +135,16 @@ let deferredInstall = null;
 function setupPWA(){
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('life-sw.js').catch(() => {});
+    // 新 SW 接管（新版本快取已就緒）→ 提示使用者重新整理，避免還停在舊 JS/HTML
+    // 首次安裝時 controller 從 null 變成新 SW，也會觸發 controllerchange；
+    // 用 hadController 區分，只在「已有舊控制者被取代」時提示。
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      showUpdateToast();
+    });
   }
 
   // 捕獲安裝事件，出現安裝按鈕
@@ -144,6 +154,17 @@ function setupPWA(){
     const btn = document.getElementById('installBtn');
     if (btn) btn.style.display = 'block';
   });
+}
+// 新版本提示條（固定在底部、可點擊重新整理）
+function showUpdateToast(){
+  if (document.getElementById('updateToast')) return;
+  const el = document.createElement('div');
+  el.id = 'updateToast';
+  el.className = 'update-toast';
+  el.setAttribute('role', 'status');
+  el.textContent = t('update.ready');
+  el.onclick = () => { location.reload(); };
+  document.body.appendChild(el);
 }
 async function installApp(){
   if (!deferredInstall) {
