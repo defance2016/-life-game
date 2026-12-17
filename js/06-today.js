@@ -81,12 +81,20 @@ function onHeatClick(el){
 function bindLongPress(root){
   root.querySelectorAll('.heat-cell').forEach(el => {
     let t = null;
-    const start = () => {
-heatLongPressed = false;
-t = setTimeout(() => { heatLongPressed = true; openSubDetail(el.dataset.quad, el.dataset.sub); }, 550);
+    let sx = 0, sy = 0;
+    const start = (e) => {
+      heatLongPressed = false;
+      sx = e.clientX; sy = e.clientY;
+      t = setTimeout(() => { heatLongPressed = true; openSubDetail(el.dataset.quad, el.dataset.sub); }, 700);
     };
-    const cancel = () => { clearTimeout(t); };
+    // 手指微移（>10px）→ 視為滾動而非長按，避免「點一下」被誤判成長按而吃掉 jumpToSub
+    const move = (e) => {
+      if (!t) return;
+      if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) cancel();
+    };
+    const cancel = () => { clearTimeout(t); t = null; };
     el.addEventListener('pointerdown', start);
+    el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', cancel);
     el.addEventListener('pointerleave', cancel);
     el.addEventListener('pointercancel', cancel);
@@ -94,13 +102,24 @@ t = setTimeout(() => { heatLongPressed = true; openSubDetail(el.dataset.quad, el
 }
 
 // 點熱力圖格子：展開對應象限並滾動定位
+// 注意：toggleSec 會切到 review 分頁，切換後版面還要重排（且 switchTab 30ms 後會重繪圖表），
+// 同步 scrollIntoView 容易落在舊位置；改成等兩帧重排完後再滚。
 function jumpToSub(quadKey, subKey){
   const sec = document.getElementById('rate');
+  // 第一次點時 rate 未展開，toggleSec 會順便切到 review 分頁；
+  // 但第二次點時 rate 已展開，toggleSec 不會再跑 → 分頁仍留在 today，
+  // scrollIntoView 只會把頁面滚到隱藏的 review 卡片座標（看似沒反應）。
+  // 所以分頁切換要自己明確做。
   if (!sec.classList.contains('open')) toggleSec('rate');
+  activateCardTab(sec.closest('.card'));
   const quad = document.getElementById('quad-' + quadKey);
   if (quad && !quad.classList.contains('open')) quad.classList.add('open');
   const row = document.getElementById('sub-' + quadKey + '-' + subKey + '-val');
-  if (row) row.closest('.sub-row').scrollIntoView({ behavior:'smooth', block:'center' });
+  if (!row) return;
+  const target = row.closest('.sub-row') || row;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    target.scrollIntoView({ behavior:'smooth', block:'center' });
+  }));
 }
 
 // ============ 子維度評分 ============
