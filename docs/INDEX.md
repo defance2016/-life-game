@@ -106,8 +106,8 @@
 - var：`a` `x`
 
 ### `09c-backup.js`
-- fn：`exportData` `openBackupDB` `idbTx` `scheduleAutoBackup` `writeAutoBackup` `pruneAutoBackups` `listAutoBackups` `renderBackupStatus` `openBackupList` `downloadAutoBackup` `restoreAutoBackup` `isValidSubKey` `validateBackup` `importData` `renderLegacyImport` `importLegacyData` `dismissLegacyImport`
-- var：`AUTOBACKUP_DB` `AUTOBACKUP_STORE` `AUTOBACKUP_MAX` `idb` `autoBackupTimer` `autoBackupPending` `lastAutoBackupTs` `d` `p` `when` `dt` `stat` `LEGACY_DISMISS_KEY`
+- fn：`exportData` `openBackupDB` `idbTx` `scheduleAutoBackup` `writeAutoBackup` `pruneAutoBackups` `listAutoBackups` `renderBackupStatus` `storageUsageBytes` `fmtBytes` `renderStorageUsage` `openBackupList` `downloadAutoBackup` `restoreAutoBackup` `isValidSubKey` `validateBackup` `importData` `renderLegacyImport` `importLegacyData` `dismissLegacyImport`
+- var：`AUTOBACKUP_DB` `AUTOBACKUP_STORE` `AUTOBACKUP_MAX` `idb` `autoBackupTimer` `autoBackupPending` `lastAutoBackupTs` `STORAGE_LIMIT_BYTES` `STORAGE_WARN_RATIO` `STORAGE_FULL_RATIO` `d` `p` `when` `dt` `stat` `LEGACY_DISMISS_KEY`
 
 ### `09d-issues.js`
 - fn：`renderIssueQuads` `pickIssueQuad` `renderIssues` `renderTimeline` `renderReminder` `toggleReminder` `setRemindTime` `scheduleReminder` `checkReminder` `initVision`

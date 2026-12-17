@@ -55,6 +55,8 @@ function switchTab(tab, keepScroll){
       if(tab === 'review') applyI18n();
     }, 30);
   }
+  // 設定頁開啟時重算儲存容量（匯入/刪除資料後可能已變）
+  if(tab === 'settings'){ try { renderStorageUsage(); } catch(_){} }
   if(!keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function initTabs(){
@@ -288,6 +290,7 @@ function reloadAppState(){
   renderGuide();
   renderLegacyImport();
   renderBackupStatus();
+  safeRender('storageUsage', renderStorageUsage);
   // V3：今日聚焦（A）、週報（B）、分數卡高亮（C）
   safeRender('focus', renderFocus);
   safeRender('weekly', renderWeekly, 'weeklyBox');

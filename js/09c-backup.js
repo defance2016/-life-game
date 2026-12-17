@@ -118,6 +118,53 @@ function renderBackupStatus(){
   el.textContent = t('backup.status', { when: `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}` });
 }
 
+// ============ 儲存容量提示 ============
+// localStorage 每個 origin 約 5MB（多數瀏覽器），滿了就寫不進去，所以要先提醒使用者匯出備份。
+// 用字串長度估算（UTF-16，1 字元約 2 bytes）而不是 navigator.storage.estimate()：
+// 後者是整站（含 IndexedDB 快照）的數字，看不到 localStorage 本身的相對大小。
+const STORAGE_LIMIT_BYTES = 5 * 1024 * 1024;
+const STORAGE_WARN_RATIO = 0.75;
+const STORAGE_FULL_RATIO = 0.9;
+function storageUsageBytes(){
+  let bytes = 0;
+  try {
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(!k || !k.startsWith(NS)) continue;
+      bytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+    }
+  } catch(e){}
+  return bytes;
+}
+function fmtBytes(b){
+  if(b < 1024) return b + ' B';
+  if(b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1024 / 1024).toFixed(2) + ' MB';
+}
+function renderStorageUsage(){
+  const box = document.getElementById('storageUsage');
+  if(!box) return;
+  const used = storageUsageBytes();
+  const pct = Math.min(100, Math.round(used / STORAGE_LIMIT_BYTES * 100));
+  const pctEl = document.getElementById('storagePct');
+  const fill = document.getElementById('storageFill');
+  const note = document.getElementById('storageNote');
+  if(pctEl) pctEl.textContent = t('storage.usage', { used: fmtBytes(used), limit: '5 MB', pct });
+  if(fill) fill.style.width = pct + '%';
+  box.classList.remove('warn', 'full');
+  if(pct >= STORAGE_FULL_RATIO * 100) box.classList.add('full');
+  else if(pct >= STORAGE_WARN_RATIO * 100) box.classList.add('warn');
+  if(note){
+    const n = (db.getCheckins() || []).length;
+    const a = (db.getAssessments() || []).length;
+    const detail = t('storage.detail', { n, a, kb: Math.round(used / 1024) });
+    let msg = t('storage.ok');
+    if(pct >= STORAGE_FULL_RATIO * 100) msg = t('storage.full');
+    else if(pct >= STORAGE_WARN_RATIO * 100) msg = t('storage.warn');
+    note.textContent = detail + ' · ' + msg;
+  }
+}
+
 async function openBackupList(){
   let mask = document.getElementById('backupMask');
   if(!mask){

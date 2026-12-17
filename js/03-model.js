@@ -38,6 +38,8 @@ this.invalidateCache();
 // 資料真的有變動 → 排程一次自動備份（不會備份版本號變更）
 scheduleAutoBackup();
 this.emit(key);
+// 容量提示隨資料寫入即時更新（函式宣告提升，09c-backup.js 已定義）
+try { renderStorageUsage(); } catch(_){}
     }
     catch(e){
 // 容量爆滿或私覽模式：提示使用者並保留記憶體中的結果不丟資料

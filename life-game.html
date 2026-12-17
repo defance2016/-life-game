@@ -465,6 +465,20 @@
   .auto-backup-link { font-size:12px; color:#0f766e; font-weight:600; cursor:pointer; }
   #backupStatus:not(:empty) { color:#0f766e; font-weight:600; }
 
+  /* ===== 儲存容量提示 ===== */
+  .storage-usage { margin-top:16px; padding-top:14px; border-top:1px dashed #e5e7eb; }
+  .storage-head { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; }
+  .storage-pct { font-size:12px; font-weight:600; color:#0f766e; }
+  .storage-bar { height:6px; background:#e5e7eb; border-radius:999px; margin-top:8px; overflow:hidden; }
+  .storage-fill { height:100%; width:0; background:#0f766e; border-radius:999px; transition:width .3s; }
+  .storage-usage.warn .storage-pct { color:#b45309; }
+  .storage-usage.warn .storage-fill { background:#f59e0b; }
+  .storage-usage.full .storage-pct { color:#b91c1c; }
+  .storage-usage.full .storage-fill { background:#ef4444; }
+  .storage-usage.warn #storageNote, .storage-usage.full #storageNote { font-weight:600; }
+  .storage-usage.warn #storageNote { color:#b45309; }
+  .storage-usage.full #storageNote { color:#b91c1c; }
+
   /* ===== 問題詳情 / 實驗紀錄（彈層） ===== */
   .issue-item { cursor:pointer; }
   .modal-mask { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:100; padding:16px; overflow-y:auto; }
@@ -586,6 +600,14 @@
     .auto-backup { border-top-color:#334155; }
     .auto-backup-link { color:#5eead4; }
     #backupStatus:not(:empty) { color:#5eead4; }
+    .storage-usage { border-top-color:#334155; }
+    .storage-bar { background:#334155; }
+    .storage-pct { color:#5eead4; }
+    .storage-fill { background:#2dd4bf; }
+    .storage-usage.warn #storageNote { color:#fbbf24; }
+    .storage-usage.warn .storage-pct { color:#fbbf24; }
+    .storage-usage.full #storageNote { color:#fca5a5; }
+    .storage-usage.full .storage-pct { color:#fca5a5; }
     .card { background:#1e293b; box-shadow:0 2px 8px rgba(0,0,0,.35); }
     .vision, .vision input { color:#cbd5e1; }
     .vision input { background:transparent; }
@@ -1223,10 +1245,18 @@
         <div class="settings-note" id="backupStatus"></div>
         <div class="settings-note" data-i18n="backup.note">每次保存評分／打卡後自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可還原或下載。</div>
       </div>
+      <div class="storage-usage" id="storageUsage">
+        <div class="storage-head">
+          <span data-i18n="storage.label">本機儲存</span>
+          <span class="storage-pct" id="storagePct"></span>
+        </div>
+        <div class="storage-bar"><div class="storage-fill" id="storageFill"></div></div>
+        <div class="settings-note" id="storageNote"></div>
+      </div>
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.26</div>
+    <div class="app-version" id="appVersion">v2.27</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
