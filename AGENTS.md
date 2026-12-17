@@ -62,7 +62,8 @@ docs/guides/        按需閱讀：charts / pwa-icons / layout / release
 
 - `CORE` 陣列列出所有要預快取的腳本，新增檔案要加進去。
 - **同時把 `CACHE` 版本號往上加**（如 `life-game-v2.1` → `v2.2`），否則使用者會一直吃舊快取。
-- `node scripts/check-sw-cache.mjs` 會檢查上面兩件事：漏放 `CORE`、改了 js 卻沒升版號都會報錯。
+- **升 `CACHE` 版號時，也要同步把 `life-game.html` 設定頁底部的 `#appVersion` 小字改成同一版號**（如 `CACHE = 'life-game-v2.23'` ↔ `<div id="appVersion">v2.23</div>`），兩邊必須一致。
+- `node scripts/check-sw-cache.mjs` 會檢查上面幾件事：漏放 `CORE`、改了 js 卻沒升版號、`#appVersion` 與 `CACHE` 不一致都會報錯。
 
 ## 改程式碼前的驗證指令
 
