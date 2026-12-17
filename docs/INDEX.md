@@ -74,6 +74,10 @@
 - fn：`calendarWeeks` `checkinRichnessByDate` `renderCalendar` `calYearPrev` `calYearNext` `showDaySummary` `renderBalanceRings` `quickSaveCheckin` `updateTimerDisplay` `renderFocusTimer` `syncTimerButtons` `startTimer` `pauseTimer` `resetTimer` `tickTimer` `finishTimer` `pickTimerSub`
 - var：`calYear` `focusTimer` `timerTid` `FOCUS_MINUTES`
 
+### `06c-autoscore.js`
+- fn：`autoActionDatesBySub` `avgMoodIn` `autoScoreFor` `computeAutoScores` `applyAutoScores` `renderAutoScoreNote`
+- var：`AUTO_SCORE_DAYS` `AUTO_WEIGHT_ACTIVITY` `AUTO_WEIGHT_BASE` `AUTO_MAX_STEP`
+
 ### `07-checkin.js`
 - fn：`isMeaningfulCheckin` `validCheckinDates` `renderTagGroups` `renderHabits` `toggleHabitSubEditor` `setHabitSub` `renderHabitList` `renderStrategyList` `addStrategy` `toggleHabitActive` `deleteHabit` `toggleHabit` `checkAllHabits` `checkYesterdayMissed` `clearHabitChecks` `pickMood` `toggleSubTag` `loadCheckinToForm` `renderCheckinEditState` `resetCheckinForm` `cancelEditCheckin` `prefillTodayCheckin` `continueYesterday` `saveCheckin` `streakInfo` `updateStreak`
 - var：`selectedSubTags` `checkedHabits` `habitSubEditor` `q` `sub` `on` `open` `label` `editor` `editingCheckin`

@@ -289,6 +289,9 @@
   .goal-set { margin-top:6px; }
   .goal-set::before { content:'目標 '; color:#9ca3af; font-size:11px; }
   .stale-tip { font-size:12px; color:#b45309; margin-top:6px; }
+  .auto-score-note { font-size:12px; color:#64748b; line-height:1.6; margin-bottom:10px; }
+  .auto-score-note b { color:#0f766e; }
+  .auto-score-link { color:#0f766e; font-weight:600; cursor:pointer; margin-left:6px; text-decoration:underline; }
 
   /* ===== 里程碑 / 成就與等級 ===== */
   .badges { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px; }
@@ -723,6 +726,9 @@
     .tl-title { color:#e2e8f0; }
     .corr-title { color:#f1f5f9; }
     .stale-tip { color:#fbbf24; }
+    .auto-score-note { color:#94a3b8; }
+    .auto-score-note b { color:#5eead4; }
+    .auto-score-link { color:#5eead4; }
     .goal-set::before { color:#64748b; }
 
     .pillar-goal { border-top-color:#334155; }
@@ -1068,6 +1074,7 @@
         <span class="toggle" data-toggle="rate" onclick="toggleSec('rate')" data-i18n="toggle.open">展開 ▾</span>
       </div>
       <div id="rate" class="collapse">
+        <div class="auto-score-note" id="autoScoreNote"></div>
         <div id="quadrantList"></div>
         <button class="btn btn-primary" onclick="saveScores()" data-i18n="btn.saveScores">保存評分</button>
         <div class="stale-tip" id="staleTip"></div>
@@ -1256,7 +1263,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.28</div>
+    <div class="app-version" id="appVersion">v2.29</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
@@ -1311,6 +1318,7 @@
 <script src="js/05-charts.js" defer></script>
 <script src="js/06-today.js" defer></script>
 <script src="js/06b-widgets.js" defer></script>
+<script src="js/06c-autoscore.js" defer></script>
 <script src="js/07-checkin.js" defer></script>
 <script src="js/08a-trends.js" defer></script>
 <script src="js/08b-monthly.js" defer></script>

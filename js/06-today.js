@@ -103,12 +103,12 @@ function bindLongPress(root){
 
 // 點熱力圖格子：展開對應象限並滾動定位
 // 注意：toggleSec 會切到 review 分頁，切換後版面還要重排（且 switchTab 30ms 後會重繪圖表），
-// 同步 scrollIntoView 容易落在舊位置；改成等兩帧重排完後再滚。
+// 同步 scrollIntoView 容易落在舊位置；改成等兩幀重排完後再滾。
 function jumpToSub(quadKey, subKey){
   const sec = document.getElementById('rate');
   // 第一次點時 rate 未展開，toggleSec 會順便切到 review 分頁；
   // 但第二次點時 rate 已展開，toggleSec 不會再跑 → 分頁仍留在 today，
-  // scrollIntoView 只會把頁面滚到隱藏的 review 卡片座標（看似沒反應）。
+  // scrollIntoView 只會把頁面滾到隱藏的 review 卡片座標（看似沒反應）。
   // 所以分頁切換要自己明確做。
   if (!sec.classList.contains('open')) toggleSec('rate');
   activateCardTab(sec.closest('.card'));
@@ -161,6 +161,7 @@ function renderQuadrants(){
 </div>`;
   }).join('');
   renderPillarGoals();
+  safeRender('autoScore', renderAutoScoreNote);
 }
 
 // ============ 子維度目標（以行動次數計算，雷達圖下方結論）============
