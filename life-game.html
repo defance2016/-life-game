@@ -34,7 +34,7 @@
   /* 移動端表單控件字號 ≥16px：避免 iOS Safari 聚焦時自動放大頁面 */
   input, textarea, select { font-size:16px; }
   h1 { font-size:22px; text-align:center; margin-bottom:4px; color:#0f766e; }
-  .vbadge { display:inline-block; font-size:11px; font-weight:700; vertical-align:super; padding:1px 6px; border-radius:8px; background:#ccfbf1; color:#0f766e; }
+  .app-version { display:block; text-align:center; font-size:11px; color:#9ca3af; padding:4px 0 2px; letter-spacing:.02em; }
   .sub { text-align:center; color:#6b7280; font-size:13px; margin-bottom:20px; }
 
   .card { background:#fff; color:inherit; border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); container-type:inline-size; }
@@ -583,7 +583,6 @@
   /* ===== 深色模式（跟隨系統） ===== */
   @media (prefers-color-scheme: dark) {
     body { background:#0f172a; color:#e2e8f0; }
-    .vbadge { background:#134e4a; color:#5eead4; }
     .auto-backup { border-top-color:#334155; }
     .auto-backup-link { color:#5eead4; }
     #backupStatus:not(:empty) { color:#5eead4; }
@@ -888,7 +887,7 @@
     <div class="header-level" id="headerLevel"></div>
   </div>
 
-  <h1><span data-i18n="app.h1">人生的作業系統</span> <span class="vbadge">v2</span></h1>
+  <h1><span data-i18n="app.h1">人生的作業系統</span></h1>
   <div class="sub" data-i18n="app.tagline">提升你的人生 · 全目標領航</div>
 
   <main class="app-grid">
@@ -1225,6 +1224,9 @@
         <div class="settings-note" data-i18n="backup.note">每次保存評分／打卡後自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可還原或下載。</div>
       </div>
     </div>
+
+    <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
+    <div class="app-version" id="appVersion">v2.23</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
