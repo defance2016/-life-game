@@ -220,6 +220,8 @@
   .checkin-done-badge.hide { display:none; }
   .checkin-done-banner { font-size:13px; font-weight:600; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:8px 10px; margin-bottom:10px; text-align:center; }
   .checkin-done-banner.hide { display:none; }
+  .fb-env-label { font-size:12px; color:#6b7280; margin-top:14px; }
+  .fb-env { font-size:11px; color:#374151; background:#f8fafc; border:1px solid #e5e7eb; border-radius:8px; padding:8px; margin:6px 0 0; white-space:pre-wrap; word-break:break-all; font-family:ui-monospace, Menlo, Consolas, monospace; }
   .log { font-size:12px; color:#6b7280; text-align:center; margin-top:8px; }
 
   /* ===== 象限失衡提示 ===== */
@@ -717,6 +719,8 @@
     .checkin-edit-hint { color:#fbbf24; }
     .checkin-done-badge { color:#6ee7b7; background:#0f2e26; border-color:#166534; }
     .checkin-done-banner { color:#6ee7b7; background:#0f2e26; border-color:#166534; }
+    .fb-env-label { color:#94a3b8; }
+    .fb-env { color:#cbd5e1; background:#1e293b; border-color:#334155; }
 
     .settings-row { border-bottom-color:#334155; }
     .switch { background:#475569; }
@@ -1270,8 +1274,21 @@
       </div>
     </div>
 
+    <!-- 回報問題 -->
+    <div class="card" data-tab="settings">
+      <div class="section-title" data-i18n="sec.feedback">💬 回報問題</div>
+      <div class="settings-note" data-i18n="feedback.hint">發現 bug、用起來不順、或有想要的功能？歡迎告訴我。</div>
+      <div class="io-row">
+        <button class="btn btn-secondary" onclick="reportIssue()" data-i18n="feedback.issue">在 GitHub 開 Issue</button>
+        <button class="btn btn-secondary" onclick="reportEmail()" data-i18n="feedback.email">寄 Email</button>
+      </div>
+      <div class="fb-env-label" data-i18n="feedback.envLabel">環境資訊（會自動附在回報裡）</div>
+      <pre class="fb-env" id="feedbackEnv"></pre>
+      <button class="btn btn-secondary" onclick="copyFeedbackEnv()" data-i18n="feedback.copyEnv">複製環境資訊</button>
+    </div>
+
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.30</div>
+    <div class="app-version" id="appVersion">v2.31</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->

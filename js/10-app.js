@@ -56,7 +56,7 @@ function switchTab(tab, keepScroll){
     }, 30);
   }
   // 設定頁開啟時重算儲存容量（匯入/刪除資料後可能已變）
-  if(tab === 'settings'){ try { renderStorageUsage(); } catch(_){} }
+  if(tab === 'settings'){ try { renderStorageUsage(); } catch(_){} try { renderFeedback(); } catch(_){} }
   if(!keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function initTabs(){
@@ -154,6 +154,64 @@ async function installApp(){
   await deferredInstall.userChoice;
   deferredInstall = null;
   document.getElementById('installBtn').style.display = 'none';
+}
+
+// ============ 回報問題 ============
+// 開 Issue / 寄信時自動附帶環境資訊，省得用戶弄不清版本、瀏覽器、螢幕寬
+const FEEDBACK_REPO = 'defance2016/-life-game';
+const FEEDBACK_EMAIL = '943999980@qq.com';
+
+// 環境資訊：版本（取畫面上的 #appVersion，與 SW CACHE 一致）、語言、UA、螢幕、是否 standalone
+function feedbackEnvText(){
+  const verEl = document.getElementById('appVersion');
+  const ver = verEl ? verEl.textContent.trim() : '';
+  const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  const lines = [
+    'Version: ' + ver,
+    'Lang: ' + LANG,
+    'UA: ' + navigator.userAgent,
+    'Screen: ' + window.screen.width + 'x' + window.screen.height + ' @' + (window.devicePixelRatio || 1) + 'x',
+    'Viewport: ' + window.innerWidth + 'x' + window.innerHeight,
+    'Mode: ' + (standalone ? 'PWA standalone' : 'browser'),
+    'Page: ' + location.href.split('?')[0].split('#')[0],
+  ];
+  return lines.join('\n');
+}
+
+function renderFeedback(){
+  const el = document.getElementById('feedbackEnv');
+  if(el) el.textContent = feedbackEnvText();
+}
+
+function copyFeedbackEnv(){
+  const txt = feedbackEnvText();
+  const done = () => log(t('feedback.copied'));
+  const fail = () => log(t('feedback.copyFail'));
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(() => {
+      try { fallbackCopy(txt); done(); } catch(_){ fail(); }
+    });
+  } else {
+    try { fallbackCopy(txt); done(); } catch(_){ fail(); }
+  }
+}
+
+function reportIssue(){
+  const title = t('feedback.issueTitle');
+  const body = t('feedback.issueBody') + '\n' + feedbackEnvText();
+  const url = 'https://github.com/' + FEEDBACK_REPO + '/issues/new'
+    + '?title=' + encodeURIComponent(title)
+    + '&body=' + encodeURIComponent(body);
+  window.open(url, '_blank', 'noopener');
+}
+
+function reportEmail(){
+  const subject = t('feedback.mailSubject');
+  const body = t('feedback.issueBody') + '\n' + feedbackEnvText();
+  const url = 'mailto:' + FEEDBACK_EMAIL
+    + '?subject=' + encodeURIComponent(subject)
+    + '&body=' + encodeURIComponent(body);
+  window.location.href = url;
 }
 
 // ============ 初始化 ============
@@ -293,6 +351,7 @@ function reloadAppState(){
   renderLegacyImport();
   renderBackupStatus();
   safeRender('storageUsage', renderStorageUsage);
+  safeRender('feedback', renderFeedback);
   // V3：今日聚焦（A）、週報（B）、分數卡高亮（C）
   safeRender('focus', renderFocus);
   safeRender('weekly', renderWeekly, 'weeklyBox');
