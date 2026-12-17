@@ -18,6 +18,10 @@
 ## 📸 截圖
 
 <p align="center">
+  <img src="docs/screenshots/demo.gif" width="300" alt="操作示範：今日頁、計時器、複盤、記錄">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/today-mobile.png" width="240" alt="今日頁：Header、今日聚焦、生命平衡環、專注計時器">
   <img src="docs/screenshots/review-mobile.png" width="240" alt="複盤頁：雷達圖與 12 子維度熱力圖">
   <img src="docs/screenshots/calendar-mobile.png" width="240" alt="打卡年曆：整年 Heatmap，深淺依當天內容豐富度">
@@ -38,6 +42,7 @@
 - [📱 安裝到手機](#-安裝到手機)
 - [📁 專案結構](#-專案結構)
 - [💾 資料儲存](#-資料儲存)
+- [🛠 開發指南](#-開發指南)
 - [🧪 隱私](#-隱私)
 - [📝 授權](#-授權)
 
@@ -253,6 +258,18 @@ python3 -m http.server 8000
 > 升級到 v2 後，程式會在啟動時**補掃歷史資料**自動補發已達成的徽章（不會彈慶祝層）。
 
 匯入備份時會先做結構驗證（欄位型別、子維度 key、象限 key、實驗結論等），非法項目會被跳過或重設，不會整包覆蓋後才壞掉；確認匯入前也會自動先匯出一份目前資料作保險。
+
+---
+
+## 🛠 開發指南
+
+想改程式？先看 [`AGENTS.md`](AGENTS.md)（專案規則、實作注意事項、驗證指令），
+再按需查 `docs/guides/`（圖表、版面、PWA 圖示、發布）。
+
+```sh
+sh scripts/verify.sh        # 全部檢查：語法／defer／行內事件／前向引用／SW 快取／manifest／索引
+node scripts/gen-index.mjs  # 重產 docs/INDEX.md（函式／全域變數索引）
+```
 
 ---
 
