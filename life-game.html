@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="生命遊戲 v2">
-<title>生命遊戲框架 v2</title>
+<title>人生升級手冊 v2</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
@@ -34,7 +34,7 @@
   /* 移動端表單控件字號 ≥16px：避免 iOS Safari 聚焦時自動放大頁面 */
   input, textarea, select { font-size:16px; }
   h1 { font-size:22px; text-align:center; margin-bottom:4px; color:#0f766e; }
-  .vbadge { display:inline-block; font-size:11px; font-weight:700; vertical-align:super; padding:1px 6px; border-radius:8px; background:#ccfbf1; color:#0f766e; }
+  .app-version { display:block; text-align:center; font-size:11px; color:#9ca3af; padding:4px 0 2px; letter-spacing:.02em; }
   .sub { text-align:center; color:#6b7280; font-size:13px; margin-bottom:20px; }
 
   .card { background:#fff; color:inherit; border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.06); container-type:inline-size; }
@@ -347,6 +347,86 @@
   .bm-left { font-size:11px; color:#9ca3af; margin-top:8px; min-height:16px; }
   .badge-modal .btn { margin-top:14px; }
 
+  /* ===== V3-A：今日聚焦 ===== */
+  .focus-start .btn { margin-top:0; }
+  .focus-hint { font-size:12px; color:#9ca3af; margin-top:8px; line-height:1.6; }
+  .focus-streak { font-size:12px; color:#b45309; margin-top:10px; font-weight:600; }
+  .focus-step { font-size:13px; font-weight:700; color:#374151; margin-bottom:8px; }
+  .focus-chips { display:flex; flex-direction:column; gap:8px; }
+  .focus-group { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .focus-ql { font-size:12px; font-weight:700; width:56px; }
+  .focus-input { width:100%; padding:9px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:16px; box-sizing:border-box; }
+  .focus-actions { display:flex; gap:10px; margin-top:12px; }
+  .focus-actions .btn { margin-top:0; flex:1; }
+  .focus-done { display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+  .focus-done-ico { font-size:22px; }
+  .focus-done-txt { font-size:13px; line-height:1.6; }
+  .focus-done-sub { font-size:12px; color:#6b7280; margin-top:2px; }
+
+  /* ===== V3-B：週報洞察 ===== */
+  .weekly-wrap { display:flex; flex-direction:column; gap:8px; }
+  .weekly-head { font-size:14px; font-weight:700; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; }
+  .weekly-range { font-size:11px; color:#9ca3af; font-weight:400; }
+  .weekly-line { font-size:13px; line-height:1.7; color:#374151; padding:2px 0; }
+  .weekly-actions { display:flex; gap:10px; margin-top:6px; }
+  .weekly-actions .btn { margin-top:0; flex:1; }
+
+  /* ===== V3-C：成就時刻 ===== */
+  .score-item.strong { background:#ecfdf5; box-shadow:inset 0 0 0 2px #a7f3d0; }
+  .score-item.weak { background:#fffbeb; box-shadow:inset 0 0 0 2px #fde68a; }
+  .moment-modal { max-width:340px; text-align:center; overflow:hidden; }
+  .moment-body { padding:26px 22px 20px; }
+  .moment-kicker { font-size:12px; font-weight:700; color:#b45309; letter-spacing:1px; }
+  .moment-ico { font-size:56px; margin:12px 0 4px; animation:bmPop .5s ease-out; }
+  .moment-name { font-size:20px; font-weight:800; }
+  .moment-desc { font-size:14px; font-weight:700; margin-top:6px; }
+  .moment-left { font-size:11px; color:#9ca3af; margin-top:8px; min-height:16px; }
+  .moment-modal .btn { margin-top:14px; }
+
+  /* ===== V3.1-1：打卡年曆（Heatmap 年曆）===== */
+  .cal-wrap { display:flex; flex-direction:column; gap:6px; --cal-w:12px; }
+  .cal-head { display:flex; align-items:center; justify-content:center; gap:12px; }
+  .cal-year { font-size:14px; font-weight:700; color:#374151; font-variant-numeric:tabular-nums; }
+  .cal-nav { border:none; background:transparent; color:#6b7280; font-size:18px; line-height:1; padding:2px 8px; cursor:pointer; border-radius:6px; }
+  .cal-nav:hover { background:#f1f5f9; }
+  .cal-scroll { overflow-x:auto; }
+  .cal-months { display:flex; gap:4px; font-size:10px; color:#9ca3af; height:14px; }
+  .cal-month { width:var(--cal-w); flex:none; white-space:nowrap; overflow:visible; }
+  .cal-grid { display:flex; gap:4px; padding-bottom:2px; }
+  .cal-col { display:flex; flex-direction:column; gap:4px; flex:none; }
+  .cal-cell { width:var(--cal-w); height:var(--cal-w); border-radius:2px; flex:none; box-sizing:border-box; }
+  .cal-cell.cal-empty { background:transparent; }
+  .cal-cell.today { outline:2px solid #0f766e; outline-offset:1px; }
+  .cal-cell.future { border:1px dashed #e5e7eb; }
+  .cal-cell:not(.cal-empty):hover { outline:2px solid #0f766e; outline-offset:1px; cursor:pointer; }
+  .cal-legend { display:flex; align-items:center; gap:4px; font-size:10px; color:#9ca3af; }
+  .cal-legend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .cal-note { font-size:12px; color:#6b7280; margin-top:8px; min-height:16px; }
+
+  /* ===== V3.1-2：生命平衡環 ===== */
+  .rings-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .rings-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; }
+  .ring-item { position:relative; display:flex; flex-direction:column; align-items:center; }
+  .ring-svg { width:72px; height:72px; }
+  .ring-bg { fill:none; stroke:#e5e7eb; stroke-width:6; }
+  .ring-fg { fill:none; stroke-width:6; stroke-linecap:round; transition:stroke-dashoffset .5s cubic-bezier(.22,.61,.36,1); }
+  .ring-val { position:absolute; top:24px; font-size:16px; font-weight:800; }
+  .ring-lbl { font-size:11px; color:#6b7280; margin-top:2px; }
+  .rings-bi { display:flex; align-items:baseline; justify-content:center; gap:6px; }
+  .rings-bi .bi-num { font-size:24px; font-weight:800; line-height:1; }
+  .rings-bi .bi-lbl { font-size:11px; color:#9ca3af; }
+
+  /* ===== V3.1-3：快速一鍵打卡 ===== */
+  /* 按鈕沿用 .checkin-actions 的既有排法 */
+
+  /* ===== V3.1-4：專注計時器 ===== */
+  .timer-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .timer-display { font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; color:#374151; }
+  .timer-display.running { color:#0f766e; }
+  .timer-sub { font-size:12px; color:#6b7280; }
+  .timer-actions { display:flex; gap:10px; }
+  .timer-actions .btn { margin-top:0; }
+
   /* ===== 問題追蹤 ===== */
   .issue-add { display:flex; gap:8px; margin-bottom:12px; }
   .issue-add input { flex:1; }
@@ -503,7 +583,6 @@
   /* ===== 深色模式（跟隨系統） ===== */
   @media (prefers-color-scheme: dark) {
     body { background:#0f172a; color:#e2e8f0; }
-    .vbadge { background:#134e4a; color:#5eead4; }
     .auto-backup { border-top-color:#334155; }
     .auto-backup-link { color:#5eead4; }
     #backupStatus:not(:empty) { color:#5eead4; }
@@ -576,6 +655,20 @@
     .header-level .hl-lv { color:#5eead4; }
     .header-level .hl-xp, .header-level .hl-hint { color:#64748b; }
     .badge-modal .bm-desc { color:#94a3b8; }
+    .focus-step, .weekly-line { color:#cbd5e1; }
+    .focus-done-sub, .weekly-range, .focus-hint { color:#94a3b8; }
+    .focus-input { background:#1e293b; border-color:#334155; color:#f1f5f9; }
+    .score-item.strong { background:#14532d; box-shadow:inset 0 0 0 2px #166534; }
+    .score-item.weak { background:#3a2e12; box-shadow:inset 0 0 0 2px #78560f; }
+    .moment-name { color:#f1f5f9; }
+    .ring-bg { stroke:#334155; }
+    .ring-lbl, .timer-sub, .cal-legend, .cal-note { color:#94a3b8; }
+    .cal-months { color:#94a3b8; }
+    .cal-year { color:#e2e8f0; }
+    .cal-nav { color:#94a3b8; }
+    .cal-nav:hover { background:#334155; }
+    .timer-display { color:#f1f5f9; }
+    .timer-display.running { color:#5eead4; }
     .snap-item .from-to { color:#94a3b8; }
     .insight-row .bar-wrap, .corr-mini .cm-track, .tl-wrap::before { background:#334155; }
 
@@ -794,8 +887,8 @@
     <div class="header-level" id="headerLevel"></div>
   </div>
 
-  <h1><span data-i18n="app.h1">生命遊戲框架</span> <span class="vbadge">v2</span></h1>
-  <div class="sub" data-i18n="app.tagline">Life Game Framework · 全目標領航</div>
+  <h1><span data-i18n="app.h1">人生升級手冊</span></h1>
+  <div class="sub" data-i18n="app.tagline">提升你的人生 · 全目標領航</div>
 
   <main class="app-grid">
     <!-- 個人資料 -->
@@ -835,6 +928,24 @@
         </div>
         <div class="prof-note" id="profNote"></div>
       </div>
+    </div>
+
+    <!-- 今日聚焦（V3-A）：每天選一個子維度調整 -->
+    <div class="card" data-tab="today">
+      <div class="section-title"><span data-i18n="focus.title">🎯 今日聚焦</span></div>
+      <div id="focusBox"></div>
+    </div>
+
+    <!-- 生命平衡環（V3.1）：四象限圓環 + 平衡指數 -->
+    <div class="card" data-tab="today">
+      <div class="section-title"><span data-i18n="rings.title">🟢 生命平衡環</span></div>
+      <div id="ringsBox"></div>
+    </div>
+
+    <!-- 專注計時器（V3.1） -->
+    <div class="card" data-tab="today">
+      <div class="section-title"><span data-i18n="timer.title">⏱ 專注計時器</span></div>
+      <div id="timerBox"></div>
     </div>
 
     <!-- 願景 -->
@@ -915,10 +1026,18 @@
         <div class="checkin-actions">
           <button class="btn btn-primary" onclick="saveCheckin()" data-i18n="btn.saveCheckin">保存打卡</button>
           <button class="btn btn-secondary" onclick="continueYesterday()" data-i18n="quick.continueYesterday">⚡ 延用昨日打卡</button>
+          <button class="btn btn-secondary" onclick="quickSaveCheckin()" data-i18n="quick.oneTap">⚡ 一鍵打卡</button>
           <button class="btn btn-secondary hide" id="checkinCancelEdit" onclick="cancelEditCheckin()" data-i18n="btn.cancelEdit">取消編輯</button>
         </div>
         <div class="streak" id="streak"></div>
       </div>
+    </div>
+
+    <!-- 打卡年曆（V3.1）：近 12 週 Heatmap -->
+    <div class="card" data-tab="today">
+      <div class="section-title"><span data-i18n="cal.title">🗓 打卡年曆</span></div>
+      <div id="calBox"></div>
+      <div class="cal-note" id="calNote"></div>
     </div>
 
     <!-- 重新評分 -->
@@ -930,6 +1049,16 @@
         <div id="quadrantList"></div>
         <button class="btn btn-primary" onclick="saveScores()" data-i18n="btn.saveScores">保存評分</button>
         <div class="stale-tip" id="staleTip"></div>
+      </div>
+    </div>
+
+    <!-- 本週洞察（V3-B）：週報模板 + 分享 -->
+    <div class="card" data-tab="review">
+      <div class="section-title"><span data-i18n="sec.weekly">本週洞察</span>
+        <span class="toggle" data-toggle="weekly" onclick="toggleSec('weekly')" data-i18n="toggle.open">展開 ▾</span>
+      </div>
+      <div id="weekly" class="collapse">
+        <div id="weeklyBox"></div>
       </div>
     </div>
 
@@ -1095,6 +1224,9 @@
         <div class="settings-note" data-i18n="backup.note">每次保存評分／打卡後自動存一份快照到瀏覽器 IndexedDB，最多保留 10 份，可還原或下載。</div>
       </div>
     </div>
+
+    <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
+    <div class="app-version" id="appVersion">v2.26</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
@@ -1148,9 +1280,13 @@
 <script src="js/04-badges.js" defer></script>
 <script src="js/05-charts.js" defer></script>
 <script src="js/06-today.js" defer></script>
+<script src="js/06b-widgets.js" defer></script>
 <script src="js/07-checkin.js" defer></script>
 <script src="js/08a-trends.js" defer></script>
 <script src="js/08b-monthly.js" defer></script>
+<script src="js/08c-ritual.js" defer></script>
+<script src="js/08d-weekly.js" defer></script>
+<script src="js/08e-moment.js" defer></script>
 <script src="js/09a-diary.js" defer></script>
 <script src="js/09b-share.js" defer></script>
 <script src="js/09c-backup.js" defer></script>

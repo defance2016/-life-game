@@ -75,5 +75,17 @@ if (changed.length && !(current && headCache && current !== headCache)) {
   issues++;
 }
 
+// 3. 設定頁底部顯示的版本小字（#appVersion）要跟 CACHE 的數字一致
+const htmlSrc = existsSync(resolve(root, 'life-game.html')) ? readFileSync(resolve(root, 'life-game.html'), 'utf8') : '';
+const verMatch = htmlSrc.match(/id="appVersion"[^>]*>([^<]+)</);
+const cacheVer = (current || '').replace(/^life-game-v/, '');
+if (!verMatch) {
+  console.log('life-game.html 缺少 #appVersion 版本小字');
+  issues++;
+} else if (verMatch[1].trim() !== `v${cacheVer}`) {
+  console.log(`#appVersion 顯示 ${verMatch[1].trim()} 與 CACHE 版號 v${cacheVer} 不一致（升 CACHE 時要一併改）`);
+  issues++;
+}
+
 console.log(issues ? `${issues} 處 Service Worker 快取問題` : `✓ Service Worker 快取正常（CACHE=${current}，預快取 ${core.length} 項）`);
 process.exit(issues ? 1 : 0);

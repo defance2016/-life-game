@@ -12,7 +12,7 @@
 ## 檔案結構
 
 ```
-life-game.html      頁面骨架 + 內嵌 <style> + 17 個 <script defer>
+life-game.html      頁面骨架 + 內嵌 <style> + 20 個 <script defer>
 index.html          GitHub Pages 首頁轉址到 life-game.html
 manifest.json       PWA manifest（standalone、圖示、theme_color）
 icons/              PWA 圖示 PNG（產生物，勿手改；見 docs/guides/pwa-icons.md）
@@ -26,6 +26,9 @@ js/06-today.js      象限提示、熱力圖、子維度評分與存檔
 js/07-checkin.js    打卡、心情、標籤、習慣、連續天數
 js/08a-trends.js    趨勢圖、每週複盤、最佳行動建議、心情相關性、跨象限聯動
 js/08b-monthly.js   策略庫、習慣 ROI、月度回顧、關聯洞察、評分快照
+js/08c-ritual.js    V3-A 今日聚焦儀式（選子維度→寫原因→小行動；存 profile.focus）
+js/08d-weekly.js    V3-B 本週洞察（規則模板週報＋文字／圖片分享）
+js/08e-moment.js    V3-C 成就時刻（子維度跨門檻彈層、本週最強／最弱象限高亮；存 profile.moments）
 js/09a-diary.js     日記列表、里程碑等級、徽章牆
 js/09b-share.js     分享圖配色 + canvas 手繪分享卡
 js/09c-backup.js    匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
@@ -59,7 +62,8 @@ docs/guides/        按需閱讀：charts / pwa-icons / layout / release
 
 - `CORE` 陣列列出所有要預快取的腳本，新增檔案要加進去。
 - **同時把 `CACHE` 版本號往上加**（如 `life-game-v2.1` → `v2.2`），否則使用者會一直吃舊快取。
-- `node scripts/check-sw-cache.mjs` 會檢查上面兩件事：漏放 `CORE`、改了 js 卻沒升版號都會報錯。
+- **升 `CACHE` 版號時，也要同步把 `life-game.html` 設定頁底部的 `#appVersion` 小字改成同一版號**（如 `CACHE = 'life-game-v2.23'` ↔ `<div id="appVersion">v2.23</div>`），兩邊必須一致。
+- `node scripts/check-sw-cache.mjs` 會檢查上面幾件事：漏放 `CORE`、改了 js 卻沒升版號、`#appVersion` 與 `CACHE` 不一致都會報錯。
 
 ## 改程式碼前的驗證指令
 

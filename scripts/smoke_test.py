@@ -42,7 +42,7 @@ with sync_playwright() as p:
 
     page.goto(BASE, wait_until="networkidle")
     rep("locale=zh-TW title", page.title())
-    check("頁面標題含『生命遊戲框架』", "生命遊戲框架" in page.title(), page.title())
+    check("頁面標題含『人生升級手冊』", "人生升級手冊" in page.title(), page.title())
 
     fns = page.evaluate("""() => ['buildStats','computeProgress','refreshRadarChart','createRadarChart',
       'renderHeatmap','setupPWA','installApp','shareCard','migrateStorage']
@@ -137,6 +137,47 @@ with sync_playwright() as p:
     }""")
     rep("分享卡 canvas", share_ok)
     check("分享卡 canvas 有繪出像素", share_ok.get("ok"), str(share_ok))
+
+    # ===== V3-A：今日聚焦（選子維度 → 寫原因 → 完成）=====
+    page.evaluate("() => switchTab('today')")
+    page.wait_for_timeout(200)
+    focus_ok = page.evaluate("""() => {
+      try {
+        const p = getProfile(); p.focus = {}; db.set('profile', p); renderFocus();
+        startFocus();
+        pickFocusSub(QUADRANTS[0].subs[0].key);
+        setFocusWhy('測試原因'); setFocusAction('測試行動');
+        finishFocus();
+        return !!document.querySelector('#focusBox .focus-done');
+      } catch (e) { return false; }
+    }""")
+    rep("今日聚焦完成狀態", focus_ok)
+    check("今日聚焦流程可完成並顯示完成狀態", focus_ok)
+
+    # ===== V3-B：本週洞察（選到複盤頁並展開，應有週報文字）=====
+    page.evaluate("() => switchTab('review')")
+    page.wait_for_timeout(200)
+    page.evaluate("() => { const el = document.getElementById('weekly'); if (el && !el.classList.contains('open')) toggleSec('weekly'); }")
+    page.wait_for_timeout(400)
+    weekly_txt = page.locator("#weeklyBox").inner_text()
+    rep("本週洞察", weekly_txt[:60].replace("\n", " | "))
+    check("本週洞察有渲染文字", len(weekly_txt.strip()) > 0)
+
+    # ===== V3-C：成就時刻（把子維度拉到 9 分並保存 → 彈層）=====
+    moment_open = page.evaluate("""() => {
+      try {
+        currentSubs['mindLearn'] = 9;
+        currentScores = quadrantScores(currentSubs);
+        saveScores();
+        const m = document.getElementById('momentMask');
+        return !!m && m.classList.contains('open');
+      } catch (e) { return false; }
+    }""")
+    page.wait_for_timeout(300)
+    rep("成就時刻彈層", moment_open)
+    check("子維度跨過門檻時彈出成就時刻", moment_open)
+    # 關掉彈層避免後續測試卡住
+    page.evaluate("() => { const m = document.getElementById('momentMask'); if (m) m.classList.remove('open'); }")
 
     # 等待 SW 啟用
     page.wait_for_timeout(1500)

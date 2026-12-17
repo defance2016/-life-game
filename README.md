@@ -1,13 +1,62 @@
-# 生命遊戲框架 · Life Game Framework
+# 人生升級手冊 · Life Upgrade Handbook
 
-> 單檔全目標領航 PWA，以四象限雷達把「自我提升」變成一場可量化、可迭代的遊戲。
+[![Live Demo](https://img.shields.io/badge/▶_線上體驗-GitHub_Pages-0f766e?style=for-the-badge)](https://defance2016.github.io/-life-game/life-game.html)
+[![PWA](https://img.shields.io/badge/PWA-可安裝_·_離線可用-0f766e?style=flat-square)](#-安裝到手機)
+[![Zero Build](https://img.shields.io/badge/build-無_·_純前端_·_零依賴-2dd4bf?style=flat-square)](#-專案結構)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0f766e?style=flat-square)](LICENSE)
+
+> 以四象限雷達把「自我提升」變成一場可量化、可迭代的遊戲。
 > 四象限概念靈感來自 **Dan Koe 的 HUMAN 3.0**（此專案為獨立實作，非其官方產品）。
-> 透過雷達圖、每日打卡、實驗紀錄與洞察，把「自我提升」變成一場可量化、可迭代的遊戲。
 >
-> **目前版本：v2**（穩定版 v1 已標記 git tag `v1.0-stable`）
+> **目前版本：v2.26**（穩定版 v1 已標記 git tag `v1.0-stable`）
 
-這是一個**純前端、單一 HTML 檔**的網頁應用：資料全部存在你的瀏覽器（LocalStorage），
+這是一個**純前端、無 build、零依賴**的網頁應用：資料全部存在你的瀏覽器（LocalStorage），
 不需註冊、不上傳、可離線使用，也能「加到主畫面」當成手機 App。
+
+---
+
+## 📸 截圖
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" width="300" alt="操作示範：今日頁、計時器、複盤、記錄">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/today-mobile.png" width="240" alt="今日頁：Header、今日聚焦、生命平衡環、專注計時器">
+  <img src="docs/screenshots/review-mobile.png" width="240" alt="複盤頁：雷達圖與 12 子維度熱力圖">
+  <img src="docs/screenshots/calendar-mobile.png" width="240" alt="打卡年曆：整年 Heatmap，深淺依當天內容豐富度">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/today-desktop.png" width="720" alt="桌機版今日頁">
+</p>
+
+---
+
+## 📚 目錄
+
+- [📸 截圖](#-截圖)
+- [✨ 功能總覽](#-功能總覽)
+- [🧠 四象限的維度結構](#-四象限的維度結構)
+- [🚀 開始使用](#-開始使用)
+- [📱 安裝到手機](#-安裝到手機)
+- [📁 專案結構](#-專案結構)
+- [💾 資料儲存](#-資料儲存)
+- [🛠 開發指南](#-開發指南)
+- [🧪 隱私](#-隱私)
+- [📝 授權](#-授權)
+
+---
+
+## 📱 安裝到手機
+
+| 平台 | 方式 |
+|---|---|
+| **iPhone / iPad** | Safari 打開 → 分享 → 「加入主畫面」 |
+| **Android** | Chrome / Edge 打開 → 地址欄或選單「安裝應用程式」 |
+| **桌機** | 設定頁點「加到主畫面 / 安裝 App」按鈕 |
+
+安裝後可**離線使用**（Service Worker 預快取全部頁面與腳本）。
 
 ---
 
@@ -15,6 +64,13 @@
 
 | 區塊 | 說明 |
 |---|---|
+| **今日聚焦** | 每天選一個最想調整的子維度 → 寫下原因 → 一個小行動，存於 `profile.focus`，完成時給回饋。 |
+| **打卡年曆** | 一整年的 Heatmap（可切換年份）：月份對齊在該欄上方；格子深淺依「當天打卡內容豐富度」分 3 級，點格子看當日摘要。 |
+| **生命平衡環** | 四個象限各一個 SVG 圓環（分數 0–10）＋ 人生平衡指數，一眼看哪個象限最需要補。 |
+| **快速一鍵打卡** | ⚡ 一鍵沿用昨天的打卡（心情／子維度／仍啟用的習慣），補一句就能保存。 |
+| **專注計時器** | 25 分鐘番茄鐘：預設選目前最弱的子維度，時間到自動把該子維度加入打卡表單（未保存）。 |
+| **本週洞察** | V3-B：規則模板週報（平衡指數、最弱象限、下週建議），可分享成文字或圖片。 |
+| **成就時刻** | V3-C：子維度跨門檻時彈層慶祝、本週最強／最弱象限高亮；存在 `profile.moments`。 |
 | **願景** | 寫下一句話願景，貫穿整個 App（切換頁面、重新整理都保留）。 |
 | **我的資料 / Header** | 填入名字、生日、使命宣言；標題即顯示「Hi, 名字 · 年齡 歲 · 人生進度 %」與進度條（預設以 100 年計，可改），使命宣言顯示於名字下方。 |
 | **四象限雷達圖** | 心 / 身 / 靈 / 志業四軸雷達，**每個軸依象限代表色上色**；可疊加目標虛線。 |
@@ -68,6 +124,10 @@
 
 ## 🚀 開始使用
 
+### 方法零：直接線上體驗（最快）
+
+開 [https://defance2016.github.io/-life-game/life-game.html](https://defance2016.github.io/-life-game/life-game.html)，手機可直接「加到主畫面」。
+
 ### 方法一：直接用本機 http server 開啟（推薦）
 
 LocalStorage 與 Service Worker 需要 `http(s)://`，**用 `file://` 直接雙擊開啟會失效**。
@@ -105,9 +165,13 @@ python3 -m http.server 8000
 │   ├── 04-badges.js   # 成就系統：等級、行動、徽章、XP
 │   ├── 05-charts.js   # 今日頁狀態、雷達圖
 │   ├── 06-today.js    # 象限提示、熱力圖、子維度評分、存檔
+│   ├── 06b-widgets.js # V3.1 年曆、生命平衡環、一鍵打卡、專注計時器
 │   ├── 07-checkin.js  # 打卡、標籤、習慣、連續天數
 │   ├── 08a-trends.js  # 趨勢圖、每週複盤、最佳行動建議、心情相關性、跨象限聯動
 │   ├── 08b-monthly.js # 策略庫、習慣 ROI、月度回顧、關聯洞察、評分快照
+│   ├── 08c-ritual.js  # V3-A 今日聚焦儀式
+│   ├── 08d-weekly.js  # V3-B 本週洞察（週報＋分享）
+│   ├── 08e-moment.js  # V3-C 成就時刻
 │   ├── 09a-diary.js   # 日記列表、里程碑等級、徽章牆
 │   ├── 09b-share.js   # 分享圖配色與 canvas 繪製
 │   ├── 09c-backup.js  # 匯出／匯入、IndexedDB 自動備份、v1 舊資料搬移
@@ -115,6 +179,9 @@ python3 -m http.server 8000
 │   ├── 09e-profile.js # 個人資料、Header 人生進度、生日三段下拉
 │   ├── 09f-detail.js  # 子維度詳情、問題詳情／實驗紀錄
 │   └── 10-app.js      # 區塊收合、分頁、引導、PWA、初始化、可訪問性
+├── docs/
+│   ├── screenshots/   # README 截圖（由 Playwright 產生）
+│   └── guides/        # 按需閱讀：charts / layout / pwa-icons / release
 ├── vendor/
 │   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）
 ├── life-sw.js       # Service Worker（離線快取，含 js/*.js 預快取）
@@ -191,6 +258,18 @@ python3 -m http.server 8000
 > 升級到 v2 後，程式會在啟動時**補掃歷史資料**自動補發已達成的徽章（不會彈慶祝層）。
 
 匯入備份時會先做結構驗證（欄位型別、子維度 key、象限 key、實驗結論等），非法項目會被跳過或重設，不會整包覆蓋後才壞掉；確認匯入前也會自動先匯出一份目前資料作保險。
+
+---
+
+## 🛠 開發指南
+
+想改程式？先看 [`AGENTS.md`](AGENTS.md)（專案規則、實作注意事項、驗證指令），
+再按需查 `docs/guides/`（圖表、版面、PWA 圖示、發布）。
+
+```sh
+sh scripts/verify.sh        # 全部檢查：語法／defer／行內事件／前向引用／SW 快取／manifest／索引
+node scripts/gen-index.mjs  # 重產 docs/INDEX.md（函式／全域變數索引）
+```
 
 ---
 
