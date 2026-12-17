@@ -42,7 +42,7 @@ with sync_playwright() as p:
 
     page.goto(BASE, wait_until="networkidle")
     rep("locale=zh-TW title", page.title())
-    check("頁面標題含『人生的作業系統』", "人生的作業系統" in page.title(), page.title())
+    check("頁面標題含『人生升級手冊』", "人生升級手冊" in page.title(), page.title())
 
     fns = page.evaluate("""() => ['buildStats','computeProgress','refreshRadarChart','createRadarChart',
       'renderHeatmap','setupPWA','installApp','shareCard','migrateStorage']
