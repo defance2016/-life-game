@@ -1,7 +1,7 @@
 // 生命遊戲框架 v2 — Service Worker（離線快取）
 // 注意：CACHE 名稱需與 v1（life-game-v1）不同，否則同源下兩個版本會互相覆蓋快取。
 // 只快取同源頁面；Chart.js CDN 用 cache-first 暫存。
-const CACHE = 'life-game-v2.27';
+const CACHE = 'life-game-v2.28';
 const CORE = [
   './life-game.html',
   './',
@@ -39,7 +39,11 @@ const CORE = [
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).catch(() => {})));
+  // 逐檔快取（allSettled）：addAll 只要有一個 URL 失敗就整批 abort，
+  // 導致新 CACHE 是空的、舊 CACHE 又被 activate 刪掉 → 手機端出現新舊 js 混搭。
+  e.waitUntil(
+    caches.open(CACHE).then((c) => Promise.allSettled(CORE.map((url) => c.add(url))))
+  );
 });
 
 self.addEventListener('activate', (e) => {
