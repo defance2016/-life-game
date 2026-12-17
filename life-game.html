@@ -215,6 +215,11 @@
   .btn.hide { display:none; }
   .checkin-edit-hint { font-size:12px; color:#b45309; font-weight:600; margin-top:10px; text-align:center; }
   .checkin-edit-hint:empty { display:none; }
+  .sec-title-left { display:flex; align-items:center; gap:8px; min-width:0; }
+  .checkin-done-badge { font-size:11px; font-weight:600; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:20px; padding:2px 8px; white-space:nowrap; }
+  .checkin-done-badge.hide { display:none; }
+  .checkin-done-banner { font-size:13px; font-weight:600; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:8px 10px; margin-bottom:10px; text-align:center; }
+  .checkin-done-banner.hide { display:none; }
   .log { font-size:12px; color:#6b7280; text-align:center; margin-top:8px; }
 
   /* ===== 象限失衡提示 ===== */
@@ -710,6 +715,8 @@
     .habit-row.checked .habit-text { color:#6ee7b7; }
     .habit-box { border-color:#475569; }
     .checkin-edit-hint { color:#fbbf24; }
+    .checkin-done-badge { color:#6ee7b7; background:#0f2e26; border-color:#166534; }
+    .checkin-done-banner { color:#6ee7b7; background:#0f2e26; border-color:#166534; }
 
     .settings-row { border-bottom-color:#334155; }
     .switch { background:#475569; }
@@ -1032,10 +1039,11 @@
 
     <!-- 今日打卡 -->
     <div class="card" data-tab="today">
-      <div class="section-title"><span data-i18n="sec.checkin">今日打卡</span>
+      <div class="section-title"><span class="sec-title-left"><span data-i18n="sec.checkin">今日打卡</span><span class="checkin-done-badge hide" id="checkinDoneBadge"></span></span>
         <span class="toggle" data-toggle="checkin" onclick="toggleSec('checkin')" data-i18n="toggle.open">展開 ▾</span>
       </div>
       <div id="checkin" class="collapse">
+        <div class="checkin-done-banner hide" id="checkinDoneBanner"></div>
         <div data-i18n="checkin.moodQ">今天心情如何？</div>
         <div class="mood-row">
           <span class="mood" data-mood="5" onclick="pickMood(5)">😄</span>
@@ -1052,7 +1060,7 @@
         <textarea id="diaryText" rows="2" data-i18n-ph="checkin.diaryPh" placeholder="記錄今天的一點…"></textarea>
         <div class="checkin-edit-hint" id="checkinEditHint"></div>
         <div class="checkin-actions">
-          <button class="btn btn-primary" onclick="saveCheckin()" data-i18n="btn.saveCheckin">保存打卡</button>
+          <button class="btn btn-primary" id="checkinSaveBtn" onclick="saveCheckin()" data-i18n="btn.saveCheckin">保存打卡</button>
           <button class="btn btn-secondary" onclick="continueYesterday()" data-i18n="quick.continueYesterday">⚡ 延用昨日打卡</button>
           <button class="btn btn-secondary" onclick="quickSaveCheckin()" data-i18n="quick.oneTap">⚡ 一鍵打卡</button>
           <button class="btn btn-secondary hide" id="checkinCancelEdit" onclick="cancelEditCheckin()" data-i18n="btn.cancelEdit">取消編輯</button>
@@ -1263,7 +1271,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.29</div>
+    <div class="app-version" id="appVersion">v2.30</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->

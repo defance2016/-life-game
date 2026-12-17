@@ -184,6 +184,7 @@ function hideChartUnavailable(){
 // 資料變更 → 局部重繪（取代散落的手動 render 呼叫）
 db.on('checkins', () => {
   safeRender('streak', updateStreak);
+  safeRender('checkinDone', renderCheckinDoneState);
   safeRender('diary', renderDiary, 'diaryList');
   safeRender('trend', renderTrend);
   safeRender('review', renderReview, 'reviewBox');
@@ -283,6 +284,7 @@ function reloadAppState(){
   renderStrategyList();
   renderReminder();
   updateStreak();
+  safeRender('checkinDone', renderCheckinDoneState);
   document.getElementById('vision').value = db.getVision();
   initProfile();
   renderHeaderLevel();

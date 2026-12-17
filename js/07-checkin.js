@@ -285,3 +285,25 @@ function updateStreak(){
     ? t('streak.active', { n: streak })
     : t('streak.pending', { n: streak });
 }
+
+// 今日已打卡的視覺提示：標題旁的徽章 + 展開區的橫幅 + 按鈕改文字
+// 靈感：打卡完後看到「✅ 今日已打卡」才有回饋感，也提示可以修改而非重複打
+function renderCheckinDoneState(){
+  const done = streakInfo().checkedToday;
+  const badge = document.getElementById('checkinDoneBadge');
+  if(badge){
+    badge.textContent = t('checkin.doneBadge');
+    badge.classList.toggle('hide', !done);
+  }
+  const banner = document.getElementById('checkinDoneBanner');
+  if(banner){
+    banner.textContent = t('checkin.doneBanner');
+    banner.classList.toggle('hide', !done);
+  }
+  const btn = document.getElementById('checkinSaveBtn');
+  if(btn){
+    // 已打卡時按鈕改為「更新今日打卡」；移除 data-i18n 以免 applyI18n 蓋回原文字
+    if(done){ btn.removeAttribute('data-i18n'); btn.textContent = t('btn.updateCheckin'); }
+    else { btn.setAttribute('data-i18n', 'btn.saveCheckin'); btn.textContent = t('btn.saveCheckin'); }
+  }
+}
