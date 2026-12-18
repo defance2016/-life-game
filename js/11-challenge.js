@@ -181,32 +181,40 @@ function challengeStart(key){
   return true;
 }
 
-// ---- 邀請碼（零後端：把挑戰 key、期間、邀請人編進短碼）----
-// 格式：CH1-<base36 key>-<yyyymmdd start>-<yyyymmdd end>-<name b64>
-// 對方輸入後會以「同一期間」加入，並記錄 invitedBy。
+// ---- 邀請碼（零後端：把挑戰 key、期間、邀請人與比賽名編進短碼）----
+// 格式：CH2-<defKey>-<yyyymmdd start>-<yyyymmdd end>-<b64 invitedBy>.<b64 比賽名>
+// 第 5 段用「.」分隔兩個 base64：base64 本身可能含 + / =，但不會含「.」，
+// 所以不用額外跳脫就能拆；舊的 CH1 仍可解析（沒有比賽名）。
 function challengeInviteCode(){
   const a = challengeActive();
   if(!a) return '';
   const def = challengeDef(a.defKey);
   if(!def) return '';
-  const name = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim().slice(0, 20);
-  const b64 = (typeof btoa === 'function') ? btoa(encodeURIComponent(name)) : '';
-  return `CH1-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${b64}`;
+  const who = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim().slice(0, 20);
+  const title = String(a.name || '').trim().slice(0, 30);
+  const enc = s => (typeof btoa === 'function') ? btoa(encodeURIComponent(s)) : '';
+  return `CH2-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}`;
 }
 function challengeParseInvite(code){
   const raw = String(code || '').trim();
-  // 格式：CH1-<defKey>-<yyyymmdd>-<yyyymmdd|空>-<base64 name>（base64 可能含 + / =，不能只靠字元類）
+  // split('-')：defKey/日期不含「-」，但 base64 可能含；所以第 5 段之後再合併回來
   const parts = raw.split('-');
-  if(parts.length < 4 || parts[0] !== 'CH1') return null;
+  if(parts.length < 4) return null;
+  const ver = parts[0];
+  if(ver !== 'CH1' && ver !== 'CH2') return null;
   const def = challengeDef(parts[1]);
   if(!def) return null;
   const fmt = s => (s && /^\d{8}$/.test(s)) ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : null;
-  let name = '';
-  const nameB64 = parts.slice(4).join('-');
-  if(nameB64){
-    try { name = decodeURIComponent(atob(nameB64)); } catch(e){ name = ''; }
-  }
-  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:name };
+  const dec = b64 => {
+    if(!b64) return '';
+    try { return decodeURIComponent(atob(b64)); } catch(e){ return ''; }
+  };
+  const tail = parts.slice(4).join('-');
+  // CH2： invitedBy.name；舊 CH1 整段都是 invitedBy（沒有比賽名）
+  const dot = (ver === 'CH2') ? tail.indexOf('.') : -1;
+  const nameB64 = (dot >= 0) ? tail.slice(0, dot) : tail;
+  const titleB64 = (dot >= 0) ? tail.slice(dot + 1) : '';
+  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:dec(nameB64), name:dec(titleB64) };
 }
 function challengeInviteFromInput(){
   const el = document.getElementById('challengeInviteInput');
@@ -264,6 +272,8 @@ function challengeJoinInvite(parsed){
     baselineXP: prog.totalXP,
     createdAt: Date.now(),
     invitedBy: parsed.invitedBy || '',
+    // 主辦人的比賽名：同場大家看到同一個名字，也能在設定頁自己改
+    name: String(parsed.name || '').trim().slice(0, 30),
   };
   st.baseline = st.baseline || {};
   st.baseline[parsed.defKey] = { xp: challengeXpInRange(db.exportAll(), '0000-01-01', start), level: prog.level.lv };
@@ -426,7 +436,10 @@ function shareChallengeInvite(){
   const shareText = t('challenge.inviteShareText');
   // 方案 4：Web Share API（有就跳出系統分享面板）
   if(navigator.share){
-    navigator.share({ title: t('challenge.title'), text: shareText, url }).then(() => {}, () => {});
+    const a = challengeActive();
+    const def = a && challengeDef(a.defKey);
+    const title = def ? `${def.ico} ${challengeDisplayName(def)}` : t('challenge.title');
+    navigator.share({ title, text: shareText, url }).then(() => {}, () => {});
     return;
   }
   // 退路：複製連結（不是複製那段長邀請碼）
