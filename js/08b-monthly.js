@@ -297,6 +297,8 @@ function shareMonthly(){
   g.textAlign = 'left';
   g.fillStyle = muted; g.font = '24px system-ui, sans-serif'; g.textAlign = 'center';
   g.fillText(t('app.tagline'), W/2, H - pad - 40);
+  // 左下角 QR：掃碼開啟網站
+  drawShareQr(g, pad + 56 + 156, H - pad - 34, 156, fg, cardBg, muted);
   c.toBlob(blob => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

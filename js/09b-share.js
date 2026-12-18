@@ -17,6 +17,22 @@ function sharePalette(dark){
 }
 
 // ============ 分享成圖片 ============
+// 分享圖角落的 QR 連到這個網站；放成全域常數，方便日後網址變更只改一處。
+const SHARE_SITE_URL = 'https://defance2016.github.io/-life-game/life-game.html';
+// 在分享圖右下角繪製 QR 碼與「掃碼開啟」文字；讓看到圖的人能掃碼打開網站。
+// qrDraw 若不存在（舊快取或載入失敗）則靜靜跳過，不影響分享圖本身。
+function drawShareQr(g, rightX, bottomY, size, fg, bg, muted){
+  if(typeof window.qrDraw !== 'function') return;
+  const qrX = rightX - size, qrY = bottomY - size;
+  if(!qrDraw(g, SHARE_SITE_URL, qrX, qrY, size, fg, bg)) return;
+  g.fillStyle = muted;
+  g.font = '600 22px "Segoe UI", "Noto Sans TC", sans-serif';
+  g.textAlign = 'right';
+  g.textBaseline = 'bottom';
+  g.fillText(t('share.qrLabel'), rightX, qrY - 10);
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+}
 // 用 canvas 繪製一張可分享的方形卡片：標題 + 願景 + 雷達 + 四象限分數 + 瓶頸提示
 // 版面採「先量算、後繪製」：先得到願景行數等可變量，推導所有 y 座標與畫布高度，
 // 確保任何情境（無願景／長願景／英文介面）都不會讓雷達、徽章、卡片、文字互相重疊。
@@ -52,7 +68,9 @@ function shareCard(){
   const cardsBottom = startY + cardH*2 + gap;
   const lowY = cardsBottom + 45;   // 瓶頸文字基準線
   const dateY = lowY + 48;         // 日期基準線
-  const H = Math.round(dateY + 40);
+  const QR_SIZE = 190;
+  // 右側 QR 要比卡片區低；底部至少留出 QR 與其上方文字的高度，兩者取大。
+  const H = Math.round(Math.max(dateY + 40, cardsBottom + 30 + QR_SIZE + 48));
 
   // ---- 3) 繪製 ----
   const c = document.createElement('canvas');
@@ -158,17 +176,19 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
     g.fillText(q.name, x + cardW/2, y + 96);
   });
 
-  // 瓶頸提示
+  // 瓶頸提示（左側，留出右側 QR 的寬度，避免與 QR 重疊）
   const vals = axes.map(q=>scoreOf(q));
   const lowQ = axes[vals.indexOf(Math.min(...vals))];
   const lowTxt = t('share.lowest', { icon: lowQ.icon, name: lowQ.name, score: scoreOf(lowQ) });
-  g.textAlign = 'center';
+  g.textAlign = 'left';
   g.fillStyle = fg;
-  fitFont(g, lowTxt, W-120, '700', 30, 20);
-  g.fillText(lowTxt, W/2, lowY);
+  fitFont(g, lowTxt, W - 100 - QR_SIZE - 90, '700', 30, 20);
+  g.fillText(lowTxt, 50, lowY);
   g.fillStyle = muted;
   g.font = `400 22px ${family}`;
-  g.fillText(new Intl.DateTimeFormat(LANG === 'zh-Hant' ? 'zh-TW' : 'en-US', { dateStyle: 'long' }).format(new Date()), W/2, dateY);
+  g.fillText(new Intl.DateTimeFormat(LANG === 'zh-Hant' ? 'zh-TW' : 'en-US', { dateStyle: 'long' }).format(new Date()), 50, dateY);
+  // 右下角 QR：掃碼開啟網站
+  drawShareQr(g, W - 50, H - 36, QR_SIZE, fg, cardBg, muted);
 
   const dataUrl = c.toDataURL('image/png');
   showSharePreview(dataUrl);

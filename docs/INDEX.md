@@ -106,8 +106,8 @@
 - var：`subNames` `diaryFilter` `diaryLimit` `diaryQueryTimer` `on` `pr` `prTxt` `badgeToastQueue` `badgeToastOpen`
 
 ### `09b-share.js`
-- fn：`sharePalette` `shareCard` `hexToRgba` `fitFont` `roundRect` `wrapText` `showSharePreview` `downloadShare` `shareNative`
-- var：`a` `x`
+- fn：`sharePalette` `drawShareQr` `shareCard` `hexToRgba` `fitFont` `roundRect` `wrapText` `showSharePreview` `downloadShare` `shareNative`
+- var：`SHARE_SITE_URL` `a` `x`
 
 ### `09c-backup.js`
 - fn：`exportData` `openBackupDB` `idbTx` `scheduleAutoBackup` `writeAutoBackup` `pruneAutoBackups` `listAutoBackups` `renderBackupStatus` `storageUsageBytes` `fmtBytes` `renderStorageUsage` `openBackupList` `downloadAutoBackup` `restoreAutoBackup` `isValidSubKey` `validateBackup` `importData` `renderLegacyImport` `importLegacyData` `dismissLegacyImport`

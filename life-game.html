@@ -210,8 +210,13 @@
   .diary-more { text-align:center; font-size:13px; color:#0f766e; font-weight:600; padding:10px; cursor:pointer; border-radius:10px; background:#f0fdfa; margin-top:8px; }
   .diary-count { text-align:center; font-size:12px; color:#9ca3af; padding-top:8px; }
   .streak { text-align:center; font-size:14px; color:#0f766e; font-weight:600; margin-top:10px; }
-  .checkin-actions { display:flex; gap:8px; }
-  .checkin-actions .btn { flex:1; }
+  .checkin-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .checkin-actions .btn { min-width:0; margin-top:0; white-space:nowrap; }
+  /* 主要動作「保存打卡」估滿一列；兩顆輔助按鈕並在第二列（390px 也不會折行） */
+  .checkin-actions .btn-primary { grid-column:1 / -1; }
+  .checkin-actions .btn.hide { display:none; }
+  /* 取消編輯（編輯態）也佔滿一列，避免擠在右欄 */
+  .checkin-actions .btn#checkinCancelEdit { grid-column:1 / -1; }
   .btn.hide { display:none; }
   .checkin-edit-hint { font-size:12px; color:#b45309; font-weight:600; margin-top:10px; text-align:center; }
   .checkin-edit-hint:empty { display:none; }
@@ -972,6 +977,30 @@
       </div>
     </div>
 
+    <!-- 新手引導（首次使用／步驟未完成時顯示） -->
+    <div class="card guide" id="guideCard" data-tab="today">
+      <div class="guide-head">
+        <span class="guide-title" data-i18n="guide.title">🌱 快速開始</span>
+        <span class="guide-close" data-i18n-title="guide.close" title="關閉" onclick="dismissGuide()">✕</span>
+      </div>
+      <div class="guide-desc" data-i18n="guide.desc">3 步認識你的生命狀態：寫下願景 → 給四象限打個分 → 今天打一次卡。完成後這張卡片會自動收起。</div>
+      <div class="guide-step" id="guide-step-vision" onclick="focusVision()">
+        <span class="guide-check">✓</span>
+        <span class="guide-txt" data-i18n="guide.step1">寫下你的一句話願景</span>
+        <span class="guide-arrow">→</span>
+      </div>
+      <div class="guide-step" id="guide-step-score" onclick="gotoSec('rate')">
+        <span class="guide-check">✓</span>
+        <span class="guide-txt" data-i18n="guide.step2">給四象限（子維度）評分並保存</span>
+        <span class="guide-arrow">→</span>
+      </div>
+      <div class="guide-step" id="guide-step-checkin" onclick="gotoSec('checkin')">
+        <span class="guide-check">✓</span>
+        <span class="guide-txt" data-i18n="guide.step3">今天打一次卡，記錄心情與行動</span>
+        <span class="guide-arrow">→</span>
+      </div>
+    </div>
+
     <!-- 今日聚焦（V3-A）：每天選一個子維度調整 -->
     <div class="card" data-tab="today">
       <div class="section-title"><span data-i18n="focus.title">🎯 今日聚焦</span></div>
@@ -994,30 +1023,6 @@
     <div class="card" data-tab="today">
       <div class="vision">
         <input id="vision" data-i18n-ph="vision.ph" placeholder="寫下你的一句話願景…">
-      </div>
-    </div>
-
-    <!-- 新手引導（首次使用／步驟未完成時顯示） -->
-    <div class="card guide" id="guideCard" data-tab="today">
-      <div class="guide-head">
-        <span class="guide-title" data-i18n="guide.title">🌱 快速開始</span>
-        <span class="guide-close" data-i18n-title="guide.close" title="關閉" onclick="dismissGuide()">✕</span>
-      </div>
-      <div class="guide-desc" data-i18n="guide.desc">3 步認識你的生命狀態：寫下願景 → 給四象限打個分 → 今天打一次卡。完成後這張卡片會自動收起。</div>
-      <div class="guide-step" id="guide-step-vision" onclick="focusVision()">
-        <span class="guide-check">✓</span>
-        <span class="guide-txt" data-i18n="guide.step1">寫下你的一句話願景</span>
-        <span class="guide-arrow">→</span>
-      </div>
-      <div class="guide-step" id="guide-step-score" onclick="gotoSec('rate')">
-        <span class="guide-check">✓</span>
-        <span class="guide-txt" data-i18n="guide.step2">給四象限（子維度）評分並保存</span>
-        <span class="guide-arrow">→</span>
-      </div>
-      <div class="guide-step" id="guide-step-checkin" onclick="gotoSec('checkin')">
-        <span class="guide-check">✓</span>
-        <span class="guide-txt" data-i18n="guide.step3">今天打一次卡，記錄心情與行動</span>
-        <span class="guide-arrow">→</span>
       </div>
     </div>
 
@@ -1291,7 +1296,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.32</div>
+    <div class="app-version" id="appVersion">v2.34</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
@@ -1354,6 +1359,7 @@
 <script src="js/08d-weekly.js" defer></script>
 <script src="js/08e-moment.js" defer></script>
 <script src="js/09a-diary.js" defer></script>
+<script src="js/09b-qr.js" defer></script>
 <script src="js/09b-share.js" defer></script>
 <script src="js/09c-backup.js" defer></script>
 <script src="js/09d-issues.js" defer></script>

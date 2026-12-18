@@ -204,5 +204,7 @@ function shareWeeklyImage(){
   g.font = 'bold 34px system-ui, -apple-system, "PingFang TC", sans-serif';
   g.textAlign = 'right';
   g.fillText(t('app.shortName'), W - pad - 56, footerY);
+  // 左下角 QR：掃碼開啟網站（避開右側出品字）
+  drawShareQr(g, pad + 56 + 156, H - pad - 34, 156, fg, cardBg, muted);
   showSharePreview(c.toDataURL('image/png'));
 }
