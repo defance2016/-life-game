@@ -558,6 +558,12 @@ const ZH = {
         'challenge.namePhNoActive': '先開始一個挑戰',
         'challenge.switchNote': '關閉後今日頁不顯示挑戰賽；比賽名稱只影響進行中的挑戰。',
         'challenge.nameSaved': '✅ 已更新比賽名稱',
+        // 賽程進度分享圖
+        'challenge.shareProgress': '📈 分享進度圖',
+        'challenge.progressKicker': '🏆 賽程進度',
+        'challenge.trailTitle': '每日打卡軌跡',
+        'challenge.trailNote': '有打卡的天會亮起，今天加了外框。',
+        'challenge.trailNoteStep': '天數較長，每 {n} 天縮成一格。',
 };
 
 const EN = {
@@ -1050,6 +1056,12 @@ const EN = {
         'challenge.namePhNoActive': 'Start a challenge first',
         'challenge.switchNote': 'Turn off to hide the challenge card on Today. The name only applies to the challenge in progress.',
         'challenge.nameSaved': '✅ Challenge name saved',
+        // Challenge progress share image
+        'challenge.shareProgress': '📈 Share progress',
+        'challenge.progressKicker': '🏆 Challenge progress',
+        'challenge.trailTitle': 'Daily check-in trail',
+        'challenge.trailNote': 'Lit boxes are days you checked in; today has an outline.',
+        'challenge.trailNoteStep': 'Long span — one box per {n} days.',
 };
 
 Object.assign(I18N['zh-Hant'], ZH);

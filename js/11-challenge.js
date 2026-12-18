@@ -355,6 +355,7 @@ function renderChallenge(){
         <div class="chal-prog">${t('challenge.progress', { cur:pr.cur, goal:pr.goal })} · ${t('challenge.reward', { xp:def.xp || 0 })}</div>
         ${a.invitedBy ? `<div class="chal-invited">👥 ${t('challenge.invitedBy', { name:escapeHtml(a.invitedBy) })}</div>` : ''}
         <div class="chal-actions">
+          <button class="btn btn-primary" onclick="shareChallengeProgress()">${t('challenge.shareProgress')}</button>
           <button class="btn btn-secondary" onclick="shareChallengeInvite()">${t('challenge.invite')}</button>
           <button class="btn btn-secondary" onclick="abortChallenge()">${t('challenge.abort')}</button>
         </div>
@@ -512,6 +513,165 @@ function challengeShareImage(){
       g.fillText(t('challenge.inviteScan'), W - pad - 44, qrY - 10);
       g.textAlign = 'left';
       g.textBaseline = 'alphabetic';
+    }
+  }
+  showSharePreview(c.toDataURL('image/png'));
+}
+// 賽程進度分享圖：比賽名、進度條、期間、每日打卡軌跡（像 GitHub 的方塊）、QR（帶邀請連結）
+// 分享去哪都要是「同一場」：QR 用 challengeInviteUrl()，朋友掃了直接同場。
+function shareChallengeProgress(){
+  const a = challengeActive();
+  const def = a && challengeDef(a.defKey);
+  if(!def){ log(t('challenge.busy')); return; }
+  const data = db.exportAll();
+  const pr = challengeProgress(def, a.startDate, a.endDate || today(), data);
+  const W = 1080, H = 1220;
+  const dark = isDark();
+  const { bg, cardBg, fg, muted, accent, accentFill, divider, track } = sharePalette(dark);
+  const family = '"Segoe UI", "Noto Sans TC", sans-serif';
+  const pad = 64, innerX = pad + 56, innerW = W - innerX * 2, innerRight = W - innerX;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  let y = pad + 86;
+  // kicker + 品牌
+  g.fillStyle = accent; g.font = `700 28px ${family}`;
+  g.fillText(t('challenge.progressKicker'), innerX, y);
+  y += 74;
+  // 比賽名（有自訂用自訂名，太長先縮字級，仍超寬就截掉加⋯）
+  const title = `${def.ico} ${challengeDisplayName(def)}`;
+  let tSize = 58;
+  g.font = `800 ${tSize}px ${family}`;
+  while(tSize > 34 && g.measureText(title).width > innerW){ tSize -= 4; g.font = `800 ${tSize}px ${family}`; }
+  let tDisp = title;
+  if(g.measureText(tDisp).width > innerW){
+    const chars = Array.from(tDisp);
+    while(chars.length && g.measureText(chars.join('') + '…').width > innerW) chars.pop();
+    tDisp = chars.join('').trimEnd() + '…';
+  }
+  g.fillStyle = fg;
+  g.fillText(tDisp, innerX, y);
+  y += 56;
+  // 期間 + 剩餘天數
+  const daysLeft = a.endDate ? Math.max(0, challengeDaysBetween(today(), a.endDate)) : null;
+  g.fillStyle = muted; g.font = `500 28px ${family}`;
+  const periodTxt = a.endDate ? t('challenge.invitePeriod', { from: a.startDate, to: a.endDate }) : t('challenge.daysInfinite');
+  g.fillText(periodTxt, innerX, y);
+  if(daysLeft !== null){
+    g.textAlign = 'right';
+    g.fillStyle = daysLeft <= 1 ? '#dc2626' : accent;
+    g.font = `700 28px ${family}`;
+    g.fillText(t('challenge.daysLeft', { n: daysLeft }), innerRight, y);
+    g.textAlign = 'left';
+  }
+  y += 40;
+  g.fillStyle = muted; g.font = `400 26px ${family}`;
+  wrapText(g, challengeDesc(def), innerX, y + 14, innerW, 36, 2, false);
+  y += 108;
+  // 進度大字：cur / goal + 百分比
+  const pct = Math.min(100, Math.round(pr.cur / Math.max(1, pr.goal) * 100));
+  g.fillStyle = fg; g.font = `800 76px ${family}`;
+  const curTxt = String(pr.cur), goalTxt = ' / ' + pr.goal;
+  g.fillText(curTxt, innerX, y + 60);
+  const curW = g.measureText(curTxt).width;
+  g.fillStyle = muted; g.font = `600 38px ${family}`;
+  g.fillText(goalTxt, innerX + curW, y + 60);
+  g.textAlign = 'right'; g.fillStyle = accent; g.font = `800 56px ${family}`;
+  g.fillText(pct + '%', innerRight, y + 56);
+  g.textAlign = 'left';
+  y += 92;
+  // 進度條
+  const barH = 26, barR = 13;
+  g.fillStyle = track; roundRect(g, innerX, y, innerW, barH, barR); g.fill();
+  if(pct > 0){
+    const bw = Math.max(barR * 2, innerW * pct / 100);
+    g.fillStyle = pr.done ? accent : accent;
+    roundRect(g, innerX, y, Math.min(innerW, bw), barH, barR); g.fill();
+  }
+  y += barH + 22;
+  // 進度文字（跟 App 卡片同一句）
+  g.fillStyle = muted; g.font = `500 26px ${family}`;
+  const progLine = t('challenge.progress', { cur: pr.cur, goal: pr.goal }) + ' · ' + t('challenge.reward', { xp: def.xp || 0 });
+  g.fillText(progLine, innerX, y + 24);
+  if(pr.done){
+    g.textAlign = 'right'; g.fillStyle = accent; g.font = `700 26px ${family}`;
+    g.fillText('✅ ' + t('challenge.doneTag'), innerRight, y + 24);
+    g.textAlign = 'left';
+  }
+  y += 62;
+  g.strokeStyle = divider; g.lineWidth = 2; g.beginPath(); g.moveTo(innerX, y); g.lineTo(innerRight, y); g.stroke();
+  y += 44;
+  // 每日軌跡：從開戰日到結束日（無限期取到今天），一天一格；未來日留灰框
+  // 超過 31 天就改成每 step 天畫一格，避免格子小到看不見
+  // 重要：格子位置用 i*step，而 i 只到 ceil(totalDays/step)，所以最多畫 ceil(totalDays/step) 格
+  const lastDay = a.endDate || today();
+  const totalDays = Math.max(1, challengeDaysBetween(a.startDate, lastDay) + 1);
+  const step = totalDays > 31 ? Math.ceil(totalDays / 31) : 1;
+  const cellGap = 10;
+  const cols = Math.ceil(totalDays / step);
+  const cell = Math.min(52, Math.floor((innerW - (cols - 1) * cellGap) / cols));
+  const daySet = new Set(challengeDatesInRange(data, a.startDate, lastDay).map(x => x.date));
+  g.fillStyle = fg; g.font = `700 28px ${family}`;
+  g.fillText(t('challenge.trailTitle'), innerX, y + 22);
+  y += 44;
+  for(let i = 0; i < cols; i++){
+    const dStr = challengeAddDays(a.startDate, i * step);
+    const cx = innerX + i * (cell + cellGap);
+    const isFuture = dStr > today();
+    const isToday = dStr === today();
+    // 多天一格時：整段區間（dStr ~ dStr+step-1）內任何一天有打卡就亮
+    let checked = daySet.has(dStr);
+    if(step > 1 && !checked){
+      const segEnd = challengeAddDays(dStr, step - 1);
+      for(const dd of daySet){ if(dd >= dStr && dd <= segEnd){ checked = true; break; } }
+    }
+    g.fillStyle = checked ? accent : (isFuture ? track : (dark ? '#1e293b' : '#f1f5f9'));
+    roundRect(g, cx, y, cell, cell, Math.min(10, cell / 4)); g.fill();
+    if(checked){
+      // 打勾：用背景色畫勾，在 accent 上才看得清
+      g.strokeStyle = dark ? '#0f172a' : '#ffffff'; g.lineWidth = Math.max(2, cell * 0.1);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(cx + cell * 0.26, y + cell * 0.52);
+      g.lineTo(cx + cell * 0.44, y + cell * 0.70);
+      g.lineTo(cx + cell * 0.76, y + cell * 0.32);
+      g.stroke();
+    }
+    if(isToday){
+      // 今天：外框強調（有打卡也不蓋掉勾）
+      g.strokeStyle = accent; g.lineWidth = 3;
+      roundRect(g, cx + 2, y + 2, cell - 4, cell - 4, Math.min(8, cell / 6)); g.stroke();
+    }
+  }
+  // 日期範圍標示（讓看圖的人知道這條軌跡從哪到哪）
+  y += cell + 18;
+  g.fillStyle = muted; g.font = `500 22px ${family}`;
+  g.fillText(a.startDate, innerX, y + 18);
+  g.textAlign = 'right';
+  g.fillText(lastDay, innerRight, y + 18);
+  g.textAlign = 'left';
+  y += 44;
+  g.fillStyle = muted; g.font = `400 24px ${family}`;
+  const trailNote = step > 1 ? t('challenge.trailNoteStep', { n: step }) : t('challenge.trailNote');
+  g.fillText(trailNote, innerX, y);
+  y += 50;
+  g.strokeStyle = divider; g.lineWidth = 2; g.beginPath(); g.moveTo(innerX, y); g.lineTo(innerRight, y); g.stroke();
+  y += 46;
+  // 底部：邀請碼說明 + QR（與邀請分享圖同一條連結，掃了直接加入同場）
+  const inviteUrl = challengeInviteUrl();
+  g.fillStyle = accent; g.font = `700 28px ${family}`;
+  g.fillText(t('challenge.inviteScanHint'), innerX, y + 30);
+  g.fillStyle = muted; g.font = `400 24px ${family}`;
+  wrapText(g, t('challenge.inviteShareText'), innerX, y + 70, innerW - 200, 34, 2, false);
+  if(typeof window.qrDraw === 'function'){
+    const qrSize = 160, qrX = innerRight - qrSize, qrY = H - pad - 48 - qrSize;
+    if(qrDraw(g, inviteUrl || SHARE_SITE_URL, qrX, qrY, qrSize, fg, cardBg)){
+      g.fillStyle = muted; g.font = `600 22px ${family}`;
+      g.textAlign = 'right'; g.textBaseline = 'bottom';
+      g.fillText(t('challenge.inviteScan'), innerRight, qrY - 10);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     }
   }
   showSharePreview(c.toDataURL('image/png'));
