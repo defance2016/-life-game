@@ -548,6 +548,9 @@
   .habit-subs { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
   .habit-subs .tag.sub-tag { font-size:11px; padding:3px 8px; }
   .habit-row.off { background:#f8fafc; }
+  .strategy-add-row { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .strategy-add-row input[type=text] { flex:1; min-width:140px; padding:8px 10px; border:1px solid #d1d5db; border-radius:10px; background:#fff; }
+  .strategy-add-row select { padding:8px 10px; border:1px solid #d1d5db; border-radius:10px; background:#fff; }
 
   /* ===== 行動↔分數洞察 ===== */
   .insight-row { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:6px 8px; border-radius:8px; margin-bottom:4px; background:#f8fafc; }
@@ -722,6 +725,7 @@
     .issue-del, .modal-close, .exp-card .exp-del { color:#64748b; }
 
     .habit-row.checked { background:#0f2e26; }
+    .strategy-add-row input[type=text], .strategy-add-row select { background:#1e293b; color:#e2e8f0; border-color:#334155; }
     .habit-row.checked .habit-text { color:#6ee7b7; }
     .habit-box { border-color:#475569; }
     .checkin-edit-hint { color:#fbbf24; }
@@ -1235,6 +1239,13 @@
       </div>
       <div id="strategies" class="collapse">
         <div style="font-size:13px;color:#6b7280;margin-bottom:10px" data-i18n="strategy.hint">精選的好習慣與跨象限組合，點「加入」即可成為你的習慣。</div>
+        <div class="strategy-add-row">
+          <input type="text" id="customStrategyName" maxlength="40" data-i18n-ph="strategy.customPh" placeholder="新增自己的策略，例如：每天喝 8 杯水">
+          <select id="customStrategyQuad">
+            <option value="" data-i18n="strategy.customNoQuad">不分象限</option>
+          </select>
+          <button class="btn btn-secondary" onclick="addCustomStrategy()" data-i18n="strategy.customAdd">新增</button>
+        </div>
         <div id="strategyList"></div>
       </div>
     </div>
@@ -1306,7 +1317,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.36</div>
+    <div class="app-version" id="appVersion">v2.37</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->

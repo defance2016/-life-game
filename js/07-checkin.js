@@ -104,12 +104,34 @@ ${q ? `<span class="habit-quad" style="color:var(--qc)">${q.icon}${sub ? ' ' + s
 }
 
 // 策略庫：已加入的習慣優先用 fromStrategy 標記，否則比對文字+子維度
+// 自訂策略（customStrategies）排在預置策略之前，並附上刪除鈕。
 function renderStrategyList(){
   const el = document.getElementById('strategyList');
   if(!el) return;
+  // 象限下拉：預設的「不分象限」選項寫在 HTML，其餘依 QUADRANTS 補上（只補一次）
+  const quadSel = document.getElementById('customStrategyQuad');
+  if(quadSel && quadSel.options.length <= 1){
+    QUADRANTS.forEach(q => {
+      const opt = document.createElement('option');
+      opt.value = q.key; opt.textContent = `${q.icon} ${q.short}`;
+      quadSel.appendChild(opt);
+    });
+  }
   const habits = db.getHabits();
   const added = id => habits.some(h => h.fromStrategy === id);
-  el.innerHTML = STRATEGY_LIBRARY.map(s => {
+  const custom = db.getCustomStrategies();
+  const customHtml = custom.map(s => {
+    const q = QUAD_INDEX[s.quad];
+    const has = added(s.id);
+    return `<div class="habit-row" style="cursor:default${q ? ';--qc:' + q.color : ''}">
+<span class="habit-text">${escapeHtml(s.text)}</span>
+${q ? `<span class="habit-quad" style="color:var(--qc)">${q.icon} ${q.short}</span>` : `<span class="habit-quad" style="color:#94a3b8">${t('habit.uncatShort')}</span>`}
+<span class="verdict-btn" style="${has ? 'color:#94a3b8;cursor:default' : 'color:#0f766e;cursor:pointer'}"
+        ${has ? '' : `onclick="addStrategy('${s.id}')"`}>${has ? t('strategy.added') : t('strategy.addBtn')}</span>
+<span class="issue-del" title="${t('issue.delete')}" onclick="deleteCustomStrategy('${s.id}')">✕</span>
+    </div>`;
+  }).join('');
+  const libraryHtml = STRATEGY_LIBRARY.map(s => {
     const q = QUAD_INDEX[s.quad];
     const has = added(s.id);
     return `<div class="habit-row" style="cursor:default;--qc:${q.color}">
@@ -119,15 +141,34 @@ function renderStrategyList(){
         ${has ? '' : `onclick="addStrategy('${s.id}')"`}>${has ? t('strategy.added') : t('strategy.addBtn')}</span>
     </div>`;
   }).join('');
+  el.innerHTML = customHtml + libraryHtml;
 }
 function addStrategy(id){
-  const s = STRATEGY_LIBRARY.find(x => x.id === id);
+  const s = STRATEGY_LIBRARY.find(x => x.id === id) || db.getCustomStrategies().find(x => x.id === id);
   if(!s) return;
   if(db.getHabits().some(h => h.fromStrategy === id)) return;
-  db.addHabit({ text: s.name, quad: s.quad, sub: s.sub, fromStrategy: id });
+  const text = s.name || s.text;
+  db.addHabit({ text, quad: s.quad, sub: s.sub, fromStrategy: id });
   renderHabitList(); renderHabits(); renderStrategyList();
-  log(t('log.strategyAdded', { name: s.name }));
+  log(t('log.strategyAdded', { name: text }));
   checkAndUnlockBadges();
+}
+// 新增自訂策略：名稱必填，象限可選；空名稱不新增
+function addCustomStrategy(){
+  const nameEl = document.getElementById('customStrategyName');
+  const text = (nameEl && nameEl.value || '').trim();
+  if(!text){ log(t('log.strategyEmpty')); return; }
+  const quadEl = document.getElementById('customStrategyQuad');
+  const quad = (quadEl && quadEl.value) || null;
+  db.addCustomStrategy(text, quad);
+  if(nameEl) nameEl.value = '';
+  renderStrategyList();
+  log(t('log.strategyCustomAdded', { name: text }));
+}
+function deleteCustomStrategy(id){
+  db.removeCustomStrategy(id);
+  renderStrategyList();
+  log(t('log.strategyCustomDeleted'));
 }
 function toggleHabitActive(id){
   const h = db.getHabits().find(x => x.id === id);

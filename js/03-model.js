@@ -3,7 +3,7 @@
  * 拆分前位置：life-game.html 第 1968-2281 行。 */
 const db = {
   // 可存入 localStorage 的資料 key（版本號另存，不重複寫兩份）
-  DATA_KEYS: ['vision','assessments','checkins','goals','subGoals','issues','reminder','habits','profile','guideDismissed','badges'],
+  DATA_KEYS: ['vision','assessments','checkins','goals','subGoals','issues','reminder','habits','profile','guideDismissed','badges','customStrategies'],
   // ---- 低階存取（一律加上命名空間前綴）----
   rawGet(key){ return localStorage.getItem(nsKey(key)); },
   rawSet(key, str){ localStorage.setItem(nsKey(key), str); },
@@ -144,6 +144,14 @@ if(all.length - runStart > 20) all.splice(runStart, all.length - runStart - 20);
     this.set('habits', all); return all;
   },
   removeHabit(id){ const all = this.getHabits().filter(h => h.id !== id); this.set('habits', all); return all; },
+  // 自訂策略：使用者自己在策略庫新增的項目 { id, text, quad, created }
+  getCustomStrategies(){ return this.get('customStrategies', []); },
+  addCustomStrategy(text, quad){
+    const all = this.getCustomStrategies();
+    all.unshift({ id: this.uid(), text, quad: quad || null, created: today() });
+    this.set('customStrategies', all); return all;
+  },
+  removeCustomStrategy(id){ const all = this.getCustomStrategies().filter(s => s.id !== id); this.set('customStrategies', all); return all; },
   // 問題追蹤（HUMAN 3.0：以問題驅動實驗）
   // 每題可關聯到一個象限（quad），用於在複盤時給出針對性建議
   getIssues(){ return this.get('issues', []); },
@@ -183,7 +191,7 @@ if(all.length - runStart > 20) all.splice(runStart, all.length - runStart - 20);
   // 備份：整包資料匯出 / 匯入（匯出含版本號；匯入先遷移再寫入）
   exportAll(){
     const out = {};
-    const def = { assessments:[], checkins:[], goals:{}, subGoals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'', habits:[], profile:{}, guideDismissed:false, badges:{} };
+    const def = { assessments:[], checkins:[], goals:{}, subGoals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'', habits:[], profile:{}, guideDismissed:false, badges:{}, customStrategies:[] };
     this.DATA_KEYS.forEach(k => { out[k] = this.get(k, def[k]); });
     out[SCHEMA_KEY] = Number(this.get(SCHEMA_KEY, SCHEMA_VERSION)) || SCHEMA_VERSION;
     return out;
