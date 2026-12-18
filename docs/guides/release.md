@@ -48,17 +48,18 @@ node scripts/gen-index.mjs     # 重寫 docs/INDEX.md 的自動區段
 ### 5. 提交
 
 ```sh
-git add -A
+# 明確列檔，不要 git add -A（docs/IDEAS.md 是使用者自己留存的檔案，不進版控）
+git add docs/INDEX.md js/01-strings.js js/09b-share.js life-game.html life-sw.js
 git commit -m "feat(v2): 說明這次改了什麼"
 ```
 
 ### 6. 推送（GitHub Pages 會自動重新部署）
 
 ```sh
-git push origin refs/heads/v2/master:refs/heads/main
+git push origin main
 ```
 
-> 本地分支是 `v2/master`，GitHub 上的分支是 `main`，所以要用上面的寫法。
+> 本地 `main` 直接對應遠端 `main`（舊的 `v2/master` 分支已改名／合併）。
 
 推送後到 <https://github.com/defance2016/-life-game/actions> 看 CI 是否全綠；
 Pages 約 1 分鐘後更新到 <https://defance2016.github.io/-life-game/>。
@@ -75,14 +76,27 @@ token 不會長期存在本機；需要時再放：
 /Users/defance/Desktop/2026GODOTAI/2026Ren/.git-token.txt
 
 # 2. 用 token 推送（不要在對話或指令裡直接貼 token）
-TOKEN=$(tr -d '\r\n' < .git-token.txt)
-git -c credential.helper= push "https://defance2016:${TOKEN}@github.com/defance2016/-life-game.git" \
-  refs/heads/v2/master:refs/heads/main
+TOKEN=$(tr -d ' \n\r' < .git-token.txt)
+HDR="AUTHORIZATION: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+git -c credential.helper= -c http.postBuffer=524288000 \
+    -c "http.https://github.com/.extraheader=$HDR" push origin main 2>&1 | sed "s/$TOKEN/***/g"
 
 # 3. 推完删除
 rm -f .git-token.txt
 ```
 
+- 這種寫法把 token 放在 `http.https://github.com/.extraheader`，不會出現在 URL（比 `https://user:token@...` 安全），並用 `sed` 把輸出裡的 token 打碼。
+- **網路到 github.com 很慢時**（常要 20 秒以上、動不動 timeout），加上 HTTP/1.1 與放寬逾時：
+  ```sh
+  git -c credential.helper= -c http.postBuffer=524288000 -c http.version=HTTP/1.1 \
+      -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=300 \
+      -c "http.https://github.com/.extraheader=$HDR" push origin main
+  ```
+- **檔名尾端不要多空白**：曾發生 `.git-token.txt `（尾巴有空格）被人建立，`ls` 看起來一樣、但 `cat .git-token.txt`／`tr < .git-token.txt` 會「No such file」。若 push 時說檔案找不到，先確認實際檔名：
+  ```sh
+  python3 -c "import os; print([repr(f) for f in os.listdir('.') if 'token' in f])"
+  ```
+  真的需要用時，用 Python 讀出（`open(name).read().strip()`）即可。
 - token 到期（預設自訂，建議 30 天）後要重新產生，否則 push 會回 `Invalid username or token`。
 - 若回 `without workflow scope`，表示 token 漏勾 `workflow`，去 Settings → Tokens 補勾即可（token 字串不變）。
 
@@ -120,4 +134,6 @@ python3 scripts/smoke_test.py    # 15 項斷言，全綠才安心
 | 離線打開是空白 | 新檔案沒加進 `CORE` | 加進 `life-sw.js` 的 `CORE` |
 | CI 紅燈「索引不同步」 | 改了 js 沒重跑索引 | `node scripts/gen-index.mjs` 後再提交 |
 | push 回 `Invalid username or token` | token 過期或漏 `workflow` | 重新產生／補勾 scope |
+| push 回 `Recv failure: Operation timed out` | 到 github.com 網路很慢 | 加 `-c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=300`，或重試 |
+| push 時 `.git-token.txt: No such file` | 檔名尾端多空白（`.git-token.txt `） | 用 Python 列出真實檔名後刪掉重建 |
 | Pages 首頁 404 | 缺 `index.html` | 已存在，勿刪 |
