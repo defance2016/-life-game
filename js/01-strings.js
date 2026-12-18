@@ -579,6 +579,8 @@ const ZH = {
         'challenge.hostTag': '（主辦）',
         'challenge.you': '你',
         'challenge.seasonStreak': '連續 {n} 週達成賽季挑戰',
+        'challenge.partySize': '同場 {n} 人',
+        'challenge.partyUpdated': '👥 同場名單已更新，同場 {n} 人',
 };
 
 const EN = {
@@ -1092,6 +1094,8 @@ const EN = {
         'challenge.hostTag': '(host)',
         'challenge.you': 'You',
         'challenge.seasonStreak': '{n} weeks of season challenges in a row',
+        'challenge.partySize': '{n} in this challenge',
+        'challenge.partyUpdated': '👥 Crew list updated — {n} in this challenge',
 };
 
 Object.assign(I18N['zh-Hant'], ZH);

@@ -181,10 +181,24 @@ function challengeStart(key){
   return true;
 }
 
-// ---- 邀請碼（零後端：把挑戰 key、期間、邀請人、比賽名與邀請人進度編進短碼）----
-// 格式：CH3-<defKey>-<yyyymmdd start>-<yyyymmdd end>-<b64 invitedBy>.<b64 比賽名>.<cur>/<goal>
-// 第 5 段用「.」分隔三段：base64 本身可能含 + / =，但不會含「.」，所以不用額外跳脫。
-// 舊的 CH1 / CH2 仍可解析（沒有比賽名、也沒有進度）。
+// ---- 邀請碼（零後端：把挑戰 key、期間、邀請人、比賽名、進度與同場人數編進短碼）----
+// 格式：CH4-<defKey>-<yyyymmdd start>-<yyyymmdd end>-<b64 invitedBy>.<b64 比賽名>.<cur>/<goal>.p<人數>
+// 第 5 段用「.」分隔四段：base64 本身可能含 + / =，但不會含「.」，所以不用額外跳脫。
+// 舊的 CH1 / CH2 / CH3 仍可解析（CH3 沒有同場人數）。
+// 「人數」= 分享者自己 + 他手上名單（peers）裡不重名的人數（主辦也算進去）
+// 零後端所以無法即時：別人再收到更新的連結，數字才會變動。
+// ---- 同場人數（零後端）：自己 + 主辦人（如果有）+ 名單裡不重名的人（peers）----
+// a.party 存的是「這端算得到的同場總人數（含自己）」：加入時用碼上的 party + 1，主辦 merge 時也是 + 1
+// 不算「真的幾人」：名單只能來自別人分享過的連結；但可以拿來散布「這場越來越多人」的氛圍
+function challengePartySize(){
+  const a = challengeActive();
+  if(!a) return 1;
+  const selfName = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim() || t('challenge.you');
+  const names = new Set([selfName]);
+  if(a.invitedBy) names.add(String(a.invitedBy).trim());
+  (Array.isArray(challengeStore().peers) ? challengeStore().peers : []).forEach(p => { if(p && p.name) names.add(String(p.name).trim()); });
+  return Math.max(names.size, Number(a.party) || 0, 1);
+}
 function challengeInviteCode(){
   const a = challengeActive();
   if(!a) return '';
@@ -195,7 +209,7 @@ function challengeInviteCode(){
   const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
   const enc = s => (typeof btoa === 'function') ? btoa(encodeURIComponent(s)) : '';
   const prog = `${Math.round(pr.cur)}/${Math.round(pr.goal)}`;
-  return `CH3-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}.${prog}`;
+  return `CH4-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}.${prog}.p${challengePartySize()}`;
 }
 function challengeParseInvite(code){
   const raw = String(code || '').trim();
@@ -203,7 +217,7 @@ function challengeParseInvite(code){
   const parts = raw.split('-');
   if(parts.length < 4) return null;
   const ver = parts[0];
-  if(ver !== 'CH1' && ver !== 'CH2' && ver !== 'CH3') return null;
+  if(ver !== 'CH1' && ver !== 'CH2' && ver !== 'CH3' && ver !== 'CH4') return null;
   const def = challengeDef(parts[1]);
   if(!def) return null;
   const fmt = s => (s && /^\d{8}$/.test(s)) ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : null;
@@ -212,21 +226,57 @@ function challengeParseInvite(code){
     try { return decodeURIComponent(atob(b64)); } catch(e){ return ''; }
   };
   const tail = parts.slice(4).join('-');
-  // CH2： invitedBy.name；CH3： invitedBy.name.progress；舊 CH1 整段都是 invitedBy
+  // CH2： invitedBy.name；CH3： invitedBy.name.progress；CH4：再多一個 .p<N>；舊 CH1 整段都是 invitedBy
   const segs = (ver === 'CH1') ? [tail] : tail.split('.');
   let progress = null;
-  if(ver === 'CH3' && segs.length >= 3){
+  if(ver === 'CH3' || ver === 'CH4'){
     const m = /^(\d+)\/(\d+)$/.exec(segs[2]);
     if(m) progress = { cur: Number(m[1]), goal: Number(m[2]) };
   }
-  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:dec(segs[0] || ''), name:dec(segs[1] || ''), progress, version:ver };
+  // 同場人數（含分享者本人）：只有 CH4 才有
+  let party = null;
+  if(ver === 'CH4' && segs.length >= 4){
+    const pm = /^p(\d+)$/.exec(segs[3]);
+    if(pm) party = Number(pm[1]);
+  }
+  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:dec(segs[0] || ''), name:dec(segs[1] || ''), progress, party, version:ver };
+}
+// 同場更新：已有同一個 challenge（defKey + startDate）的 active 時，收到別人再分享的邀請碼
+// → 把碼上帶的「人數」與「分享者」補進自己這場的記錄（零後端唯一能讓主辦看到「有人加入」的方式）
+function challengeMergeInvite(parsed){
+  const st = challengeStore();
+  const a = st.active;
+  if(!a || a.defKey !== parsed.defKey) return false;
+  if(a.startDate && parsed.startDate && a.startDate !== parsed.startDate) return false;
+  let touched = false;
+  if(typeof parsed.party === 'number' && parsed.party > 0){
+    // 這條碼是「同場的人」再分享的：碼上的 party 已含我（我是主辦／早已在名單裡）→ 直接拿來用
+    const n = parsed.party;
+    if(n > (Number(a.party) || 0)){ a.party = n; touched = true; }
+  }
+  if(parsed.invitedBy){
+    const peers = Array.isArray(st.peers) ? st.peers : [];
+    const i = peers.findIndex(p => p && p.name === parsed.invitedBy);
+    const row = { name: parsed.invitedBy, cur: parsed.progress ? parsed.progress.cur : null, goal: parsed.progress ? parsed.progress.goal : null, at: today() };
+    if(i >= 0) peers[i] = row; else peers.push(row);
+    st.peers = peers.slice(-12);
+    touched = true;
+  }
+  if(touched){ saveChallengeStore(st); }
+  return touched;
 }
 function challengeInviteFromInput(){
   const el = document.getElementById('challengeInviteInput');
   const parsed = challengeParseInvite(el ? el.value : '');
   if(!parsed){ log(t('challenge.inviteInvalid')); return; }
+  // 已經在同一場（例如主辦拿到隊友再分享的連結碼）→ 更新人數與名單，不重新加入
+  if(challengeActive() && challengeActive().defKey === parsed.defKey && challengeMergeInvite(parsed)){
+    log(t('challenge.partyUpdated', { n: challengePartySize() }));
+    try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
+    return;
+  }
   if(!challengeJoinInvite(parsed)){ log(t('challenge.inviteBusy')); return; }
-  log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }));
+  log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }) + (parsed.party > 1 ? ' · ' + t('challenge.partySize', { n: challengePartySize() }) : ''));
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
 }
 // ---- 邀請連結（方案 2：URL 帶 ?ch= 參數 → 點開即加入）----
@@ -252,7 +302,7 @@ function challengeJoinFromUrl(){
   // 已經有進行中的挑戰，或是同一個挑戰已加入過 → 不重覆加入
   if(challengeActive() && challengeActive().defKey === parsed.defKey) return true;
   if(!challengeJoinInvite(parsed)) return false;
-  try { log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') })); } catch(e){}
+  try { log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }) + (parsed.party > 1 ? ' · ' + t('challenge.partySize', { n: challengePartySize() }) : '')); } catch(e){}
   // 加入後把 ?ch= 從網址移除（重新整理不會再重複加入）
   try {
     const clean = location.pathname + (location.search.replace(/([?&])ch=[^&]*/g, '').replace(/^&/, '?') || '') + location.hash;
@@ -279,6 +329,8 @@ function challengeJoinInvite(parsed){
     invitedBy: parsed.invitedBy || '',
     // 主辦人的比賽名：同場大家看到同一個名字，也能在設定頁自己改
     name: String(parsed.name || '').trim().slice(0, 30),
+    // 邀請碼上帶的「同場人數」：顯示在卡片上，讓大家知道這場幾個人；加入者比分享者晚到，至少 +1 人
+    party: (typeof parsed.party === 'number' && parsed.party > 0) ? parsed.party + 1 : null,
   };
   st.baseline = st.baseline || {};
   st.baseline[parsed.defKey] = { xp: challengeXpInRange(db.exportAll(), '0000-01-01', start), level: prog.level.lv };
@@ -375,6 +427,8 @@ function renderChallenge(){
   if(!challengeEnabled()){ el.innerHTML = ''; return; }
   const st = challengeStore();
   const a = st.active;
+  // 同場人數：零後端，被邀請的人拿得到邀請碼上的數字，主辦方靠別人再分享的連結看到；至少算自己
+  const partyN = a ? Math.max(1, a.party || 0, challengePartySize()) : 1;
   let html = '';
   // 進行中
   if(a){
@@ -392,7 +446,7 @@ function renderChallenge(){
         <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
         <div class="chal-bar"><i style="width:${pct}%"></i></div>
         <div class="chal-prog">${t('challenge.progress', { cur:pr.cur, goal:pr.goal })} · ${t('challenge.reward', { xp:def.xp || 0 })}</div>
-        ${a.invitedBy ? `<div class="chal-invited">👥 ${t('challenge.invitedBy', { name:escapeHtml(a.invitedBy) })}</div>` : ''}
+        ${a.invitedBy ? `<div class="chal-invited">👥 ${t('challenge.invitedBy', { name:escapeHtml(a.invitedBy) })}${partyN > 1 ? ' · ' + t('challenge.partySize', { n:partyN }) : ''}</div>` : (partyN > 1 ? `<div class="chal-invited">👥 ${t('challenge.partySize', { n:partyN })}</div>` : '')}
         <div class="chal-actions">
           <button class="btn btn-primary" onclick="shareChallengeProgress()">${t('challenge.shareProgress')}</button>
           <button class="btn btn-secondary" onclick="shareChallengeInvite()">${t('challenge.invite')}</button>
@@ -445,7 +499,7 @@ function renderChallenge(){
     const me = aDef ? challengeProgress(aDef, a.startDate, a.endDate || today(), db.exportAll()) : { cur: 0, goal: 1 };
     rows.push({ name: selfName, cur: me.cur, goal: me.goal, self: true });
     html += `<div class="chal-card chal-peers">
-      <div class="chal-peers-title">👥 ${t('challenge.peersTitle')}</div>
+      <div class="chal-peers-title">👥 ${t('challenge.peersTitle')} · ${t('challenge.partySize', { n:partyN })}</div>
       ${rows.map(r => {
         const goal = Math.max(1, Number(r.goal) || Math.max(1, me.goal));
         const cur = (r.cur === null || r.cur === undefined) ? 0 : r.cur;
