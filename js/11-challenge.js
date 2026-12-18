@@ -172,6 +172,37 @@ function challengeInviteFromInput(){
   log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }));
   try { renderChallenge(); renderHeaderLevel(); } catch(e){}
 }
+// ---- 邀請連結（方案 2：URL 帶 ?ch= 參數 → 點開即加入）----
+// 用「當前頁面網址」為基底（本機預覽／正式站／自架都能用）；
+// 只有當網址不是 http(s)（如 file://）才退回 SHARE_SITE_URL。
+function challengeInviteUrl(){
+  const code = challengeInviteCode();
+  if(!code) return '';
+  let base = '';
+  try { if(/^https?:$/.test(location.protocol)) base = location.href.split('#')[0].split('?')[0]; } catch(e){}
+  if(!base) base = (typeof SHARE_SITE_URL === 'string' && SHARE_SITE_URL) ? SHARE_SITE_URL : '';
+  if(!base) return '';
+  const sep = base.indexOf('?') >= 0 ? '&' : '?';
+  return `${base}${sep}ch=${encodeURIComponent(code)}`;
+}
+// 由 URL 參數加入（?ch=...）：開頁時呼叫一次，成功回傳 true
+function challengeJoinFromUrl(){
+  let raw = '';
+  try { raw = (new URLSearchParams(location.search)).get('ch') || ''; } catch(e){ raw = ''; }
+  if(!raw) return false;
+  const parsed = challengeParseInvite(raw);
+  if(!parsed) return false;
+  // 已經有進行中的挑戰，或是同一個挑戰已加入過 → 不重覆加入
+  if(challengeActive() && challengeActive().defKey === parsed.defKey) return true;
+  if(!challengeJoinInvite(parsed)) return false;
+  try { log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') })); } catch(e){}
+  // 加入後把 ?ch= 從網址移除（重新整理不會再重複加入）
+  try {
+    const clean = location.pathname + (location.search.replace(/([?&])ch=[^&]*/g, '').replace(/^&/, '?') || '') + location.hash;
+    history.replaceState(null, '', clean);
+  } catch(e){}
+  return true;
+}
 function challengeJoinInvite(parsed){
   const st = challengeStore();
   if(st.active) return false;
@@ -341,23 +372,31 @@ function abortChallenge(){
   try { renderChallenge(); } catch(e){}
   log(t('challenge.aborted'));
 }
-// 邀請好友：把邀請碼複製到剪貼簿 + 生成邀請分享圖
+// 邀請好友：優先原生分享（方案 4：手機 LINE/WhatsApp 點連結即加入）；
+// 不行就複製邀請連結並生成邀請分享圖。
 function shareChallengeInvite(){
-  const code = challengeInviteCode();
-  if(!code){ log(t('challenge.busy')); return; }
+  const url = challengeInviteUrl();
+  if(!url){ log(t('challenge.busy')); return; }
+  const shareText = t('challenge.inviteShareText');
+  // 方案 4：Web Share API（有就跳出系統分享面板）
+  if(navigator.share){
+    navigator.share({ title: t('challenge.title'), text: shareText, url }).then(() => {}, () => {});
+    return;
+  }
+  // 退路：複製連結（不是複製那段長邀請碼）
   try {
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(code).then(() => log(t('challenge.inviteCopied')), () => {});
+      navigator.clipboard.writeText(url).then(() => log(t('challenge.inviteCopied')), () => {});
     }
   } catch(e){}
   try { challengeShareImage(); } catch(e){ console.error('[challenge share]', e); }
 }
-// 邀請分享圖：挑戰名 + 條件 + 期間 + 邀請碼 + QR
+// 邀請分享圖：挑戰名 + 條件 + 期間 + 邀請碼 + QR（QR 帶 ?ch=，掃了直接加入）
 function challengeShareImage(){
   const a = challengeActive();
   const def = a && challengeDef(a.defKey);
   if(!def) return;
-  const code = challengeInviteCode();
+  const inviteUrl = challengeInviteUrl();
   const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
   const W = 1080;
   const dark = isDark();
@@ -391,19 +430,31 @@ function challengeShareImage(){
   g.fillStyle = fg; g.font = `700 30px ${family}`;
   g.fillText(t('challenge.inviteCodeLabel'), innerX, y);
   y += 52;
-  // 邀請碼：等寬感大字，方便手動輸入
+  // 邀請連結：條碼太長，圖上不放整段；改用短魚連結＋「掃碼加入」
+  // 如果要手動輸入，下面那行仍然給短碼（下一行放「CH1-...」的網址參數）
   g.fillStyle = accent;
-  g.font = `800 34px "SFMono-Regular", Menlo, Consolas, monospace`;
-  const codeLines = [];
-  let rest = code;
-  while(rest.length > 30){ codeLines.push(rest.slice(0, 30)); rest = rest.slice(30); }
-  if(rest) codeLines.push(rest);
-  codeLines.forEach((ln, i) => g.fillText(ln, innerX, y + i * 46));
-  y += codeLines.length * 46 + 20;
+  g.font = `700 30px ${family}`;
+  g.fillText(t('challenge.inviteScanHint'), innerX, y);
+  y += 48;
+  g.fillStyle = muted; g.font = `400 24px ${family}`;
+  wrapText(g, inviteUrl || '', innerX, y, innerW - 200, 36, 2, false);
+  y += 80;
   g.fillStyle = muted; g.font = `400 24px ${family}`;
   g.fillText(t('challenge.inviteHowTo'), innerX, y);
-  // 底部 QR 連到網站
-  drawShareQr(g, W - pad - 44, H - pad - 40, 156, fg, cardBg, muted);
+  // 底部 QR 連到「帶 ?ch= 的邀請連結」：掃碼即加入
+  // （inviteUrl 在上面已算好）
+  if(typeof window.qrDraw === 'function'){
+    const size = 156, qrX = W - pad - 44 - size, qrY = H - pad - 40 - size;
+    if(qrDraw(g, inviteUrl || SHARE_SITE_URL, qrX, qrY, size, fg, cardBg)){
+      g.fillStyle = muted;
+      g.font = `600 22px ${family}`;
+      g.textAlign = 'right';
+      g.textBaseline = 'bottom';
+      g.fillText(t('challenge.inviteScan'), W - pad - 44, qrY - 10);
+      g.textAlign = 'left';
+      g.textBaseline = 'alphabetic';
+    }
+  }
   showSharePreview(c.toDataURL('image/png'));
 }
 // 每次資料變動後結算：完成 → 獎勵 XP + 徽章 + 慶祝

@@ -130,6 +130,6 @@
 - var：`TAB_KEY` `TAB_TARGETS` `TAB_LABELS` `tabPushed` `PWA_ICON` `deferredInstall` `FEEDBACK_REPO` `FEEDBACK_EMAIL` `_a11yPending` `_saveScores`
 
 ### `11-challenge.js`
-- fn：`challengeDef` `challengeName` `challengeDesc` `challengeAddDays` `dateStrOf` `challengeDaysBetween` `challengeStore` `saveChallengeStore` `challengeDatesInRange` `challengeXpInRange` `challengeProgress` `challengeLevelBaseline` `challengeActive` `challengeDoneInPeriod` `challengeStart` `challengeInviteCode` `challengeParseInvite` `challengeInviteFromInput` `challengeJoinInvite` `challengeAbort` `challengeSettle` `challengeSeason` `yoDaysSince1970` `challengeJoinSeason` `renderChallenge` `startChallenge` `joinSeasonChallenge` `abortChallenge` `shareChallengeInvite` `challengeShareImage` `challengeOnDataChange`
+- fn：`challengeDef` `challengeName` `challengeDesc` `challengeAddDays` `dateStrOf` `challengeDaysBetween` `challengeStore` `saveChallengeStore` `challengeDatesInRange` `challengeXpInRange` `challengeProgress` `challengeLevelBaseline` `challengeActive` `challengeDoneInPeriod` `challengeStart` `challengeInviteCode` `challengeParseInvite` `challengeInviteFromInput` `challengeInviteUrl` `challengeJoinFromUrl` `challengeJoinInvite` `challengeAbort` `challengeSettle` `challengeSeason` `yoDaysSince1970` `challengeJoinSeason` `renderChallenge` `startChallenge` `joinSeasonChallenge` `abortChallenge` `shareChallengeInvite` `challengeShareImage` `challengeOnDataChange`
 - var：`CHALLENGE_DEFS` `CHALLENGE_MAP` `CHALLENGE_SEASON_POOL` `CHALLENGE_SEASON_DAYS`
 <!-- END AUTO-GEN -->

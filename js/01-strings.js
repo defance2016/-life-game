@@ -547,6 +547,9 @@ const ZH = {
         'challenge.inviteProgressLine': '目前進度 {cur}/{goal}',
         'challenge.inviteCodeLabel': '邀請碼',
         'challenge.inviteHowTo': '打開人生升級手冊 → 今日 → 打卡升級挑戰賽 → 輸入邀請碼',
+        'challenge.inviteShareText': '一起來挑戰！點連結直接加入 →',
+        'challenge.inviteScan': '掃碼加入',
+        'challenge.inviteScanHint': '👇 掃右下角 QR 直接加入',
 };
 
 const EN = {
@@ -1028,6 +1031,9 @@ const EN = {
         'challenge.inviteProgressLine': 'Progress {cur}/{goal}',
         'challenge.inviteCodeLabel': 'Invite code',
         'challenge.inviteHowTo': 'Open Life Upgrade Handbook → Today → Check-in Challenge → enter code',
+        'challenge.inviteShareText': 'Join my challenge — tap to join:',
+        'challenge.inviteScan': 'Scan to join',
+        'challenge.inviteScanHint': '👇 Scan the QR to join',
 };
 
 Object.assign(I18N['zh-Hant'], ZH);

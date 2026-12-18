@@ -387,6 +387,8 @@ function reloadAppState(){
   // V3.2：打卡升級挑戰賽
   safeRender('challenge', renderChallenge);
   challengeOnDataChange();
+  // 邀請連結（?ch=）：開頁時自動加入
+  try { if(challengeJoinFromUrl()){ renderChallenge(); renderHeaderLevel(); } } catch(e){}
 }
 // 明確啟動遷移：首次開啟／舊版資料升級，完成後才建圖表
 Object.assign(I18N['zh-Hant'], ZH);
