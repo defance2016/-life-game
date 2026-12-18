@@ -550,6 +550,14 @@ const ZH = {
         'challenge.inviteShareText': '一起來挑戰！點連結直接加入 →',
         'challenge.inviteScan': '掃碼加入',
         'challenge.inviteScanHint': '👇 掃右下角 QR 直接加入',
+        // 設定頁：挑戰賽開關 + 自訂比賽名
+        'sec.challenge': '🏆 挑戰賽',
+        'challenge.switchLabel': '開啟挑戰賽',
+        'challenge.nameLabel': '比賽名稱',
+        'challenge.namePh': '你的比賽名字',
+        'challenge.namePhNoActive': '先開始一個挑戰',
+        'challenge.switchNote': '關閉後今日頁不顯示挑戰賽；比賽名稱只影響進行中的挑戰。',
+        'challenge.nameSaved': '✅ 已更新比賽名稱',
 };
 
 const EN = {
@@ -1034,6 +1042,14 @@ const EN = {
         'challenge.inviteShareText': 'Join my challenge — tap to join:',
         'challenge.inviteScan': 'Scan to join',
         'challenge.inviteScanHint': '👇 Scan the QR to join',
+        // Settings: challenge switch + custom challenge name
+        'sec.challenge': '🏆 Challenges',
+        'challenge.switchLabel': 'Enable challenges',
+        'challenge.nameLabel': 'Challenge name',
+        'challenge.namePh': 'Your challenge name',
+        'challenge.namePhNoActive': 'Start a challenge first',
+        'challenge.switchNote': 'Turn off to hide the challenge card on Today. The name only applies to the challenge in progress.',
+        'challenge.nameSaved': '✅ Challenge name saved',
 };
 
 Object.assign(I18N['zh-Hant'], ZH);

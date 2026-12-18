@@ -500,6 +500,8 @@
   .settings-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:14px; }
   .settings-row:last-child { border-bottom:none; }
   .settings-row input[type=time] { padding:6px 8px; border:1px solid #d1d5db; border-radius:8px; font-size:16px; }
+  /* 設定頁的比賽名稱輸入框：不要被全域 input[type=text]{width:100%} 撐滿整列 */
+  .settings-row input[type=text] { width:auto; flex:1; min-width:0; max-width:60%; margin-left:12px; padding:6px 8px; font-size:14px; }
   .switch { position:relative; width:46px; height:26px; background:#cbd5e1; border-radius:20px; cursor:pointer; transition:.2s; }
   .switch.on { background:#0f766e; }
   .switch::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:.2s; }
@@ -1053,7 +1055,7 @@
     </div>
 
     <!-- 打卡升級挑戰賽（V3.2） -->
-    <div class="card" data-tab="today">
+    <div class="card" data-tab="today" id="challengeCard">
       <div class="section-title"><span data-i18n="challenge.title">🏆 打卡升級挑戰賽</span></div>
       <div class="chal-wrap" id="challengeBox"></div>
     </div>
@@ -1300,6 +1302,20 @@
       <button class="btn btn-primary" id="installBtn" style="display:none; margin-top:12px" onclick="installApp()" data-i18n="btn.install">加到主畫面 / 安裝 App</button>
     </div>
 
+    <!-- 挑戰賽設定 -->
+    <div class="card" data-tab="settings">
+      <div class="section-title" data-i18n="sec.challenge">🏆 挑戰賽</div>
+      <div class="settings-row">
+        <span data-i18n="challenge.switchLabel">開啟挑戰賽</span>
+        <div class="switch" id="challengeSwitch" onclick="toggleChallengeOn()"></div>
+      </div>
+      <div class="settings-row" id="challengeNameRow">
+        <span data-i18n="challenge.nameLabel">比賽名稱</span>
+        <input type="text" id="challengeNameInput" maxlength="30" onchange="setChallengeName(this.value)" data-i18n-ph="challenge.namePh">
+      </div>
+      <div class="settings-note" data-i18n="challenge.switchNote">關閉後今日頁不顯示挑戰賽；比賽名稱只影響進行中的挑戰。</div>
+    </div>
+
     <!-- 分享設定 -->
     <div class="card" data-tab="settings">
       <div class="section-title" data-i18n="sec.share">分享</div>
@@ -1352,7 +1368,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.40</div>
+    <div class="app-version" id="appVersion">v2.41</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->

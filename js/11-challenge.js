@@ -22,8 +22,52 @@ const CHALLENGE_SEASON_POOL = ['streak7', 'all4', 'diary5'];
 const CHALLENGE_SEASON_DAYS = 7;
 
 function challengeDef(key){ return CHALLENGE_MAP[key] || null; }
+// 自訂比賽名：有存就用，沒存才退回內建名稱
+function challengeDisplayName(def){
+  const a = challengeActive();
+  const custom = (a && a.defKey === def.key && String(a.name || '').trim()) ? String(a.name).trim() : '';
+  return custom || challengeName(def);
+}
 function challengeName(def){ return t('challenge.' + def.key + '.name'); }
 function challengeDesc(def){ return t('challenge.' + def.key + '.desc'); }
+
+// ---- 設定：挑戰賽開關 + 自訂比賽名（存 profile，不新增 DATA_KEYS）----
+function challengeEnabled(){
+  const p = (typeof getProfile === 'function') ? getProfile() : {};
+  return p.challengeOn !== false;
+}
+function toggleChallengeOn(){
+  const p = (typeof getProfile === 'function') ? getProfile() : {};
+  p.challengeOn = !challengeEnabled();
+  db.set('profile', p);
+  renderChallengeSwitch();
+  try { renderChallenge(); } catch(e){}
+}
+function renderChallengeSwitch(){
+  const el = document.getElementById('challengeSwitch');
+  if(el) el.classList.toggle('on', challengeEnabled());
+  const card = document.getElementById('challengeCard');
+  if(card) card.style.display = challengeEnabled() ? '' : 'none';
+  const nameRow = document.getElementById('challengeNameRow');
+  if(nameRow) nameRow.style.display = challengeEnabled() ? '' : 'none';
+  const nameInput = document.getElementById('challengeNameInput');
+  if(nameInput){
+    const a = challengeActive();
+    nameInput.value = (a && a.name) ? a.name : '';
+    nameInput.disabled = !challengeEnabled() || !a;
+    nameInput.placeholder = a ? t('challenge.namePh') : t('challenge.namePhNoActive');
+  }
+}
+// 設定頁改比賽名：寫入當前進行中的挑戰
+function setChallengeName(v){
+  const a = challengeActive();
+  if(!a) { renderChallengeSwitch(); return; }
+  const st = challengeStore();
+  st.active.name = String(v || '').trim().slice(0, 30);
+  saveChallengeStore(st);
+  try { renderChallenge(); } catch(e){}
+  try { log(t('challenge.nameSaved')); } catch(e){}
+}
 
 // ---- 期間工具（日期一律 YYYY-MM-DD）----
 function challengeAddDays(dateStr, n){
@@ -170,7 +214,7 @@ function challengeInviteFromInput(){
   if(!parsed){ log(t('challenge.inviteInvalid')); return; }
   if(!challengeJoinInvite(parsed)){ log(t('challenge.inviteBusy')); return; }
   log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }));
-  try { renderChallenge(); renderHeaderLevel(); } catch(e){}
+  try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
 }
 // ---- 邀請連結（方案 2：URL 帶 ?ch= 參數 → 點開即加入）----
 // 用「當前頁面網址」為基底（本機預覽／正式站／自架都能用）；
@@ -248,7 +292,7 @@ function challengeSettle(){
   const rewardXP = pr.done ? (def.xp || 0) : 0;
   st.active = null;
   st.history.unshift({
-    defKey: a.defKey, startDate: a.startDate, endDate: a.endDate || today(),
+    defKey: a.defKey, name: a.name || '', startDate: a.startDate, endDate: a.endDate || today(),
     result: pr.done ? 'done' : 'failed', rewardXP,
     finishedAt: today(),
   });
@@ -281,6 +325,7 @@ function challengeJoinSeason(){
 function renderChallenge(){
   const el = document.getElementById('challengeBox');
   if(!el) return;
+  if(!challengeEnabled()){ el.innerHTML = ''; return; }
   const st = challengeStore();
   const a = st.active;
   let html = '';
@@ -293,7 +338,7 @@ function renderChallenge(){
       const left = a.endDate ? Math.max(0, challengeDaysBetween(today(), a.endDate)) : '∞';
       html += `<div class="chal-card chal-active">
         <div class="chal-top"><span class="chal-ico">${def.ico}</span>
-          <span class="chal-name">${escapeHtml(challengeName(def))}</span>
+          <span class="chal-name">${escapeHtml(challengeDisplayName(def))}</span>
           <span class="chal-days">${t('challenge.daysLeft', { n:left })}</span></div>
         <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
         <div class="chal-bar"><i style="width:${pct}%"></i></div>
@@ -343,7 +388,8 @@ function renderChallenge(){
       const d = challengeDef(h.defKey);
       if(!d) return '';
       const mark = h.result === 'done' ? '✅' : '⌛';
-      return `<div class="chal-hist-item">${mark} ${escapeHtml(challengeName(d))} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}</div>`;
+      const label = String(h.name || '').trim() || challengeName(d);
+      return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}</div>`;
     }).join('') + '</div>';
   }
   // 邀請碼輸入區（零後端：輸入對方分享的邀請碼 → 同一期間同場挑戰）
@@ -359,17 +405,17 @@ function renderChallenge(){
 // 行內 onclick 用（全域）
 function startChallenge(key){
   if(!challengeStart(key)){ log(t('challenge.busy')); return; }
-  try { renderChallenge(); renderHeaderLevel(); } catch(e){}
+  try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
   log(t('challenge.started'));
 }
 function joinSeasonChallenge(){
   if(!challengeJoinSeason()){ log(t('challenge.busy')); return; }
-  try { renderChallenge(); renderHeaderLevel(); } catch(e){}
+  try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
   log(t('challenge.started'));
 }
 function abortChallenge(){
   challengeAbort();
-  try { renderChallenge(); } catch(e){}
+  try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
   log(t('challenge.aborted'));
 }
 // 邀請好友：優先原生分享（方案 4：手機 LINE/WhatsApp 點連結即加入）；
@@ -414,7 +460,7 @@ function challengeShareImage(){
   g.fillText(t('challenge.inviteKicker'), innerX, y);
   y += 70;
   g.fillStyle = fg; g.font = `800 56px ${family}`;
-  g.fillText(`${def.ico} ${challengeName(def)}`, innerX, y);
+  g.fillText(`${def.ico} ${challengeDisplayName(def)}`, innerX, y);
   y += 64;
   g.fillStyle = muted; g.font = `400 30px ${family}`;
   wrapText(g, challengeDesc(def), innerX, y, innerW, 42, 2, false);
@@ -466,5 +512,5 @@ function challengeOnDataChange(){
     try { if(res.badge) showBadgeToast([res.badge]); } catch(e){}
     try { log(t('challenge.done', { xp:res.rewardXP || 0 })); } catch(e){}
   }
-  try { renderChallenge(); } catch(e){}
+  try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
 }
