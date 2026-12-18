@@ -269,6 +269,7 @@ db.on('checkins', () => {
   safeRender('review', renderReview, 'reviewBox');
   safeRender('pillarGoals', renderPillarGoals);
   safeRender('calendar', renderCalendar);
+  safeRender('challenge', challengeOnDataChange);
 });
 db.on('assessments', () => {
   safeRender('trend', renderTrend);
@@ -278,6 +279,7 @@ db.on('assessments', () => {
   safeRender('weekly', renderWeekly, 'weeklyBox');
   safeRender('quadHighlight', renderQuadHighlight);
   safeRender('rings', renderBalanceRings);
+  safeRender('challenge', challengeOnDataChange);
 
   // V3-C：評分保存後，若子維度跨過門檻 → 彈成就時刻
   // 只在 saveScores 觸發（renderQuadHighlight 會非常多次更新，不能在這里彈）
@@ -382,6 +384,9 @@ function reloadAppState(){
   safeRender('calendar', renderCalendar);
   safeRender('rings', renderBalanceRings);
   safeRender('focusTimer', renderFocusTimer);
+  // V3.2：打卡升級挑戰賽
+  safeRender('challenge', renderChallenge);
+  challengeOnDataChange();
 }
 // 明確啟動遷移：首次開啟／舊版資料升級，完成後才建圖表
 Object.assign(I18N['zh-Hant'], ZH);

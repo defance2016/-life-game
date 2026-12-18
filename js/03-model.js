@@ -3,7 +3,7 @@
  * 拆分前位置：life-game.html 第 1968-2281 行。 */
 const db = {
   // 可存入 localStorage 的資料 key（版本號另存，不重複寫兩份）
-  DATA_KEYS: ['vision','assessments','checkins','goals','subGoals','issues','reminder','habits','profile','guideDismissed','badges','customStrategies'],
+  DATA_KEYS: ['vision','assessments','checkins','goals','subGoals','issues','reminder','habits','profile','guideDismissed','badges','customStrategies','challenges'],
   // ---- 低階存取（一律加上命名空間前綴）----
   rawGet(key){ return localStorage.getItem(nsKey(key)); },
   rawSet(key, str){ localStorage.setItem(nsKey(key), str); },
@@ -191,7 +191,7 @@ if(all.length - runStart > 20) all.splice(runStart, all.length - runStart - 20);
   // 備份：整包資料匯出 / 匯入（匯出含版本號；匯入先遷移再寫入）
   exportAll(){
     const out = {};
-    const def = { assessments:[], checkins:[], goals:{}, subGoals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'', habits:[], profile:{}, guideDismissed:false, badges:{}, customStrategies:[] };
+    const def = { assessments:[], checkins:[], goals:{}, subGoals:{}, issues:[], reminder:{ on:false, time:'21:00' }, vision:'', habits:[], profile:{}, guideDismissed:false, badges:{}, customStrategies:[], challenges:null };
     this.DATA_KEYS.forEach(k => { out[k] = this.get(k, def[k]); });
     out[SCHEMA_KEY] = Number(this.get(SCHEMA_KEY, SCHEMA_VERSION)) || SCHEMA_VERSION;
     return out;

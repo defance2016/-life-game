@@ -445,6 +445,31 @@
   .timer-actions { display:flex; gap:10px; }
   .timer-actions .btn { margin-top:0; }
 
+  /* ===== V3.2：打卡升級挑戰賽 ===== */
+  .chal-wrap { display:flex; flex-direction:column; gap:10px; }
+  .chal-card { border:1px solid #e5e7eb; border-radius:12px; padding:12px 14px; background:#f8fafc; }
+  .chal-active { border-color:#0f766e; background:#f0fdfa; }
+  .chal-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .chal-ico { font-size:18px; }
+  .chal-name { font-size:14px; font-weight:700; color:#111827; }
+  .chal-days { font-size:11px; color:#0f766e; margin-left:auto; font-weight:600; }
+  .chal-tag { font-size:10px; background:#e0f2fe; color:#0369a1; padding:1px 6px; border-radius:8px; }
+  .chal-desc, .chal-item-desc { font-size:12px; color:#6b7280; line-height:1.5; margin-top:4px; }
+  .chal-bar { height:8px; border-radius:4px; background:#e5e7eb; overflow:hidden; margin:10px 0 6px; }
+  .chal-bar > i { display:block; height:100%; background:#0f766e; border-radius:4px; transition:width .4s ease; }
+  .chal-prog { font-size:12px; color:#374151; font-weight:600; }
+  .chal-actions { margin-top:10px; }
+  .chal-actions .btn { margin-top:0; }
+  .chal-sub { font-size:12px; color:#9ca3af; font-weight:700; margin-top:10px; }
+  .chal-list { display:flex; flex-direction:column; gap:8px; }
+  .chal-item { display:flex; align-items:center; gap:10px; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; }
+  .chal-item-main { flex:1; min-width:0; }
+  .chal-item-main .chal-name { font-size:13px; }
+  .chal-btn { width:auto; margin-top:0; padding:6px 12px; font-size:12px; white-space:nowrap; }
+  .chal-done { font-size:12px; color:#0f766e; font-weight:600; }
+  .chal-hist { display:flex; flex-direction:column; gap:4px; }
+  .chal-hist-item { font-size:12px; color:#6b7280; }
+
   /* ===== 問題追蹤 ===== */
   .issue-add { display:flex; gap:8px; margin-bottom:12px; }
   .issue-add input { flex:1; }
@@ -1023,6 +1048,12 @@
       <div id="timerBox"></div>
     </div>
 
+    <!-- 打卡升級挑戰賽（V3.2） -->
+    <div class="card" data-tab="today">
+      <div class="section-title"><span data-i18n="challenge.title">🏆 打卡升級挑戰賽</span></div>
+      <div class="chal-wrap" id="challengeBox"></div>
+    </div>
+
     <!-- 願景 -->
     <div class="card" data-tab="today">
       <div class="vision">
@@ -1317,7 +1348,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.37</div>
+    <div class="app-version" id="appVersion">v2.38</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
@@ -1386,6 +1417,7 @@
 <script src="js/09d-issues.js" defer></script>
 <script src="js/09e-profile.js" defer></script>
 <script src="js/09f-detail.js" defer></script>
+<script src="js/11-challenge.js" defer></script>
 <script src="js/10-app.js" defer></script>
 </body>
 </html>

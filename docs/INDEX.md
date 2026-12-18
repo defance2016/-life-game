@@ -128,4 +128,8 @@
 ### `10-app.js`
 - fn：`toggleSec` `tabFromLocation` `activateCardTab` `switchTab` `initTabs` `guideDismissed` `renderGuide` `dismissGuide` `focusVision` `gotoSec` `log` `setupPWA` `showUpdateToast` `installApp` `feedbackEnvText` `renderFeedback` `copyFeedbackEnv` `reportIssue` `reportEmail` `chartReady` `showChartUnavailable` `hideChartUnavailable` `a11yDecorate` `initA11y` `syncA11yState` `reloadAppState`
 - var：`TAB_KEY` `TAB_TARGETS` `TAB_LABELS` `tabPushed` `PWA_ICON` `deferredInstall` `FEEDBACK_REPO` `FEEDBACK_EMAIL` `_a11yPending` `_saveScores`
+
+### `11-challenge.js`
+- fn：`challengeDef` `challengeName` `challengeDesc` `challengeAddDays` `dateStrOf` `challengeDaysBetween` `challengeStore` `saveChallengeStore` `challengeDatesInRange` `challengeXpInRange` `challengeProgress` `challengeLevelBaseline` `challengeActive` `challengeDoneInPeriod` `challengeStart` `challengeAbort` `challengeSettle` `challengeSeason` `yoDaysSince1970` `challengeJoinSeason` `renderChallenge` `startChallenge` `joinSeasonChallenge` `abortChallenge` `challengeOnDataChange`
+- var：`CHALLENGE_DEFS` `CHALLENGE_MAP` `CHALLENGE_SEASON_POOL` `CHALLENGE_SEASON_DAYS`
 <!-- END AUTO-GEN -->

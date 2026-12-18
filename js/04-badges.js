@@ -82,6 +82,12 @@ const BADGE_DEFS = [
   { code:'mission',   ico:'🧭', tier:'copper',  type:'hasMission',  target:1 },
   { code:'issue',     ico:'❓', tier:'copper',  type:'issues',      target:1 },
   { code:'combo10',   ico:'🔗', tier:'silver',  type:'comboDays',   target:10 },
+  // J · 挑戰賽（由 challenges 模組直接解鎖，不走 evaluateBadges 條件判定）
+  { code:'ch_streak7', ico:'🔥', tier:'silver',  type:'challenge' },
+  { code:'ch_all4',    ico:'🌈', tier:'silver',  type:'challenge' },
+  { code:'ch_diary5',  ico:'✍', tier:'copper',  type:'challenge' },
+  { code:'ch_xp100',   ico:'⚡', tier:'copper',  type:'challenge' },
+  { code:'ch_levelup', ico:'🚀', tier:'gold',    type:'challenge' },
 ];
 // 徽章顯示名與描述：全部由 code 查字典，保留 name / desc 的 getter 給既有呼叫點使用
 BADGE_DEFS.forEach(b => {
@@ -101,6 +107,7 @@ const BADGE_GROUPS = [
   { key:'action' },
   { key:'event' },
   { key:'learn' },
+  { key:'challenge' },
   { key:'egg' },
 ];
 BADGE_GROUPS.forEach(g => Object.defineProperty(g, 'title', { get(){ return t('bgroup.' + g.key); } }));
@@ -111,6 +118,7 @@ function badgeGroupOf(def){
   if(['subActionCount','entryDays'].includes(def.type)) return 'action';
   if(['singleDayQuads','scoreBalance','scoreJump','scoreComeback','luckySeven','fullWeek'].includes(def.type)) return 'event';
   if(['experiments','habitFromExp','issues','comboDays'].includes(def.type)) return 'learn';
+  if(def.type === 'challenge') return 'challenge';
   return 'egg';
 }
 function badgeDef(code){ return BADGE_DEFS.find(b => b.code === code); }
@@ -326,7 +334,10 @@ function computeProgress(data){
 
   const baseXp = st.valid.reduce((a, c) => a + quadsOfCheckin(c).length, 0);
   const comboXp = st.valid.reduce((a, c) => a + synergiesOf(c).reduce((x, sy) => x + sy.xp, 0), 0);
-  const totalXP = baseXp + comboXp;
+  // 挑戰賽獎勵 XP：存在 challenges.rewardXP，與打卡 XP 分開累計但計入等級
+  const chal = data.challenges;
+  const challengeXp = (chal && typeof chal.rewardXP === 'number') ? chal.rewardXP : 0;
+  const totalXP = baseXp + comboXp + challengeXp;
 
   let level = LEVELS[0], next = null;
   for(let i = 0; i < LEVELS.length; i++){
@@ -343,7 +354,7 @@ function computeProgress(data){
   const badges = (data.badges && typeof data.badges === 'object') ? data.badges : {};
   const unlockedCount = BADGE_DEFS.filter(d => badges[d.code]).length;
   return {
-    totalXP, baseXp, comboXp, level, next, levelProgress, quadLevels, stats: st,
+    totalXP, baseXp, comboXp, challengeXp, level, next, levelProgress, quadLevels, stats: st,
     unlockedCount, totalCount: BADGE_DEFS.length, badges,
   };
 }

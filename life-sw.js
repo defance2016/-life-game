@@ -1,7 +1,7 @@
 // 生命遊戲框架 v2 — Service Worker（離線快取）
 // 注意：CACHE 名稱需與 v1（life-game-v1）不同，否則同源下兩個版本會互相覆蓋快取。
 // 只快取同源頁面；Chart.js CDN 用 cache-first 暫存。
-const CACHE = 'life-game-v2.37';
+const CACHE = 'life-game-v2.38';
 const CORE = [
   './life-game.html',
   './',
@@ -36,6 +36,7 @@ const CORE = [
   './js/09d-issues.js',
   './js/09e-profile.js',
   './js/09f-detail.js',
+  './js/11-challenge.js',
   './js/10-app.js',
 ];
 
