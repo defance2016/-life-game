@@ -181,10 +181,10 @@ function challengeStart(key){
   return true;
 }
 
-// ---- 邀請碼（零後端：把挑戰 key、期間、邀請人與比賽名編進短碼）----
-// 格式：CH2-<defKey>-<yyyymmdd start>-<yyyymmdd end>-<b64 invitedBy>.<b64 比賽名>
-// 第 5 段用「.」分隔兩個 base64：base64 本身可能含 + / =，但不會含「.」，
-// 所以不用額外跳脫就能拆；舊的 CH1 仍可解析（沒有比賽名）。
+// ---- 邀請碼（零後端：把挑戰 key、期間、邀請人、比賽名與邀請人進度編進短碼）----
+// 格式：CH3-<defKey>-<yyyymmdd start>-<yyyymmdd end>-<b64 invitedBy>.<b64 比賽名>.<cur>/<goal>
+// 第 5 段用「.」分隔三段：base64 本身可能含 + / =，但不會含「.」，所以不用額外跳脫。
+// 舊的 CH1 / CH2 仍可解析（沒有比賽名、也沒有進度）。
 function challengeInviteCode(){
   const a = challengeActive();
   if(!a) return '';
@@ -192,8 +192,10 @@ function challengeInviteCode(){
   if(!def) return '';
   const who = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim().slice(0, 20);
   const title = String(a.name || '').trim().slice(0, 30);
+  const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
   const enc = s => (typeof btoa === 'function') ? btoa(encodeURIComponent(s)) : '';
-  return `CH2-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}`;
+  const prog = `${Math.round(pr.cur)}/${Math.round(pr.goal)}`;
+  return `CH3-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}.${prog}`;
 }
 function challengeParseInvite(code){
   const raw = String(code || '').trim();
@@ -201,7 +203,7 @@ function challengeParseInvite(code){
   const parts = raw.split('-');
   if(parts.length < 4) return null;
   const ver = parts[0];
-  if(ver !== 'CH1' && ver !== 'CH2') return null;
+  if(ver !== 'CH1' && ver !== 'CH2' && ver !== 'CH3') return null;
   const def = challengeDef(parts[1]);
   if(!def) return null;
   const fmt = s => (s && /^\d{8}$/.test(s)) ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : null;
@@ -210,11 +212,14 @@ function challengeParseInvite(code){
     try { return decodeURIComponent(atob(b64)); } catch(e){ return ''; }
   };
   const tail = parts.slice(4).join('-');
-  // CH2： invitedBy.name；舊 CH1 整段都是 invitedBy（沒有比賽名）
-  const dot = (ver === 'CH2') ? tail.indexOf('.') : -1;
-  const nameB64 = (dot >= 0) ? tail.slice(0, dot) : tail;
-  const titleB64 = (dot >= 0) ? tail.slice(dot + 1) : '';
-  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:dec(nameB64), name:dec(titleB64) };
+  // CH2： invitedBy.name；CH3： invitedBy.name.progress；舊 CH1 整段都是 invitedBy
+  const segs = (ver === 'CH1') ? [tail] : tail.split('.');
+  let progress = null;
+  if(ver === 'CH3' && segs.length >= 3){
+    const m = /^(\d+)\/(\d+)$/.exec(segs[2]);
+    if(m) progress = { cur: Number(m[1]), goal: Number(m[2]) };
+  }
+  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:dec(segs[0] || ''), name:dec(segs[1] || ''), progress, version:ver };
 }
 function challengeInviteFromInput(){
   const el = document.getElementById('challengeInviteInput');
@@ -277,6 +282,15 @@ function challengeJoinInvite(parsed){
   };
   st.baseline = st.baseline || {};
   st.baseline[parsed.defKey] = { xp: challengeXpInRange(db.exportAll(), '0000-01-01', start), level: prog.level.lv };
+  // 同場好友進度：零後端只能靠分享時把對方當下的進度帶過來
+  // 同一人重覆加入（例如再收一次新連結）就更新他的數字，不重覆列
+  if(parsed.invitedBy && parsed.progress && typeof parsed.progress.cur === 'number'){
+    const peers = Array.isArray(st.peers) ? st.peers : [];
+    const row = { name: parsed.invitedBy, cur: parsed.progress.cur, goal: parsed.progress.goal, at: today() };
+    const i = peers.findIndex(p => p && p.name === row.name);
+    if(i >= 0) peers[i] = row; else peers.push(row);
+    st.peers = peers.slice(-12);
+  }
   saveChallengeStore(st);
   return true;
 }
@@ -310,7 +324,30 @@ function challengeSettle(){
   if(rewardXP) st.rewardXP = (st.rewardXP || 0) + rewardXP;
   saveChallengeStore(st);
   if(pr.done && def.badge) db.unlockBadge(def.badge);
-  return { finished:true, done:pr.done, rewardXP, badge: pr.done ? def.badge : null };
+  return { finished:true, done:pr.done, rewardXP, badge: pr.done ? def.badge : null, defKey:a.defKey, name:a.name || '', startDate:a.startDate, endDate:a.endDate || today() };
+}
+
+// ---- 賽季連續達成：看 history 裡「賽季 pool」的完成記錄，從本週往前每週都要有 done ----
+// 斷一週就歸零（選跟常駐賽季同一 pool 的 key，不限當週主題，避免玩家換主題就打斷）
+function challengeSeasonStreak(){
+  const st = challengeStore();
+  if(!Array.isArray(st.history) || !st.history.length) return 0;
+  const pool = new Set(CHALLENGE_SEASON_POOL);
+  let n = 0;
+  // 從本週往回數；本週沒完成不算斷（可能還在進行中），從上週開始看
+  const weekStart = d => challengeAddDays(d, -((new Date(d + 'T00:00:00').getDay() + 6) % 7));
+  let cursor = challengeAddDays(weekStart(today()), -7);
+  while(n < 52){
+    const start = cursor, end = challengeAddDays(cursor, 6);
+    const done = st.history.some(h => h && h.result === 'done' && pool.has(h.defKey) && h.finishedAt >= start && h.finishedAt <= end);
+    if(!done) break;
+    n++;
+    cursor = challengeAddDays(cursor, -7);
+  }
+  // 本週已完成也計入
+  const curStart = weekStart(today()), curEnd = challengeAddDays(curStart, 6);
+  if(st.history.some(h => h && h.result === 'done' && pool.has(h.defKey) && h.finishedAt >= curStart && h.finishedAt <= curEnd)) n++;
+  return n;
 }
 
 // ---- 常駐賽季：以週序輪替主題 ----
@@ -346,10 +383,12 @@ function renderChallenge(){
       const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
       const pct = Math.min(100, Math.round(pr.cur / Math.max(1, pr.goal) * 100));
       const left = a.endDate ? Math.max(0, challengeDaysBetween(today(), a.endDate)) : '∞';
-      html += `<div class="chal-card chal-active">
+      const lastChance = a.endDate && left <= 1 && !pr.done;
+      const leftLabel = a.endDate ? (lastChance ? t('challenge.lastChance') : t('challenge.daysLeft', { n:left })) : t('challenge.daysInfinite');
+      html += `<div class="chal-card chal-active${lastChance ? ' chal-urgent' : ''}">
         <div class="chal-top"><span class="chal-ico">${def.ico}</span>
           <span class="chal-name">${escapeHtml(challengeDisplayName(def))}</span>
-          <span class="chal-days">${t('challenge.daysLeft', { n:left })}</span></div>
+          <span class="chal-days">${lastChance ? '⏰ ' : ''}${leftLabel}</span></div>
         <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
         <div class="chal-bar"><i style="width:${pct}%"></i></div>
         <div class="chal-prog">${t('challenge.progress', { cur:pr.cur, goal:pr.goal })} · ${t('challenge.reward', { xp:def.xp || 0 })}</div>
@@ -393,6 +432,33 @@ function renderChallenge(){
       </div>`;
     }).join('')}</div>`;
   }
+  // ---- 同場好友進度：零後端，數字來自加入時分享連結裡帶的當下進度（本月/本週更新需要對方再分享）----
+  // 以「同場好友的進度」呈現，不算真排行榜；自己那筆從底下 anchor 那行讀
+  const peers = (Array.isArray(st.peers) ? st.peers : []).filter(p => p && p.name);
+  if(a && (a.invitedBy || peers.length)){
+    const selfName = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim() || t('challenge.you');
+    const rows = [];
+    if(a.invitedBy) rows.push({ name: a.invitedBy, cur: null, goal: null, self: false, host: true });
+    peers.forEach(p => { if(p.name !== selfName) rows.push({ name: p.name, cur: p.cur, goal: p.goal, self: false }); });
+    // def 只在上面 if(a) 區塊內宣告，這裡要重新取（否則 ReferenceError 會讓整個 renderChallenge 失敗）
+    const aDef = challengeDef(a.defKey);
+    const me = aDef ? challengeProgress(aDef, a.startDate, a.endDate || today(), db.exportAll()) : { cur: 0, goal: 1 };
+    rows.push({ name: selfName, cur: me.cur, goal: me.goal, self: true });
+    html += `<div class="chal-card chal-peers">
+      <div class="chal-peers-title">👥 ${t('challenge.peersTitle')}</div>
+      ${rows.map(r => {
+        const goal = Math.max(1, Number(r.goal) || Math.max(1, me.goal));
+        const cur = (r.cur === null || r.cur === undefined) ? 0 : r.cur;
+        const w = Math.min(100, Math.round(cur / goal * 100));
+        return `<div class="chal-peer ${r.self ? 'chal-peer-self' : ''}">
+          <span class="chal-peer-name">${r.self ? '🫵 ' : ''}${escapeHtml(r.name)}${r.host ? ' ' + t('challenge.hostTag') : ''}</span>
+          <span class="chal-peer-num">${r.cur === null ? t('challenge.peerUnknown') : t('challenge.peerProg', { cur: cur, goal: goal })}</span>
+          <div class="chal-peer-bar"><i style="width:${r.cur === null ? 0 : w}%"></i></div>
+        </div>`;
+      }).join('')}
+      <div class="chal-peer-note">${t('challenge.peerNote')}</div>
+    </div>`;
+  }
   // 最近的歷史
   if(st.history.length){
     html += `<div class="chal-sub">${t('challenge.history')}</div><div class="chal-hist">` + st.history.slice(0, 5).map(h => {
@@ -402,6 +468,11 @@ function renderChallenge(){
       const label = String(h.name || '').trim() || challengeName(d);
       return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}</div>`;
     }).join('') + '</div>';
+  }
+  // 賽季連續達成：連續幾週完成賽季挑戰（只算賽季 pool 裡的 key，重設在斷檔那週）
+  const seasonStreak = challengeSeasonStreak();
+  if(seasonStreak > 0){
+    html += `<div class="chal-streak">🔥 ${t('challenge.seasonStreak', { n: seasonStreak })}</div>`;
   }
   // 邀請碼輸入區（零後端：輸入對方分享的邀請碼 → 同一期間同場挑戰）
   if(!a){
@@ -682,8 +753,123 @@ function challengeOnDataChange(){
   if(res.finished && res.done){
     try { renderBadges(); } catch(e){}
     try { renderHeaderLevel(); } catch(e){}
-    try { if(res.badge) showBadgeToast([res.badge]); } catch(e){}
     try { log(t('challenge.done', { xp:res.rewardXP || 0 })); } catch(e){}
+    // 達標先彈慶祝時刻（主主角）；徽章 toast 等關掉慶祝再彈，不然兩層遮罩疊在一起
+    showChallengeDoneMoment(res);
   }
   try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
+  try { checkChallengeLastDayNotify(); } catch(e){}
+}
+// 達標慶祝時刻：全屏彈層（沿用 moment 的視覺語言）＋「分享這份成就」
+let challengeDonePending = null;
+function showChallengeDoneMoment(res){
+  challengeDonePending = res;
+  const def = challengeDef(res.defKey);
+  if(!def){ if(res.badge) showBadgeToast([res.badge]); return; }
+  let mask = document.getElementById('chalDoneMask');
+  if(!mask){
+    mask = document.createElement('div');
+    mask.id = 'chalDoneMask';
+    mask.className = 'modal-mask moment-mask';
+    mask.style.zIndex = 122;
+    mask.onclick = (e) => { if(e.target === mask) closeChallengeDoneMoment(); };
+    document.body.appendChild(mask);
+  }
+  mask.innerHTML = `<div class="modal moment-modal chal-done-modal">
+    <div class="moment-body">
+      <div class="moment-kicker">${t('challenge.doneKicker')}</div>
+      <div class="moment-ico">${def.ico}</div>
+      <div class="moment-name">${escapeHtml(String(res.name || '').trim() || challengeName(def))}</div>
+      <div class="chal-done-xp">+${res.rewardXP || 0} XP</div>
+      <div class="moment-desc">${escapeHtml(challengeDesc(def))}</div>
+      <button class="btn btn-primary" onclick="shareChallengeDoneImage()">${t('challenge.shareDone')}</button>
+      <button class="btn btn-secondary" onclick="closeChallengeDoneMoment()">${t('moment.continue')}</button>
+    </div>
+  </div>`;
+  mask.classList.add('open');
+}
+function closeChallengeDoneMoment(keepPending){
+  const mask = document.getElementById('chalDoneMask');
+  if(mask) mask.classList.remove('open');
+  const res = challengeDonePending;
+  // 「分享這份成就」要保留 res 去畫圖，所以一般關閉才清 pending 與彈徽章
+  if(keepPending) return;
+  challengeDonePending = null;
+  // 慶祝關掉後才彈徽章，避免兩層遮罩疊一起
+  if(res && res.badge){
+    try { showBadgeToast([res.badge]); } catch(e){}
+  }
+}
+// 達標分享圖：用完成那一刻的 res（姓名、期間、獎勵）畫，欄位跟 history 同名
+function shareChallengeDoneImage(){
+  // 先關慶祝彈層（兩層 modal 會疊），但保留 pending 讓這次畫圖用
+  closeChallengeDoneMoment(true);
+  const res = challengeDonePending;
+  const st = challengeStore();
+  const last = (st.history && st.history[0]) || {};
+  const row = res || last;
+  const def = challengeDef(row.defKey);
+  if(!def) return;
+  const title = String(row.name || '').trim() || challengeName(def);
+  const W = 1080, H = 820;
+  const dark = isDark();
+  const { bg, cardBg, fg, muted, accent, divider } = sharePalette(dark);
+  const family = '"Segoe UI", "Noto Sans TC", sans-serif';
+  const pad = 64, innerX = pad + 56, innerW = W - innerX * 2, innerRight = W - innerX;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
+  g.textAlign = 'left';
+  let y = pad + 86;
+  g.fillStyle = accent; g.font = `700 28px ${family}`;
+  g.fillText(t('challenge.doneKicker'), innerX, y);
+  y += 80;
+  g.fillStyle = fg; g.font = `800 64px ${family}`;
+  g.fillText(`${def.ico} ${title}`, innerX, y);
+  y += 74;
+  g.fillStyle = muted; g.font = `500 30px ${family}`;
+  g.fillText(t('challenge.invitePeriod', { from: row.startDate || '', to: row.endDate || today() }), innerX, y);
+  y += 50;
+  g.fillStyle = accent; g.font = `800 64px ${family}`;
+  g.fillText(t('challenge.doneReward', { xp: row.rewardXP || 0 }), innerX, y + 40);
+  y += 100;
+  g.strokeStyle = divider; g.lineWidth = 2; g.beginPath(); g.moveTo(innerX, y); g.lineTo(innerRight, y); g.stroke();
+  y += 70;
+  g.fillStyle = muted; g.font = `400 28px ${family}`;
+  wrapText(g, challengeDesc(def), innerX, y, innerW, 40, 2, false);
+  y += 80;
+  g.fillStyle = muted; g.font = `500 26px ${family}`;
+  g.fillText(t('challenge.doneSign', { date: row.finishedAt || today() }), innerX, y);
+  // 角落 QR：掃了直接打開 app（沒帶 ?ch=，因為挑戰已結束）
+  if(typeof window.qrDraw === 'function'){
+    const qrSize = 150, qrX = innerRight - qrSize, qrY = H - pad - 48 - qrSize;
+    if(qrDraw(g, SHARE_SITE_URL, qrX, qrY, qrSize, fg, cardBg)){
+      g.fillStyle = muted; g.font = `600 22px ${family}`;
+      g.textAlign = 'right'; g.textBaseline = 'bottom';
+      g.fillText(t('challenge.inviteScan'), innerRight, qrY - 10);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    }
+  }
+  showSharePreview(c.toDataURL('image/png'));
+}
+// 最後一天提醒：每次打卡資料變動（含開頁）檢查一次，一天最多提醒一次；
+// 沒開通知權限時不動 Notification，只看今日頁的紅色標籤
+function checkChallengeLastDayNotify(){
+  const a = challengeActive();
+  if(!a || !a.endDate) return;
+  const def = challengeDef(a.defKey);
+  if(!def) return;
+  const left = challengeDaysBetween(today(), a.endDate);
+  if(left > 1) return;
+  const pr = challengeProgress(def, a.startDate, a.endDate, db.exportAll());
+  if(pr.done) return;
+  const flag = 'chalLastDayNotified:' + a.startDate + ':' + a.endDate;
+  if(db.rawGet(flag) === today()) return;
+  db.rawSet(flag, today());
+  const msg = t('challenge.lastDayBody', { name: challengeDisplayName(def), cur: pr.cur, goal: pr.goal });
+  if('Notification' in window && Notification.permission === 'granted'){
+    try { new Notification(t('challenge.lastDayTitle'), { body: msg, icon: PWA_ICON }); } catch(e){}
+  }
+  try { log(msg); } catch(e){}
 }

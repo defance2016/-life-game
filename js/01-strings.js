@@ -564,6 +564,21 @@ const ZH = {
         'challenge.trailTitle': '每日打卡軌跡',
         'challenge.trailNote': '有打卡的天會亮起，今天加了外框。',
         'challenge.trailNoteStep': '天數較長，每 {n} 天縮成一格。',
+        // 慶祝時刻 / 最後一天 / 同場好友進度 / 賽季連續
+        'challenge.doneKicker': '🏆 挑戰達成',
+        'challenge.doneReward': '+{xp} XP',
+        'challenge.doneSign': '完成於 {date} · 人生升級手冊',
+        'challenge.shareDone': '📸 分享這份成就',
+        'challenge.lastChance': '最後一天！',
+        'challenge.lastDayTitle': '人生升級手冊 · 挑戰最後一天',
+        'challenge.lastDayBody': '⏰「{name}」剩最後一天！目前 {cur}/{goal}',
+        'challenge.peersTitle': '同場好友進度',
+        'challenge.peerProg': '{cur}/{goal}',
+        'challenge.peerUnknown': '等你分享',
+        'challenge.peerNote': '好友的數字來自他們分享連結時的進度，對方再分享一次就會更新。',
+        'challenge.hostTag': '（主辦）',
+        'challenge.you': '你',
+        'challenge.seasonStreak': '連續 {n} 週達成賽季挑戰',
 };
 
 const EN = {
@@ -1062,6 +1077,21 @@ const EN = {
         'challenge.trailTitle': 'Daily check-in trail',
         'challenge.trailNote': 'Lit boxes are days you checked in; today has an outline.',
         'challenge.trailNoteStep': 'Long span — one box per {n} days.',
+        // Celebration / last day / same-challenge peers / season streak
+        'challenge.doneKicker': '🏆 Challenge complete',
+        'challenge.doneReward': '+{xp} XP',
+        'challenge.doneSign': 'Completed {date} · Life Upgrade Handbook',
+        'challenge.shareDone': '📸 Share this win',
+        'challenge.lastChance': 'Last day!',
+        'challenge.lastDayTitle': 'Life Upgrade Handbook · Challenge ends tomorrow',
+        'challenge.lastDayBody': '⏰ “{name}” ends in a day — you’re at {cur}/{goal}',
+        'challenge.peersTitle': 'Peers in this challenge',
+        'challenge.peerProg': '{cur}/{goal}',
+        'challenge.peerUnknown': 'Awaiting share',
+        'challenge.peerNote': 'Peers’ numbers come from the moment they shared the link — they update when they share again.',
+        'challenge.hostTag': '(host)',
+        'challenge.you': 'You',
+        'challenge.seasonStreak': '{n} weeks of season challenges in a row',
 };
 
 Object.assign(I18N['zh-Hant'], ZH);

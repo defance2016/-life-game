@@ -473,6 +473,19 @@
   .chal-done { font-size:12px; color:#0f766e; font-weight:600; }
   .chal-hist { display:flex; flex-direction:column; gap:4px; }
   .chal-hist-item { font-size:12px; color:#6b7280; }
+  .chal-urgent { border-color:#dc2626; background:#fef2f2; }
+  .chal-urgent .chal-days { color:#dc2626; }
+  .chal-streak { font-size:12px; color:#b45309; font-weight:700; margin-top:8px; }
+  .chal-peers { border-style:dashed; }
+  .chal-peers-title { font-size:12px; font-weight:700; color:#374151; margin-bottom:8px; }
+  .chal-peer { display:flex; align-items:center; gap:8px; font-size:12px; padding:3px 0; flex-wrap:wrap; }
+  .chal-peer-name { font-weight:600; color:#111827; }
+  .chal-peer-self .chal-peer-name { color:#0f766e; }
+  .chal-peer-num { margin-left:auto; font-weight:600; color:#374151; }
+  .chal-peer-bar { width:100%; height:6px; border-radius:3px; background:#e5e7eb; overflow:hidden; }
+  .chal-peer-bar > i { display:block; height:100%; background:#0f766e; border-radius:3px; }
+  .chal-peer-note { font-size:11px; color:#9ca3af; margin-top:8px; line-height:1.5; }
+  .chal-done-xp { font-size:22px; font-weight:800; color:#0f766e; margin-top:6px; }
 
   /* ===== 問題追蹤 ===== */
   .issue-add { display:flex; gap:8px; margin-bottom:12px; }
@@ -734,6 +747,22 @@
     .focus-input { background:#1e293b; border-color:#334155; color:#f1f5f9; }
     .score-item.strong { background:#14532d; box-shadow:inset 0 0 0 2px #166534; }
     .score-item.weak { background:#3a2e12; box-shadow:inset 0 0 0 2px #78560f; }
+    .chal-wrap { border-top-color:#334155; }
+    .chal-card { background:#1e293b; border-color:#334155; }
+    .chal-active { background:#0f2e26; border-color:#2dd4bf; }
+    .chal-urgent { background:#3a1d1d; border-color:#dc2626; }
+    .chal-urgent .chal-days { color:#f87171; }
+    .chal-name, .chal-peers-title, .chal-peer-name, .chal-peer-num { color:#f1f5f9; }
+    .chal-peer-self .chal-peer-name { color:#5eead4; }
+    .chal-desc, .chal-item-desc, .chal-prog, .chal-hist-item { color:#94a3b8; }
+    .chal-days { color:#5eead4; }
+    .chal-bar, .chal-peer-bar { background:#334155; }
+    .chal-item { border-color:#334155; }
+    .chal-streak { color:#fbbf24; }
+    .chal-done-xp { color:#5eead4; }
+    .chal-invited { color:#7dd3fc; }
+    .chal-tag { background:#0b2f3a; color:#7dd3fc; }
+    .chal-invite-input { background:#0f172a; color:#e2e8f0; border-color:#334155; }
     .moment-name { color:#f1f5f9; }
     .ring-bg { stroke:#334155; }
     .ring-lbl, .timer-sub, .cal-legend, .cal-note { color:#94a3b8; }
@@ -1368,7 +1397,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.43</div>
+    <div class="app-version" id="appVersion">v2.44</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
