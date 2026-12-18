@@ -458,8 +458,12 @@
   .chal-bar { height:8px; border-radius:4px; background:#e5e7eb; overflow:hidden; margin:10px 0 6px; }
   .chal-bar > i { display:block; height:100%; background:#0f766e; border-radius:4px; transition:width .4s ease; }
   .chal-prog { font-size:12px; color:#374151; font-weight:600; }
-  .chal-actions { margin-top:10px; }
-  .chal-actions .btn { margin-top:0; }
+  .chal-actions { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .chal-actions .btn { margin-top:0; flex:1; min-width:0; font-size:14px; }
+  .chal-invited { font-size:12px; color:#0369a1; margin-top:6px; font-weight:600; }
+  .chal-invite-row { display:flex; gap:8px; }
+  .chal-invite-input { flex:1; min-width:0; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; }
+  .chal-invite-row .chal-btn { flex:none; }
   .chal-sub { font-size:12px; color:#9ca3af; font-weight:700; margin-top:10px; }
   .chal-list { display:flex; flex-direction:column; gap:8px; }
   .chal-item { display:flex; align-items:center; gap:10px; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; }
@@ -1348,7 +1352,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.38</div>
+    <div class="app-version" id="appVersion">v2.39</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->

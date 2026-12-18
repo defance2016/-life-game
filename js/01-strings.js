@@ -531,6 +531,22 @@ const ZH = {
         'badge.ch_diary5.name': '✍ 筆耕', 'badge.ch_diary5.desc': '完成「日記 5 篇」挑戰',
         'badge.ch_xp100.name': '⚡ 衝刺', 'badge.ch_xp100.desc': '完成「XP 衝刺」挑戰',
         'badge.ch_levelup.name': '🚀 升級', 'badge.ch_levelup.desc': '完成「等級提升」挑戰',
+        // 邀請（零後端：邀請碼同場）
+        'challenge.invite': '📤 邀請好友',
+        'challenge.inviteTitle': '輸入好友邀請碼',
+        'challenge.invitePh': '貼上好友給你的邀請碼',
+        'challenge.inviteJoin': '加入',
+        'challenge.inviteCopied': '📋 邀請碼已複製，分享圖也做好了',
+        'challenge.inviteInvalid': '邀請碼格式不對，請確認整串都有貼上',
+        'challenge.inviteBusy': '已有進行中的挑戰或本週已完成',
+        'challenge.inviteJoined': '👥 已加入 {name} 的挑戰',
+        'challenge.inviteFriend': '好友',
+        'challenge.invitedBy': '與 {name} 同場挑戰中',
+        'challenge.inviteKicker': '🏆 邀請你一起挑戰',
+        'challenge.invitePeriod': '期間 {from} ~ {to}',
+        'challenge.inviteProgressLine': '目前進度 {cur}/{goal}',
+        'challenge.inviteCodeLabel': '邀請碼',
+        'challenge.inviteHowTo': '打開人生升級手冊 → 今日 → 打卡升級挑戰賽 → 輸入邀請碼',
 };
 
 const EN = {
@@ -996,6 +1012,22 @@ const EN = {
         'badge.ch_diary5.name': '✍ Writer', 'badge.ch_diary5.desc': 'Complete the Diary 5 challenge',
         'badge.ch_xp100.name': '⚡ Sprinter', 'badge.ch_xp100.desc': 'Complete the XP Sprint challenge',
         'badge.ch_levelup.name': '🚀 Climber', 'badge.ch_levelup.desc': 'Complete the Level Up challenge',
+        // Invite (no backend: invite code to play together)
+        'challenge.invite': '📤 Invite friend',
+        'challenge.inviteTitle': 'Enter a friend\u2019s invite code',
+        'challenge.invitePh': 'Paste the invite code',
+        'challenge.inviteJoin': 'Join',
+        'challenge.inviteCopied': '📋 Invite code copied, share image ready',
+        'challenge.inviteInvalid': 'Invalid code — paste the whole string',
+        'challenge.inviteBusy': 'A challenge is active or already done this week',
+        'challenge.inviteJoined': '👥 Joined {name}\u2019s challenge',
+        'challenge.inviteFriend': 'Friend',
+        'challenge.invitedBy': 'Playing alongside {name}',
+        'challenge.inviteKicker': '🏆 You\u2019re invited',
+        'challenge.invitePeriod': 'Period {from} ~ {to}',
+        'challenge.inviteProgressLine': 'Progress {cur}/{goal}',
+        'challenge.inviteCodeLabel': 'Invite code',
+        'challenge.inviteHowTo': 'Open Life Upgrade Handbook → Today → Check-in Challenge → enter code',
 };
 
 Object.assign(I18N['zh-Hant'], ZH);

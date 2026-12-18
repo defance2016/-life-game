@@ -127,13 +127,71 @@ function challengeStart(key){
     baselineXP: prog.totalXP,
     createdAt: Date.now(),
   };
-  saveChallengeStore(st);
   // 開戰當下的資料快照：達標判定只算「開戰之後」的進度（見 challengeProgress）
   st.baseline = st.baseline || {};
   st.baseline[key] = {
     xp: challengeXpInRange(db.exportAll(), '0000-01-01', start),
     level: prog.level.lv,
   };
+  saveChallengeStore(st);
+  return true;
+}
+
+// ---- 邀請碼（零後端：把挑戰 key、期間、邀請人編進短碼）----
+// 格式：CH1-<base36 key>-<yyyymmdd start>-<yyyymmdd end>-<name b64>
+// 對方輸入後會以「同一期間」加入，並記錄 invitedBy。
+function challengeInviteCode(){
+  const a = challengeActive();
+  if(!a) return '';
+  const def = challengeDef(a.defKey);
+  if(!def) return '';
+  const name = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim().slice(0, 20);
+  const b64 = (typeof btoa === 'function') ? btoa(encodeURIComponent(name)) : '';
+  return `CH1-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${b64}`;
+}
+function challengeParseInvite(code){
+  const raw = String(code || '').trim();
+  // 格式：CH1-<defKey>-<yyyymmdd>-<yyyymmdd|空>-<base64 name>（base64 可能含 + / =，不能只靠字元類）
+  const parts = raw.split('-');
+  if(parts.length < 4 || parts[0] !== 'CH1') return null;
+  const def = challengeDef(parts[1]);
+  if(!def) return null;
+  const fmt = s => (s && /^\d{8}$/.test(s)) ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : null;
+  let name = '';
+  const nameB64 = parts.slice(4).join('-');
+  if(nameB64){
+    try { name = decodeURIComponent(atob(nameB64)); } catch(e){ name = ''; }
+  }
+  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:name };
+}
+function challengeInviteFromInput(){
+  const el = document.getElementById('challengeInviteInput');
+  const parsed = challengeParseInvite(el ? el.value : '');
+  if(!parsed){ log(t('challenge.inviteInvalid')); return; }
+  if(!challengeJoinInvite(parsed)){ log(t('challenge.inviteBusy')); return; }
+  log(t('challenge.inviteJoined', { name: parsed.invitedBy || t('challenge.inviteFriend') }));
+  try { renderChallenge(); renderHeaderLevel(); } catch(e){}
+}
+function challengeJoinInvite(parsed){
+  const st = challengeStore();
+  if(st.active) return false;
+  const def = challengeDef(parsed.defKey);
+  if(!def) return false;
+  if(challengeDoneInPeriod(parsed.defKey, today())) return false;
+  const start = parsed.startDate || today();
+  const end = parsed.endDate || (def.days > 0 ? challengeAddDays(start, def.days - 1) : null);
+  const prog = computeProgress();
+  st.active = {
+    defKey: parsed.defKey,
+    startDate: start,
+    endDate: end,
+    baselineLevel: prog.level.lv,
+    baselineXP: prog.totalXP,
+    createdAt: Date.now(),
+    invitedBy: parsed.invitedBy || '',
+  };
+  st.baseline = st.baseline || {};
+  st.baseline[parsed.defKey] = { xp: challengeXpInRange(db.exportAll(), '0000-01-01', start), level: prog.level.lv };
   saveChallengeStore(st);
   return true;
 }
@@ -209,7 +267,9 @@ function renderChallenge(){
         <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
         <div class="chal-bar"><i style="width:${pct}%"></i></div>
         <div class="chal-prog">${t('challenge.progress', { cur:pr.cur, goal:pr.goal })} · ${t('challenge.reward', { xp:def.xp || 0 })}</div>
+        ${a.invitedBy ? `<div class="chal-invited">👥 ${t('challenge.invitedBy', { name:escapeHtml(a.invitedBy) })}</div>` : ''}
         <div class="chal-actions">
+          <button class="btn btn-secondary" onclick="shareChallengeInvite()">${t('challenge.invite')}</button>
           <button class="btn btn-secondary" onclick="abortChallenge()">${t('challenge.abort')}</button>
         </div>
       </div>`;
@@ -255,6 +315,14 @@ function renderChallenge(){
       return `<div class="chal-hist-item">${mark} ${escapeHtml(challengeName(d))} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}</div>`;
     }).join('') + '</div>';
   }
+  // 邀請碼輸入區（零後端：輸入對方分享的邀請碼 → 同一期間同場挑戰）
+  if(!a){
+    html += `<div class="chal-sub">${t('challenge.inviteTitle')}</div>
+    <div class="chal-invite-row">
+      <input id="challengeInviteInput" class="chal-invite-input" type="text" autocomplete="off" placeholder="${t('challenge.invitePh')}">
+      <button class="btn chal-btn" onclick="challengeInviteFromInput()">${t('challenge.inviteJoin')}</button>
+    </div>`;
+  }
   el.innerHTML = html;
 }
 // 行內 onclick 用（全域）
@@ -272,6 +340,71 @@ function abortChallenge(){
   challengeAbort();
   try { renderChallenge(); } catch(e){}
   log(t('challenge.aborted'));
+}
+// 邀請好友：把邀請碼複製到剪貼簿 + 生成邀請分享圖
+function shareChallengeInvite(){
+  const code = challengeInviteCode();
+  if(!code){ log(t('challenge.busy')); return; }
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(() => log(t('challenge.inviteCopied')), () => {});
+    }
+  } catch(e){}
+  try { challengeShareImage(); } catch(e){ console.error('[challenge share]', e); }
+}
+// 邀請分享圖：挑戰名 + 條件 + 期間 + 邀請碼 + QR
+function challengeShareImage(){
+  const a = challengeActive();
+  const def = a && challengeDef(a.defKey);
+  if(!def) return;
+  const code = challengeInviteCode();
+  const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
+  const W = 1080;
+  const dark = isDark();
+  const { bg, cardBg, fg, muted, accent, divider } = sharePalette(dark);
+  const family = '"Segoe UI", "Noto Sans TC", sans-serif';
+  const pad = 64, innerX = pad + 56, innerW = W - innerX * 2;
+  const H = 1180;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
+  g.textAlign = 'left';
+  let y = pad + 90;
+  g.fillStyle = accent; g.font = `700 30px ${family}`;
+  g.fillText(t('challenge.inviteKicker'), innerX, y);
+  y += 70;
+  g.fillStyle = fg; g.font = `800 56px ${family}`;
+  g.fillText(`${def.ico} ${challengeName(def)}`, innerX, y);
+  y += 64;
+  g.fillStyle = muted; g.font = `400 30px ${family}`;
+  wrapText(g, challengeDesc(def), innerX, y, innerW, 42, 2, false);
+  y += 96;
+  g.fillStyle = fg; g.font = `700 34px ${family}`;
+  g.fillText(t('challenge.invitePeriod', { from: a.startDate, to: a.endDate || '∞' }), innerX, y);
+  y += 56;
+  g.fillStyle = accent; g.font = `700 34px ${family}`;
+  g.fillText(t('challenge.inviteProgressLine', { cur: pr.cur, goal: pr.goal }), innerX, y);
+  y += 56;
+  g.strokeStyle = divider; g.lineWidth = 2; g.beginPath(); g.moveTo(innerX, y); g.lineTo(W - innerX, y); g.stroke();
+  y += 60;
+  g.fillStyle = fg; g.font = `700 30px ${family}`;
+  g.fillText(t('challenge.inviteCodeLabel'), innerX, y);
+  y += 52;
+  // 邀請碼：等寬感大字，方便手動輸入
+  g.fillStyle = accent;
+  g.font = `800 34px "SFMono-Regular", Menlo, Consolas, monospace`;
+  const codeLines = [];
+  let rest = code;
+  while(rest.length > 30){ codeLines.push(rest.slice(0, 30)); rest = rest.slice(30); }
+  if(rest) codeLines.push(rest);
+  codeLines.forEach((ln, i) => g.fillText(ln, innerX, y + i * 46));
+  y += codeLines.length * 46 + 20;
+  g.fillStyle = muted; g.font = `400 24px ${family}`;
+  g.fillText(t('challenge.inviteHowTo'), innerX, y);
+  // 底部 QR 連到網站
+  drawShareQr(g, W - pad - 44, H - pad - 40, 156, fg, cardBg, muted);
+  showSharePreview(c.toDataURL('image/png'));
 }
 // 每次資料變動後結算：完成 → 獎勵 XP + 徽章 + 慶祝
 function challengeOnDataChange(){
