@@ -111,6 +111,7 @@ function renderIssueModal(){
     : `<div class="exp-empty">${t('exp.empty')}</div>`;
   document.getElementById('modalBody').innerHTML = `
     <div class="modal-quad">${q ? `<span class="issue-quad-badge" style="background:${q.color}">${q.icon} ${q.name}</span>` : `<span class="issue-quad-badge" style="background:#cbd5e1">${t('issue.uncategorized')}</span>`}${it.done ? ` <span style="color:#16a34a;font-weight:700;font-size:12px">${t('issue.resolved')}</span>` : ''}</div>
+    <button class="btn btn-secondary" style="margin-bottom:12px" onclick="shareIssueImage(${it.id})">${t('issue.share')}</button>
     ${statLine}
     <div class="exp-form">
       <h4>${t('exp.formTitle')}</h4>

@@ -194,6 +194,100 @@ i===0 ? g.moveTo(x,y) : g.lineTo(x,y);
   showSharePreview(dataUrl);
 }
 
+// ============ 問題分享圖 ============
+// 把單一問題畫成一張卡片：問題文字 + 象限 + 實驗歷程摘要 + 底部 QR（連到網站）。
+// 為什麼做分享圖：問題需要別人回應，文字轉圖比純文字散發更容易被看到與轉傳。
+function shareIssueImage(issueId){
+  const it = db.getIssues().find(x => x.id === issueId);
+  if(!it) return;
+  const W = 1080;
+  const dark = isDark();
+  const { bg, cardBg, fg, muted, accent, divider } = sharePalette(dark);
+  const family = '"Segoe UI", "Noto Sans TC", sans-serif';
+  const pad = 64, innerX = pad + 56, innerW = W - innerX * 2;
+  const exps = it.experiments || [];
+  const q = QUAD_INDEX[it.quad];
+  const Q_LH = 58;
+
+  // 每支實驗只挑「有內容」的欄位（假設 / 結果 / 結論），避免空洞內容撐滿卡片
+  const expBlocks = exps.map(e => {
+    const rows = [];
+    if(e.hypothesis) rows.push([t('issue.shareImgHypo'), e.hypothesis]);
+    if(e.result) rows.push([t('issue.shareImgResult'), e.result]);
+    if(e.conclusion) rows.push([t('issue.shareImgConcl'), e.conclusion]);
+    return rows;
+  }).filter(r => r.length);
+
+  // 單一量算+繪製：paint=false 只推高度不畫，避免量算與繪製兩套韻律走音
+  const measure = document.createElement('canvas').getContext('2d');
+  function renderBody(g, paint){
+    const m = paint ? g : measure;
+    let y = pad + 100;
+    // 小標題
+    if(paint){ m.fillStyle = accent; m.font = `700 28px ${family}`; m.fillText(t('issue.shareImgTitle'), innerX, y); }
+    y += 44;
+    // 問題原文
+    m.font = `700 44px ${family}`;
+    if(paint) m.fillStyle = fg;
+    const qn = wrapText(m, it.text, innerX, y, innerW, Q_LH, 4, !paint);
+    y += qn * Q_LH + 8;
+    // 象限
+    if(q){
+      if(paint){ m.fillStyle = q.color; m.font = `700 26px ${family}`; m.fillText(`${q.icon} ${q.name}`, innerX, y + 24); }
+      y += 44;
+    }
+    // 建立日期（+ 已解決）
+    if(paint){ m.fillStyle = muted; m.font = `400 22px ${family}`; m.fillText(t('issue.shareImgCreated', { date: it.created }) + (it.done ? ' · ' + t('issue.resolved') : ''), innerX, y + 16); }
+    y += 38;
+    // 分隔線
+    if(paint){ m.strokeStyle = divider; m.lineWidth = 2; m.beginPath(); m.moveTo(innerX, y); m.lineTo(W - innerX, y); m.stroke(); }
+    y += 44;
+    // 實驗歷程
+    if(expBlocks.length){
+      if(paint){ m.fillStyle = accent; m.font = `700 28px ${family}`; m.fillText(t('issue.shareImgExps', { n: expBlocks.length }), innerX, y); }
+      y += 40;
+      expBlocks.forEach(rows => {
+        const blockTop = y;
+        rows.forEach(([label, val]) => {
+          if(paint){ m.fillStyle = muted; m.font = `700 22px ${family}`; m.fillText(label, innerX + 24, y + 22); }
+          y += 30;
+          m.font = `400 26px ${family}`;
+          if(paint) m.fillStyle = fg;
+          const n = wrapText(m, val, innerX + 24, y + 26, innerW - 24, 36, 2, !paint);
+          y += n * 36 + 10;
+        });
+        if(paint){ m.fillStyle = hexToRgba(accent, .35); m.fillRect(innerX, blockTop, 6, y - blockTop - 8); }
+        y += 22;
+      });
+    } else {
+      if(paint){ m.fillStyle = muted; m.font = `400 26px ${family}`; m.fillText(t('issue.shareImgNoExp'), innerX, y + 26); }
+      y += 40;
+    }
+    return y;
+  }
+
+  // 先量一次取得內容底部，再決定畫布高度（底部留給邀請文字 + QR）
+  const contentBottom = renderBody(null, false);
+  const footBase = contentBottom + 76;
+  const H = Math.round(footBase + 190);
+
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
+  g.textAlign = 'left';
+  renderBody(g, true);
+
+  // 底部：邀請回應的文字 + QR
+  g.fillStyle = fg; g.font = `600 26px ${family}`;
+  g.fillText(t('issue.shareImgAsk'), innerX, footBase - 34);
+  g.fillStyle = muted; g.font = `400 22px ${family}`;
+  g.fillText(t('app.tagline'), innerX, footBase);
+  drawShareQr(g, W - pad - 44, footBase + 12, 156, fg, cardBg, muted);
+
+  showSharePreview(c.toDataURL('image/png'));
+}
+
 function hexToRgba(hex, a){
   const h = hex.replace('#','');
   const r = parseInt(h.slice(0,2),16), gg = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);

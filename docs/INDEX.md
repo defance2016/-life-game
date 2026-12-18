@@ -106,7 +106,7 @@
 - var：`subNames` `diaryFilter` `diaryLimit` `diaryQueryTimer` `on` `pr` `prTxt` `badgeToastQueue` `badgeToastOpen`
 
 ### `09b-share.js`
-- fn：`sharePalette` `drawShareQr` `shareCard` `hexToRgba` `fitFont` `roundRect` `wrapText` `showSharePreview` `downloadShare` `shareNative`
+- fn：`sharePalette` `drawShareQr` `shareCard` `shareIssueImage` `hexToRgba` `fitFont` `roundRect` `wrapText` `showSharePreview` `downloadShare` `shareNative`
 - var：`SHARE_SITE_URL` `a` `x`
 
 ### `09c-backup.js`
