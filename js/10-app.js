@@ -129,7 +129,7 @@ function log(msg){
 // ============ PWA：安裝提示 ============
 // manifest.json 與 PNG 圖示已改為靜態檔案（見 life-game.html 的 <link rel="manifest">）。
 // 不再動態生成：SVG 圖示不被 Chrome 接受為安裝圖示，且兩份 manifest 會讓瀏覽器無所適從。
-const PWA_ICON = 'icons/icon-192.png';
+const PWA_ICON = 'images/icons/icon-192.png';
 let deferredInstall = null;
 
 function setupPWA(){

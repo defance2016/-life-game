@@ -41,6 +41,6 @@ SOFTWARE.
 
 ## 其他
 
-- **PWA 圖示**（`icons/*.png`）：由 `scripts/gen-icons.py` 以純幾何自行繪製，屬本專案原創。
+- **PWA 圖示**（`images/icons/*.png`）：由 `scripts/gen-icons.py` 以純幾何自行繪製，屬本專案原創。
 - **Emoji**：介面使用的表情符號為作業系統內建字型呈現，非本專案打包的圖檔。
 - **四象限概念**：靈感來自 Dan Koe 的 HUMAN 3.0，屬方法論／概念的參考引用；本專案程式碼與文案為獨立實作，與其無隸屬關係。

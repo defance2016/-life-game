@@ -29,8 +29,8 @@ jobs:
       - name: 圖示需與 gen-icons.py 一致
         run: |
           python3 scripts/gen-icons.py
-          if ! git --no-optional-locks diff --quiet -- icons; then
-            echo "::error::icons/ 與 scripts/gen-icons.py 輸出不一致，請重跑 python3 scripts/gen-icons.py 並提交"
-            git --no-pager diff --stat -- icons
+          if ! git --no-optional-locks diff --quiet -- images/icons; then
+            echo "::error::images/icons/ 與 scripts/gen-icons.py 輸出不一致，請重跑 python3 scripts/gen-icons.py 並提交"
+            git --no-pager diff --stat -- images/icons
             exit 1
           fi

@@ -18,17 +18,17 @@
 ## 📸 截圖
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" width="300" alt="操作示範：今日頁、計時器、複盤、記錄">
+  <img src="images/screenshots/demo.gif" width="300" alt="操作示範：今日頁、計時器、複盤、記錄">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/today-mobile.png" width="240" alt="今日頁：Header、今日聚焦、生命平衡環、專注計時器">
-  <img src="docs/screenshots/review-mobile.png" width="240" alt="複盤頁：雷達圖與 12 子維度熱力圖">
-  <img src="docs/screenshots/calendar-mobile.png" width="240" alt="打卡年曆：整年 Heatmap，深淺依當天內容豐富度">
+  <img src="images/screenshots/today-mobile.png" width="240" alt="今日頁：Header、今日聚焦、生命平衡環、專注計時器">
+  <img src="images/screenshots/review-mobile.png" width="240" alt="複盤頁：雷達圖與 12 子維度熱力圖">
+  <img src="images/screenshots/calendar-mobile.png" width="240" alt="打卡年曆：整年 Heatmap，深淺依當天內容豐富度">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/today-desktop.png" width="720" alt="桌機版今日頁">
+  <img src="images/screenshots/today-desktop.png" width="720" alt="桌機版今日頁">
 </p>
 
 ---
@@ -155,8 +155,10 @@ python3 -m http.server 8000
 2026Ren/
 ├── life-game.html   # 頁面骨架（HTML + 內嵌 CSS），以 defer 依序載入 js/*.js
 ├── manifest.json    # PWA manifest（安裝名稱、圖示、standalone 模式）
-├── icons/           # PWA 圖示 PNG（由 scripts/gen-icons.py 生成）
-│   ├── icon-192.png  icon-512.png  icon-maskable-512.png  apple-touch-icon.png
+├── images/          # 所有圖片集中於此（圖示與截圖）
+│   ├── icons/       # PWA 圖示 PNG（由 scripts/gen-icons.py 生成）
+│   │   ├── icon-192.png  icon-512.png  icon-maskable-512.png  apple-touch-icon.png
+│   └── screenshots/ # README 截圖（由 Playwright 產生）
 ├── js/              # 頁面腳本：經典 script（非 module），共用全域作用域，順序不可調換
 │   ├── 00-globals.js  # 全域錯誤兜底
 │   ├── 01-strings.js  # i18n：zh-Hant / en 字典
@@ -180,7 +182,6 @@ python3 -m http.server 8000
 │   ├── 09f-detail.js  # 子維度詳情、問題詳情／實驗紀錄
 │   └── 10-app.js      # 區塊收合、分頁、引導、PWA、初始化、可訪問性
 ├── docs/
-│   ├── screenshots/   # README 截圖（由 Playwright 產生）
 │   └── guides/        # 按需閱讀：charts / layout / pwa-icons / release
 ├── vendor/
 │   └── chart.umd.min.js  # Chart.js（本地優先，失敗才退回 CDN）

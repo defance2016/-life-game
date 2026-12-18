@@ -35,7 +35,7 @@ for (const c of core) {
     issues++;
   }
   // 圖示／manifest 被 CORE 列出但檔案不存在，安裝橫幅會破圖。
-  if ((c.startsWith('icons/') || c === 'manifest.json') && !existsSync(resolve(root, c))) {
+  if ((c.startsWith('images/') || c === 'manifest.json') && !existsSync(resolve(root, c))) {
     console.log(`CORE 列出的 ${c} 不存在（跑 python3 scripts/gen-icons.py 重生成圖示）`);
     issues++;
   }

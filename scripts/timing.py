@@ -56,7 +56,7 @@ def current_tree(dest):
     os.makedirs(dest, exist_ok=True)
     for name in ('life-game.html', 'life-sw.js', 'manifest.json'):
         shutil.copy2(os.path.join(ROOT, name), os.path.join(dest, name))
-    for sub in ('js', 'icons', 'vendor'):
+    for sub in ('js', 'images', 'vendor'):
         shutil.copytree(os.path.join(ROOT, sub), os.path.join(dest, sub), dirs_exist_ok=True)
 
 

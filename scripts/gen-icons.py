@@ -11,7 +11,7 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'icons'
+OUT = ROOT / 'images' / 'icons'
 
 BRAND = (0x0F, 0x76, 0x6E)   # 與 life-game.html 的 --brand / theme_color 一致
 LEAF = (0xEA, 0xFD, 0xF6)
