@@ -486,6 +486,40 @@
   .chal-peer-bar > i { display:block; height:100%; background:#0f766e; border-radius:3px; }
   .chal-peer-note { font-size:11px; color:#9ca3af; margin-top:8px; line-height:1.5; }
   .chal-done-xp { font-size:22px; font-weight:800; color:#0f766e; margin-top:6px; }
+  /* ⑦ 難度分級 */
+  .chal-tier { font-size:10px; font-weight:700; padding:1px 6px; border-radius:8px; white-space:nowrap; vertical-align:middle; }
+  .chal-tier-bronze { background:#fef3c7; color:#b45309; }
+  .chal-tier-silver { background:#e2e8f0; color:#475569; }
+  .chal-tier-gold { background:#fef9c3; color:#a16207; box-shadow:inset 0 0 0 1px #facc15; }
+  .chal-tier-lg { font-size:13px; padding:3px 12px; border-radius:12px; }
+  .chal-done-tier { margin-top:-6px; }
+  /* ⑤ 自訂挑戰 */
+  .chal-custom-toggle { margin-top:2px; }
+  .chal-custom-toggle .chal-btn { width:100%; border-style:dashed; }
+  .chal-custom-form { display:flex; flex-direction:column; gap:8px; border:1px dashed #cbd5e1; border-radius:10px; padding:10px; margin-top:2px; }
+  .chal-custom-row { display:flex; gap:8px; }
+  .chal-custom-form input, .chal-custom-form select { width:100%; min-width:0; box-sizing:border-box; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#ffffff; color:#111827; font-family:inherit; }
+  .chal-custom-ico { flex:0 0 56px; text-align:center; }
+  .chal-custom-name { flex:1; }
+  .chal-custom-field { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; font-size:11px; color:#6b7280; }
+  .chal-custom-hint { font-size:11px; color:#9ca3af; }
+  .chal-custom-actions { display:flex; gap:8px; }
+  .chal-custom-actions .btn { flex:1; margin-top:0; font-size:13px; }
+  .chal-del { flex:none; background:none; border:none; padding:4px 6px; font-size:14px; cursor:pointer; opacity:.55; border-radius:6px; }
+  .chal-del:hover { opacity:1; background:#fee2e2; }
+  .chal-item-custom { border-style:dashed; }
+  /* ⑧ 挑戰歷程牆 */
+  .chal-wall-summary { font-size:12px; color:#374151; font-weight:600; margin-bottom:6px; }
+  .chal-wall { display:flex; flex-wrap:wrap; gap:5px; }
+  .chal-wall-tile { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; font-size:13px; cursor:pointer; background:#e5e7eb; border:1px solid transparent; }
+  .chal-wall-bronze { background:#fef3c7; border-color:#fcd34d; }
+  .chal-wall-silver { background:#e2e8f0; border-color:#cbd5e1; }
+  .chal-wall-gold { background:#fef08a; border-color:#facc15; }
+  .chal-wall-tile.is-fail { background:#f1f5f9; border-color:#e2e8f0; opacity:.7; cursor:default; }
+  .chal-wall-tile:focus-visible { outline:2px solid #0f766e; outline-offset:1px; }
+  .chal-wall-detail { font-size:12px; color:#374151; line-height:1.7; margin-top:8px; min-height:0; }
+  .chal-wall-detail:empty { display:none; }
+  .chal-wall-detail:not(:empty) { border:1px solid #e5e7eb; border-radius:8px; padding:8px 10px; background:#f8fafc; }
 
   /* ===== 問題追蹤 ===== */
   .issue-add { display:flex; gap:8px; margin-bottom:12px; }
@@ -762,6 +796,22 @@
     .chal-done-xp { color:#5eead4; }
     .chal-invited { color:#7dd3fc; }
     .chal-tag { background:#0b2f3a; color:#7dd3fc; }
+    .chal-tier-bronze { background:#422006; color:#fbbf24; }
+    .chal-tier-silver { background:#1e293b; color:#cbd5e1; box-shadow:inset 0 0 0 1px #475569; }
+    .chal-tier-gold { background:#422006; color:#facc15; box-shadow:inset 0 0 0 1px #a16207; }
+    .chal-custom-form { border-color:#334155; }
+    .chal-custom-form input, .chal-custom-form select { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    .chal-custom-field { color:#94a3b8; }
+    .chal-custom-hint { color:#64748b; }
+    .chal-del:hover { background:#451a1a; }
+    .chal-wall-summary { color:#cbd5e1; }
+    .chal-wall-tile { background:#334155; }
+    .chal-wall-bronze { background:#422006; border-color:#92400e; }
+    .chal-wall-silver { background:#334155; border-color:#64748b; }
+    .chal-wall-gold { background:#422006; border-color:#ca8a04; }
+    .chal-wall-tile.is-fail { background:#1e293b; border-color:#334155; }
+    .chal-wall-detail { color:#cbd5e1; }
+    .chal-wall-detail:not(:empty) { border-color:#334155; background:#0f172a; }
     .chal-invite-input { background:#0f172a; color:#e2e8f0; border-color:#334155; }
     .moment-name { color:#f1f5f9; }
     .ring-bg { stroke:#334155; }
@@ -1397,7 +1447,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.45</div>
+    <div class="app-version" id="appVersion">v2.46</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->

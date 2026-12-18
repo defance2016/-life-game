@@ -6,14 +6,24 @@
  * computeProgress 會把它加進 totalXP；徽章沿用既有 badges key。
  * 與其他 js/*.js 共用全域作用域，載入順序不可調換（依賴 04 / 07 / 08a）。 */
 
+// ---- 難度分級（青銅／白銀／黃金）----
+// 固定挑戰直接標；自訂挑戰依「目標量 × 天數」換算分數落級
+const CHALLENGE_TIERS = ['bronze', 'silver', 'gold'];
+const CHALLENGE_TIER_ICONS = { bronze:'🥉', silver:'🥈', gold:'🥇' };
+const CHALLENGE_TIER_COLORS = { bronze:'#b45309', silver:'#64748b', gold:'#b7791f' };
+
 // ---- 挑戰定義 ----
-// type：判定方式；days：期間（0 = 不限）；xp：完成獎勵；badge：完成給的徽章 code
+// type：判定方式；days：期間（0 = 不限）；xp：完成獎勵；badge：完成給的徽章 code；tier：難度分級
 const CHALLENGE_DEFS = [
-  { key:'streak7',  ico:'🔥', type:'streakInRange', target:7, days:7,  xp:30, badge:'ch_streak7' },
-  { key:'all4',     ico:'🌈', type:'all4InRange',   target:1, days:7,  xp:25, badge:'ch_all4' },
-  { key:'diary5',   ico:'✍',  type:'entryInRange',  target:5, days:14, xp:20, badge:'ch_diary5' },
-  { key:'xp100',    ico:'⚡', type:'xpInRange',     target:100, days:14, xp:20, badge:'ch_xp100' },
-  { key:'levelup',  ico:'🚀', type:'levelUp',       target:1, days:0,  xp:0,  badge:'ch_levelup' },
+  { key:'streak7',  ico:'🔥', type:'streakInRange', target:7,  days:7,  xp:30, badge:'ch_streak7', tier:'silver' },
+  { key:'all4',     ico:'🌈', type:'all4InRange',   target:1,  days:7,  xp:25, badge:'ch_all4',    tier:'silver' },
+  { key:'diary5',   ico:'✍',  type:'entryInRange',  target:5,  days:14, xp:20, badge:'ch_diary5',  tier:'bronze' },
+  { key:'xp100',    ico:'⚡', type:'xpInRange',     target:100, days:14, xp:20, badge:'ch_xp100',   tier:'bronze' },
+  { key:'levelup',  ico:'🚀', type:'levelUp',       target:1,  days:0,  xp:0,  badge:'ch_levelup', tier:'gold' },
+  // ⑥ 更多挑戰類型：累積打卡天數 / 某象限子維度行動次數 / 執行某習慣天數
+  { key:'days10',   ico:'📅', type:'countDays',     target:10, days:30, xp:25, badge:null, tier:'bronze' },
+  { key:'body15',   ico:'💪', type:'quadSubs',      target:15, days:21, xp:30, badge:null, tier:'silver', quad:'body' },
+  { key:'habit7',   ico:'🌾', type:'habitDays',     target:7,  days:14, xp:25, badge:null, tier:'bronze', habitId: null },
 ];
 const CHALLENGE_MAP = {};
 CHALLENGE_DEFS.forEach(d => { CHALLENGE_MAP[d.key] = d; });
@@ -21,15 +31,152 @@ CHALLENGE_DEFS.forEach(d => { CHALLENGE_MAP[d.key] = d; });
 const CHALLENGE_SEASON_POOL = ['streak7', 'all4', 'diary5'];
 const CHALLENGE_SEASON_DAYS = 7;
 
-function challengeDef(key){ return CHALLENGE_MAP[key] || null; }
+// 自訂挑戰（challenges.custom[]）：{ key:'custom-<ts>', ico, name, type, target, days, quad, habitId, xp, tier }
+function challengeCustoms(){
+  const st = challengeStore();
+  return Array.isArray(st.custom) ? st.custom : [];
+}
+// hasOwn：key 若叫 toString / constructor 之類會撞到 Object.prototype，查表要先確認是自己的
+function challengeDef(key){
+  const d = Object.prototype.hasOwnProperty.call(CHALLENGE_MAP, key) ? CHALLENGE_MAP[key] : null;
+  if(!d) {
+    // 自訂挑戰即時從 store 讀，存的是純資料、資料隨 key 走
+    const c = challengeCustoms().find(x => x && x.key === key);
+    if(!c) return null;
+    // 旗標要放最後：舊資料若有 custom 欄位也不能蓋掉 true
+    return Object.assign({ badge:null }, c, { custom:true });
+  }
+  // habit7 沒指定習慣：固定用第一個進行中的習慣
+  if(d.type === 'habitDays' && !d.habitId){
+    const h = challengeFirstHabit();
+    if(!h) return d;
+    return Object.assign({}, d, { habitId: h.id });
+  }
+  return d;
+}
+function challengeFirstHabit(){
+  const hs = (typeof db.getHabits === 'function') ? db.getHabits() : [];
+  return hs.find(h => h && h.active !== false) || null;
+}
+// 自訂挑戰可選的判定方式（與 challengeProgress 的 case 一一對應）
+const CHALLENGE_CUSTOM_TYPES = ['streakInRange','all4InRange','entryInRange','xpInRange','countDays','quadSubs','habitDays'];
+// 依「目標量 × 天數」推難度分級（自訂挑戰用）
+// 不用太精確：打得越久目標越高就越高級
+function challengeTierFromScore(score){
+  if(score >= 120) return 'gold';
+  if(score >= 50) return 'silver';
+  return 'bronze';
+}
+function challengeTier(def){
+  if(def && def.tier) return def.tier;
+  const days = def && def.days > 0 ? def.days : 30;
+  return challengeTierFromScore((def && def.target || 1) * Math.max(1, days));
+}
+function challengeTierIcon(def){ return CHALLENGE_TIER_ICONS[challengeTier(def)] || ''; }
+function challengeTierLabel(def){ return t('challenge.tier.' + challengeTier(def)); }
 // 自訂比賽名：有存就用，沒存才退回內建名稱
 function challengeDisplayName(def){
   const a = challengeActive();
   const custom = (a && a.defKey === def.key && String(a.name || '').trim()) ? String(a.name).trim() : '';
   return custom || challengeName(def);
 }
-function challengeName(def){ return t('challenge.' + def.key + '.name'); }
-function challengeDesc(def){ return t('challenge.' + def.key + '.desc'); }
+function challengeName(def){
+  if(!def) return '';
+  if(def.custom) return def.name || t('challenge.customTitle');
+  return t('challenge.' + def.key + '.name');
+}
+function challengeDesc(def){
+  if(!def) return '';
+  if(def.custom){
+    // 自訂挑戰的條件描述只存 type/target/days/quad/habitId，字組在渲染時組裝，換語言不會殘留舊語言
+    const hs = (def.type === 'habitDays') ? ((typeof db.getHabits === 'function') ? db.getHabits() : []) : [];
+    const habit = hs.find(h => h && h.id === def.habitId);
+    const q = QUAD_INDEX[def.quad];
+    return t('challenge.customDesc', {
+      type: t('challenge.type.' + def.type),
+      target: def.target,
+      days: def.days > 0 ? ' · ' + t('challenge.customDescDays', { days: def.days }) : ' · ' + t('challenge.daysInfinite'),
+      scope: q ? t('challenge.quad.' + q.key) + ' · ' : '',
+      habit: habit ? (habit.text || '') + ' · ' : '',
+    });
+  }
+  return t('challenge.' + def.key + '.desc');
+}
+// 清單上顯示的期間（自訂挑戰可能不限時：days 0）
+function challengePeriodLabel(def){
+  return (def && def.days > 0) ? t('challenge.daysLeft', { n: def.days }) : t('challenge.daysInfinite');
+}
+// 自訂挑戰建立表單（按鈕展表 + 小表單，狀態放模組變數；不重繪時焦點不跳）
+let challengeCustomOpen = false;
+let challengeCustomDraft = null;
+function challengeCustomNewDraft(){
+  return { ico:'🎯', name:'', type:'countDays', target:'7', days:'14', quad:'body', habitId:'' };
+}
+function challengeDraft(){ return challengeCustomDraft || (challengeCustomDraft = challengeCustomNewDraft()); }
+function toggleCustomChallengeForm(){
+  challengeCustomOpen = !challengeCustomOpen;
+  if(challengeCustomOpen) challengeCustomDraft = challengeCustomNewDraft();
+  renderChallenge();
+  if(challengeCustomOpen){
+    const el = document.getElementById('chalCustomName');
+    if(el) try { el.focus(); } catch(e){}
+  }
+}
+function customDraftSet(field, value){
+  const d = challengeDraft();
+  d[field] = value;
+  // select/checkbox 變了才重繪表單（顯示對應欄位）；文字欄位不重繪，不然輸入中會跳焦點
+  if(field === 'type' || field === 'quad' || field === 'habitId') renderChallenge();
+}
+function submitCustomChallenge(){
+  const d = challengeDraft();
+  const name = String(d.name || '').trim().slice(0, 20);
+  const type = String(d.type || 'countDays');
+  const target = Math.round(Number(d.target));
+  const days = Math.round(Number(d.days));
+  if(!name){ log(t('challenge.customInvalid')); return; }
+  if(!(target >= 1 && target <= 999)){ log(t('challenge.customInvalid')); return; }
+  if(!(days >= 0 && days <= 365)){ log(t('challenge.customInvalid')); return; }
+  if(CHALLENGE_CUSTOM_TYPES.indexOf(type) < 0){ log(t('challenge.customInvalid')); return; }
+  if(type === 'quadSubs' && !QUAD_INDEX[d.quad]){ log(t('challenge.customInvalid')); return; }
+  if(type === 'habitDays'){
+    const hs = (typeof db.getHabits === 'function') ? db.getHabits() : [];
+    if(!d.habitId || !hs.some(h => h && h.id === d.habitId)){ log(t('challenge.customNeedHabit')); return; }
+  }
+  const st = challengeStore();
+  const custom = challengeCustoms().slice();
+  // key 用底線不用連字號：CH 邀請碼以 '-' 分段，自訂 key 含 '-' 會把碼拆壞
+  const key = 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  const raw = { key, ico: String(d.ico || '🎯').trim().slice(0, 4) || '🎯', name, type, target, days };
+  if(type === 'quadSubs') raw.quad = d.quad;
+  if(type === 'habitDays') raw.habitId = d.habitId;
+  // XP 依「目標 × 天數」給：打得多給得多，上限 60 避免自訂刷 XP
+  const score = target * Math.max(1, days || 30);
+  raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
+  raw.tier = challengeTierFromScore(score);
+  custom.push(raw);
+  if(custom.length > 20) custom.splice(0, custom.length - 20);
+  st.custom = custom;
+  saveChallengeStore(st);
+  challengeCustomOpen = false;
+  challengeCustomDraft = null;
+  renderChallenge();
+  log(t('challenge.customSaved'));
+}
+function removeCustomChallenge(key){
+  const st = challengeStore();
+  const custom = challengeCustoms().slice();
+  const i = custom.findIndex(x => x && x.key === key);
+  if(i < 0) return;
+  custom.splice(i, 1);
+  st.custom = custom;
+  // 正在打這個自訂挑戰就先放棄，不然 active 會指向不存在的 def
+  if(st.active && st.active.defKey === key) st.active = null;
+  saveChallengeStore(st);
+  renderChallenge();
+  try { renderChallengeSwitch(); } catch(e){}
+  log(t('challenge.customDeleted'));
+}
 
 // ---- 設定：挑戰賽開關 + 自訂比賽名（存 profile，不新增 DATA_KEYS）----
 function challengeEnabled(){
@@ -139,6 +286,27 @@ function challengeProgress(def, startDate, endDate, data){
       const cur = Math.max(0, p.level.lv - base);
       return { cur, goal: def.target, done: cur >= def.target };
     }
+    case 'countDays': {
+      // 期間內「有打卡的天數」（不用連續）
+      const n = dates.length;
+      return { cur: n, goal: def.target, done: n >= def.target };
+    }
+    case 'quadSubs': {
+      // 期間內某象限的子維度行動次數（一筆打卡勾了幾個該象限子維度就算幾次）
+      const q = QUAD_INDEX[def.quad];
+      const subsOfQuad = q ? new Set(q.subs.map(s => s.key)) : null;
+      const n = inRange.reduce((acc, c) => acc + (c.subs || []).filter(s => !subsOfQuad || subsOfQuad.has(s)).length, 0);
+      return { cur: n, goal: def.target, done: n >= def.target };
+    }
+    case 'habitDays': {
+      // 期間內執行指定習慣的天數（勾了該 habit id 就算一天，同一天多次只算一天）
+      // active 上記的 habitId 優先（開戰後改習慣清單不影響），沒有才用 def 的
+      const act = challengeActive();
+      const hid = (act && act.defKey === def.key && act.habitId) || def.habitId;
+      if(!hid) return { cur: 0, goal: def.target, done: false };
+      const daySet = new Set(inRange.filter(c => (c.habits || []).includes(hid)).map(c => c.date));
+      return { cur: daySet.size, goal: def.target, done: daySet.size >= def.target };
+    }
     default:
       return { cur:0, goal:def.target || 1, done:false };
   }
@@ -158,6 +326,7 @@ function challengeDoneInPeriod(defKey, startDate){
 function challengeStart(key){
   const def = challengeDef(key);
   if(!def) return false;
+  if(def.type === 'habitDays' && !def.habitId) return false;
   const st = challengeStore();
   if(st.active) return false;
   if(challengeDoneInPeriod(key, today())) return false;
@@ -171,6 +340,8 @@ function challengeStart(key){
     baselineXP: prog.totalXP,
     createdAt: Date.now(),
   };
+  // 習慣類挑戰：把開戰當下對應的習慣記在 active 上，之後改習慣清單不影響這場
+  if(def.type === 'habitDays') st.active.habitId = def.habitId;
   // 開戰當下的資料快照：達標判定只算「開戰之後」的進度（見 challengeProgress）
   st.baseline = st.baseline || {};
   st.baseline[key] = {
@@ -203,7 +374,8 @@ function challengeInviteCode(){
   const a = challengeActive();
   if(!a) return '';
   const def = challengeDef(a.defKey);
-  if(!def) return '';
+  // 自訂挑戰只在這台手機／電腦上：別的裝置沒有同一個 custom key，邀請碼帶過去也解析不了
+  if(!def || def.custom) return '';
   const who = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim().slice(0, 20);
   const title = String(a.name || '').trim().slice(0, 30);
   const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
@@ -366,17 +538,18 @@ function challengeSettle(){
   const expired = a.endDate ? today() > a.endDate : false;
   if(!pr.done && !expired) return { finished:false, done:false, rewardXP:0, badge:null };
   const rewardXP = pr.done ? (def.xp || 0) : 0;
+  const tier = challengeTier(def);
   st.active = null;
   st.history.unshift({
     defKey: a.defKey, name: a.name || '', startDate: a.startDate, endDate: a.endDate || today(),
-    result: pr.done ? 'done' : 'failed', rewardXP,
+    result: pr.done ? 'done' : 'failed', rewardXP, tier,
     finishedAt: today(),
   });
   if(st.history.length > 30) st.history.length = 30;
   if(rewardXP) st.rewardXP = (st.rewardXP || 0) + rewardXP;
   saveChallengeStore(st);
   if(pr.done && def.badge) db.unlockBadge(def.badge);
-  return { finished:true, done:pr.done, rewardXP, badge: pr.done ? def.badge : null, defKey:a.defKey, name:a.name || '', startDate:a.startDate, endDate:a.endDate || today() };
+  return { finished:true, done:pr.done, rewardXP, badge: pr.done ? def.badge : null, defKey:a.defKey, name:a.name || '', startDate:a.startDate, endDate:a.endDate || today(), tier };
 }
 
 // ---- 賽季連續達成：看 history 裡「賽季 pool」的完成記錄，從本週往前每週都要有 done ----
@@ -438,10 +611,12 @@ function renderChallenge(){
       const pct = Math.min(100, Math.round(pr.cur / Math.max(1, pr.goal) * 100));
       const left = a.endDate ? Math.max(0, challengeDaysBetween(today(), a.endDate)) : '∞';
       const lastChance = a.endDate && left <= 1 && !pr.done;
+      const aTier = challengeTier(def);
       const leftLabel = a.endDate ? (lastChance ? t('challenge.lastChance') : t('challenge.daysLeft', { n:left })) : t('challenge.daysInfinite');
       html += `<div class="chal-card chal-active${lastChance ? ' chal-urgent' : ''}">
         <div class="chal-top"><span class="chal-ico">${def.ico}</span>
           <span class="chal-name">${escapeHtml(challengeDisplayName(def))}</span>
+          <span class="chal-tier chal-tier-${aTier}">${CHALLENGE_TIER_ICONS[aTier]} ${t('challenge.tier.' + aTier)}</span>
           <span class="chal-days">${lastChance ? '⏰ ' : ''}${leftLabel}</span></div>
         <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
         <div class="chal-bar"><i style="width:${pct}%"></i></div>
@@ -449,9 +624,10 @@ function renderChallenge(){
         ${a.invitedBy ? `<div class="chal-invited">👥 ${t('challenge.invitedBy', { name:escapeHtml(a.invitedBy) })}${partyN > 1 ? ' · ' + t('challenge.partySize', { n:partyN }) : ''}</div>` : (partyN > 1 ? `<div class="chal-invited">👥 ${t('challenge.partySize', { n:partyN })}</div>` : '')}
         <div class="chal-actions">
           <button class="btn btn-primary" onclick="shareChallengeProgress()">${t('challenge.shareProgress')}</button>
-          <button class="btn btn-secondary" onclick="shareChallengeInvite()">${t('challenge.invite')}</button>
+          ${def.custom ? '' : `<button class="btn btn-secondary" onclick="shareChallengeInvite()">${t('challenge.invite')}</button>`}
           <button class="btn btn-secondary" onclick="abortChallenge()">${t('challenge.abort')}</button>
         </div>
+        ${def.custom ? `<div class="chal-custom-hint">${escapeHtml(t('challenge.customNoInvite'))}</div>` : ''}
       </div>`;
     }
   }
@@ -459,11 +635,13 @@ function renderChallenge(){
   if(!a){
     const s = challengeSeason();
     const def = s.def;
+    const sTier = challengeTier(def);
     const pr = challengeProgress(def, s.startDate, s.endDate, db.exportAll());
     const seasonDone = challengeDoneInPeriod(s.key, s.startDate);
     html += `<div class="chal-card chal-season">
       <div class="chal-top"><span class="chal-ico">${def.ico}</span>
         <span class="chal-name">${escapeHtml(challengeName(def))}</span>
+        <span class="chal-tier chal-tier-${sTier}">${CHALLENGE_TIER_ICONS[sTier]} ${t('challenge.tier.' + sTier)}</span>
         <span class="chal-tag">${t('challenge.seasonTag')}</span></div>
       <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
       <div class="chal-prog">${t('challenge.thisWeek', { cur:pr.cur, goal:pr.goal })} · ${t('challenge.reward', { xp:def.xp || 0 })}</div>
@@ -471,20 +649,36 @@ function renderChallenge(){
         ${seasonDone ? `<span class="chal-done">${t('challenge.seasonDone')}</span>` : `<button class="btn btn-primary" onclick="joinSeasonChallenge()">${t('challenge.join')}</button>`}
       </div>
     </div>`;
-    // 自選挑戰清單
+    // 自選挑戰清單（內建 + 自訂挑戰）
+    const customs = challengeCustoms();
+    const rankOfTier = { bronze:0, silver:1, gold:2 };
+    // 自選清單：難度高的排前面（同一級內建在前、自訂在後），讓玩家一眼看到目標
+    // 內建清單改從 challengeDef(key) 取：habit7 要拿到動態補上的 habitId，不能直接用 CHALLENGE_DEFS 原物件
+    const listDefs = CHALLENGE_DEFS.map(d => challengeDef(d.key) || d).concat(customs.map(c => challengeDef(c.key) || c));
+    listDefs.sort((x, y) => {
+      const tx = rankOfTier[challengeTier(x)] ?? 0, ty = rankOfTier[challengeTier(y)] ?? 0;
+      if(tx !== ty) return ty - tx;
+      return (x.custom ? 1 : 0) - (y.custom ? 1 : 0);
+    });
     html += `<div class="chal-sub">${t('challenge.pickTitle')}</div>`;
-    html += `<div class="chal-list">${CHALLENGE_DEFS.map(d => {
+    html += `<div class="chal-list">${listDefs.map(d => {
       const done = challengeDoneInPeriod(d.key, today());
+      const tier = challengeTier(d);
+      // 習慣類挑戰沒有對應的習慣（沒建立習慣，或自訂挑戰選的習慣已被刪）→ 不給開戰
+      const hasHabit = (typeof db.getHabits === 'function') ? db.getHabits().some(h => h && h.id === d.habitId) : !!d.habitId;
+      const blocked = (d.type === 'habitDays' && (!d.habitId || !hasHabit)) ? t('challenge.customNeedHabit') : '';
       return `
-      <div class="chal-item">
+      <div class="chal-item${d.custom ? ' chal-item-custom' : ''}">
         <span class="chal-ico">${d.ico}</span>
         <div class="chal-item-main">
-          <div class="chal-name">${escapeHtml(challengeName(d))}</div>
-          <div class="chal-item-desc">${escapeHtml(challengeDesc(d))}</div>
+          <div class="chal-name">${escapeHtml(challengeName(d))} <span class="chal-tier chal-tier-${tier}">${CHALLENGE_TIER_ICONS[tier]} ${t('challenge.tier.' + tier)}</span></div>
+          <div class="chal-item-desc">${escapeHtml(blocked || challengeDesc(d))}</div>
         </div>
-        ${done ? `<span class="chal-done">${t('challenge.doneTag')}</span>` : `<button class="btn chal-btn" onclick="startChallenge('${d.key}')">${t('challenge.start')}</button>`}
+        ${done ? `<span class="chal-done">${t('challenge.doneTag')}</span>` : (blocked ? '' : `<button class="btn chal-btn" onclick="startChallenge('${d.key}')">${t('challenge.start')}</button>`)}
+        ${d.custom ? `<button class="chal-del" onclick="removeCustomChallenge('${d.key}')" title="${escapeHtml(t('challenge.customDelete'))}" aria-label="${escapeHtml(t('challenge.customDelete'))}">🗑</button>` : ''}
       </div>`;
     }).join('')}</div>`;
+    html += renderCustomChallengeForm();
   }
   // ---- 同場好友進度：零後端，數字來自加入時分享連結裡帶的當下進度（本月/本週更新需要對方再分享）----
   // 以「同場好友的進度」呈現，不算真排行榜；自己那筆從底下 anchor 那行讀
@@ -520,8 +714,25 @@ function renderChallenge(){
       if(!d) return '';
       const mark = h.result === 'done' ? '✅' : '⌛';
       const label = String(h.name || '').trim() || challengeName(d);
-      return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}</div>`;
+      const hTier = challengeHistoryTier(h);
+      return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''} · ${CHALLENGE_TIER_ICONS[hTier]}</div>`;
     }).join('') + '</div>';
+    // ⑧ 挑戰歷程牆：把歷史畫成小方塊，一眼看得到累積；點任一個看詳情
+    const wallRows = st.history.map((h, i) => ({ h, i })).filter(x => challengeDef(x.h.defKey));
+    const doneCnt = wallRows.filter(x => x.h.result === 'done').length;
+    const tierCnt = { bronze:0, silver:0, gold:0 };
+    wallRows.forEach(x => { if(x.h.result === 'done') tierCnt[challengeHistoryTier(x.h)]++; });
+    html += `<div class="chal-sub">${t('challenge.wallTitle')}</div>`;
+    html += `<div class="chal-wall-summary">${t('challenge.wallSummary', { n: doneCnt, g: tierCnt.gold, s: tierCnt.silver, b: tierCnt.bronze })}</div>`;
+    html += `<div class="chal-wall">` + wallRows.slice(0, 30).map(x => {
+      const h = x.h, d = challengeDef(h.defKey);
+      const done = h.result === 'done';
+      const tier = challengeHistoryTier(h);
+      const label = String(h.name || '').trim() || challengeName(d);
+      const tip = `${label} · ${done ? t('challenge.wallDone') : t('challenge.wallFail')} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}`;
+      return `<span class="chal-wall-tile chal-wall-${tier}${done ? '' : ' is-fail'}" role="button" tabindex="0" title="${escapeHtml(tip)}" onclick="showChallengeHistoryDetail(${x.i})" onkeydown="if(event.key==='Enter'||event.key===' ')showChallengeHistoryDetail(${x.i})">${done ? (CHALLENGE_TIER_ICONS[tier] || d.ico) : '⌛'}</span>`;
+    }).join('') + '</div>';
+    html += `<div class="chal-wall-detail" id="chalWallDetail"></div>`;
   }
   // 賽季連續達成：連續幾週完成賽季挑戰（只算賽季 pool 裡的 key，重設在斷檔那週）
   const seasonStreak = challengeSeasonStreak();
@@ -537,6 +748,57 @@ function renderChallenge(){
     </div>`;
   }
   el.innerHTML = html;
+}
+// 自訂挑戰建立表單（只在沒有進行中挑戰時顯示）
+function renderCustomChallengeForm(){
+  const d = challengeDraft();
+  const typeOpts = CHALLENGE_CUSTOM_TYPES.map(tp => `<option value="${tp}"${d.type === tp ? ' selected' : ''}>${escapeHtml(t('challenge.type.' + tp))}</option>`).join('');
+  const quads = QUADRANTS.map(q => `<option value="${q.key}"${d.quad === q.key ? ' selected' : ''}>${q.icon} ${escapeHtml(t('challenge.quad.' + q.key))}</option>`).join('');
+  const habits = ((typeof db.getHabits === 'function') ? db.getHabits() : []).filter(h => h && h.active !== false);
+  const habitOpts = habits.map(h => `<option value="${escapeHtml(h.id)}"${d.habitId === h.id ? ' selected' : ''}>${escapeHtml(h.text || '')}</option>`).join('');
+  if(d.type === 'habitDays' && !d.habitId && habits.length) d.habitId = habits[0].id;
+  let html = `<div class="chal-custom-toggle"><button class="btn btn-secondary chal-btn" onclick="toggleCustomChallengeForm()">${challengeCustomOpen ? t('challenge.customCancel') : t('challenge.customAdd')}</button></div>`;
+  if(!challengeCustomOpen) return html;
+  html += `<div class="chal-custom-form">
+    <div class="chal-custom-row">
+      <input class="chal-custom-ico" type="text" maxlength="4" value="${escapeHtml(d.ico || '')}" oninput="customDraftSet('ico', this.value)" aria-label="${escapeHtml(t('challenge.customIcon'))}">
+      <input id="chalCustomName" class="chal-custom-name" type="text" maxlength="20" value="${escapeHtml(d.name || '')}" placeholder="${escapeHtml(t('challenge.customNamePh'))}" oninput="customDraftSet('name', this.value)">
+    </div>
+    <select onchange="customDraftSet('type', this.value)">${typeOpts}</select>
+    ${d.type === 'quadSubs' ? `<select onchange="customDraftSet('quad', this.value)">${quads}</select>` : ''}
+    ${d.type === 'habitDays' ? (habits.length ? `<select onchange="customDraftSet('habitId', this.value)">${habitOpts}</select>` : `<div class="chal-custom-hint">${escapeHtml(t('challenge.customNeedHabit'))}</div>`) : ''}
+    <div class="chal-custom-row">
+      <label class="chal-custom-field"><span>${escapeHtml(t('challenge.customTarget'))}</span><input type="number" min="1" max="999" value="${escapeHtml(d.target)}" oninput="customDraftSet('target', this.value)"></label>
+      <label class="chal-custom-field"><span>${escapeHtml(t('challenge.customDays'))}</span><input type="number" min="0" max="365" value="${escapeHtml(d.days)}" oninput="customDraftSet('days', this.value)"></label>
+    </div>
+    <div class="chal-custom-actions">
+      <button class="btn btn-primary" onclick="submitCustomChallenge()">${escapeHtml(t('challenge.customCreate'))}</button>
+      <button class="btn btn-secondary" onclick="toggleCustomChallengeForm()">${escapeHtml(t('challenge.customCancel'))}</button>
+    </div>
+  </div>`;
+  return html;
+}
+// 歷程牆用：舊 history 沒有 tier → 依 def 推回去（def 不在也給青銅）
+function challengeHistoryTier(h){
+  if(h && CHALLENGE_TIER_ICONS[h.tier]) return h.tier;
+  const d = h && challengeDef(h.defKey);
+  return d ? challengeTier(d) : 'bronze';
+}
+// 點歷程牆方塊：在方格下方顯示詳情（不另開得層，手機少一跳）
+function showChallengeHistoryDetail(i){
+  const st = challengeStore();
+  const h = st.history && st.history[i];
+  const box = document.getElementById('chalWallDetail');
+  if(!h || !box) return;
+  const d = challengeDef(h.defKey);
+  if(!d) return;
+  const done = h.result === 'done';
+  const tier = challengeHistoryTier(h);
+  const label = String(h.name || '').trim() || challengeName(d);
+  const from = h.startDate || '', to = h.endDate || h.finishedAt || '';
+  box.innerHTML = `<span class="chal-wall-detail-ico">${d.ico}</span> <b>${escapeHtml(label)}</b>${h.name ? ' · ' + escapeHtml(challengeName(d)) : ''}
+    <span class="chal-tier chal-tier-${tier}">${CHALLENGE_TIER_ICONS[tier]} ${t('challenge.tier.' + tier)}</span><br>
+    ${from} ~ ${to} · ${done ? t('challenge.wallDone') : t('challenge.wallFail')}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}`;
 }
 // 行內 onclick 用（全域）
 function startChallenge(key){
@@ -558,7 +820,13 @@ function abortChallenge(){
 // 不行就複製邀請連結並生成邀請分享圖。
 function shareChallengeInvite(){
   const url = challengeInviteUrl();
-  if(!url){ log(t('challenge.busy')); return; }
+  if(!url){
+    // 自訂挑戰沒有跨裝置的邀請碼（別人沒有同一個 custom key）→ 說清楚而不是默默不動作
+    const a0 = challengeActive();
+    const d0 = a0 && challengeDef(a0.defKey);
+    log(t(d0 && d0.custom ? 'challenge.customNoInvite' : 'challenge.busy'));
+    return;
+  }
   const shareText = t('challenge.inviteShareText');
   // 方案 4：Web Share API（有就跳出系統分享面板）
   if(navigator.share){
@@ -788,8 +1056,9 @@ function shareChallengeProgress(){
   const inviteUrl = challengeInviteUrl();
   g.fillStyle = accent; g.font = `700 28px ${family}`;
   g.fillText(t('challenge.inviteScanHint'), innerX, y + 30);
+  const shareNote = def.custom ? t('challenge.customNoInvite') : t('challenge.inviteShareText');
   g.fillStyle = muted; g.font = `400 24px ${family}`;
-  wrapText(g, t('challenge.inviteShareText'), innerX, y + 70, innerW - 200, 34, 2, false);
+  wrapText(g, shareNote, innerX, y + 70, innerW - 200, 34, 2, false);
   if(typeof window.qrDraw === 'function'){
     const qrSize = 160, qrX = innerRight - qrSize, qrY = H - pad - 48 - qrSize;
     if(qrDraw(g, inviteUrl || SHARE_SITE_URL, qrX, qrY, qrSize, fg, cardBg)){
@@ -832,6 +1101,7 @@ function showChallengeDoneMoment(res){
   mask.innerHTML = `<div class="modal moment-modal chal-done-modal">
     <div class="moment-body">
       <div class="moment-kicker">${t('challenge.doneKicker')}</div>
+      <div class="chal-done-tier"><span class="chal-tier chal-tier-lg chal-tier-${challengeHistoryTier(res)}">${CHALLENGE_TIER_ICONS[challengeHistoryTier(res)]} ${t('challenge.tier.' + challengeHistoryTier(res))}</span></div>
       <div class="moment-ico">${def.ico}</div>
       <div class="moment-name">${escapeHtml(String(res.name || '').trim() || challengeName(def))}</div>
       <div class="chal-done-xp">+${res.rewardXP || 0} XP</div>
@@ -878,6 +1148,11 @@ function shareChallengeDoneImage(){
   let y = pad + 86;
   g.fillStyle = accent; g.font = `700 28px ${family}`;
   g.fillText(t('challenge.doneKicker'), innerX, y);
+  // 難度分級徽章：右上角逐色標
+  const dTier = challengeHistoryTier(row);
+  g.textAlign = 'right'; g.fillStyle = CHALLENGE_TIER_COLORS[dTier] || accent; g.font = `700 30px ${family}`;
+  g.fillText(`${CHALLENGE_TIER_ICONS[dTier]} ${t('challenge.tier.' + dTier)}`, innerRight, y);
+  g.textAlign = 'left';
   y += 80;
   g.fillStyle = fg; g.font = `800 64px ${family}`;
   g.fillText(`${def.ico} ${title}`, innerX, y);

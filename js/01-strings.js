@@ -581,6 +581,43 @@ const ZH = {
         'challenge.seasonStreak': '連續 {n} 週達成賽季挑戰',
         'challenge.partySize': '同場 {n} 人',
         'challenge.partyUpdated': '👥 同場名單已更新，同場 {n} 人',
+        // ⑥ 更多挑戰類型
+        'challenge.days10.name': '勤打卡 10 天', 'challenge.days10.desc': '30 天內累積打卡 10 天（不用連續）',
+        'challenge.body15.name': '身體力行 15 次', 'challenge.body15.desc': '21 天內在身體象限完成 15 次子維度行動',
+        'challenge.habit7.name': '習慣養成 7 天', 'challenge.habit7.desc': '14 天內執行你的習慣 7 天',
+        // ⑦ 難度分級
+        'challenge.tier.bronze': '青銅', 'challenge.tier.silver': '白銀', 'challenge.tier.gold': '黃金',
+        // ⑤ 自訂挑戰
+        'challenge.customTitle': '自訂挑戰',
+        'challenge.customAdd': '➕ 自訂挑戰',
+        'challenge.customCancel': '收起',
+        'challenge.customNamePh': '挑戰名稱（20 字內）',
+        'challenge.customIcon': '圖示',
+        'challenge.customTarget': '目標值',
+        'challenge.customDays': '天數（0 = 不限時）',
+        'challenge.customCreate': '建立並開戰',
+        'challenge.customDelete': '刪除自訂挑戰',
+        'challenge.customSaved': '✅ 自訂挑戰已建立',
+        'challenge.customDeleted': '🗑 自訂挑戰已刪除',
+        'challenge.customInvalid': '請確認名稱（1-20 字）、目標（1-999）與天數（0-365）',
+        'challenge.customNeedHabit': '先到習慣區建立一個進行中的習慣',
+        'challenge.customNoInvite': '自訂挑戰只存在這台裝置，不能邀請好友同場；可分享進度圖。',
+        'challenge.customDesc': '{type} · 目標 {target}{scope}{habit} · {days}',
+        'challenge.customDescDays': '{days} 天',
+        // 自訂挑戰可選的判定方式
+        'challenge.type.streakInRange': '連續打卡 N 天',
+        'challenge.type.all4InRange': '四象限全開 N 次',
+        'challenge.type.entryInRange': '寫日記 N 篇',
+        'challenge.type.xpInRange': '累積 N XP',
+        'challenge.type.countDays': '累積打卡 N 天',
+        'challenge.type.quadSubs': '某象限 N 次行動',
+        'challenge.type.habitDays': '執行習慣 N 天',
+        'challenge.quad.mind': '心智', 'challenge.quad.body': '身體', 'challenge.quad.spirit': '心靈', 'challenge.quad.voc': '職業',
+        // ⑧ 挑戰歷程牆
+        'challenge.wallTitle': '🏅 挑戰歷程牆',
+        'challenge.wallSummary': '完成 {n} 次 · 🥇 {g} 🥈 {s} 🥉 {b}',
+        'challenge.wallDone': '達成',
+        'challenge.wallFail': '未達成',
 };
 
 const EN = {
@@ -1096,6 +1133,43 @@ const EN = {
         'challenge.seasonStreak': '{n} weeks of season challenges in a row',
         'challenge.partySize': '{n} in this challenge',
         'challenge.partyUpdated': '👥 Crew list updated — {n} in this challenge',
+        // ⑥ More challenge types
+        'challenge.days10.name': 'Check in 10 days', 'challenge.days10.desc': 'Check in on 10 days within 30 days (not necessarily in a row)',
+        'challenge.body15.name': 'Body in Action 15', 'challenge.body15.desc': 'Complete 15 body-quadrant sub-actions within 21 days',
+        'challenge.habit7.name': 'Habit Builder 7', 'challenge.habit7.desc': 'Do one of your habits on 7 days within 14 days',
+        // ⑦ Difficulty tiers
+        'challenge.tier.bronze': 'Bronze', 'challenge.tier.silver': 'Silver', 'challenge.tier.gold': 'Gold',
+        // ⑤ Custom challenges
+        'challenge.customTitle': 'Custom challenge',
+        'challenge.customAdd': '➕ Custom challenge',
+        'challenge.customCancel': 'Close',
+        'challenge.customNamePh': 'Challenge name (max 20)',
+        'challenge.customIcon': 'Icon',
+        'challenge.customTarget': 'Target',
+        'challenge.customDays': 'Days (0 = no limit)',
+        'challenge.customCreate': 'Create & start',
+        'challenge.customDelete': 'Delete custom challenge',
+        'challenge.customSaved': '✅ Custom challenge created',
+        'challenge.customDeleted': '🗑 Custom challenge deleted',
+        'challenge.customInvalid': 'Check name (1-20), target (1-999) and days (0-365)',
+        'challenge.customNeedHabit': 'Create an active habit first',
+        'challenge.customNoInvite': 'Custom challenges stay on this device and can’t be shared with friends as invites; you can still share the progress image.',
+        'challenge.customDesc': '{type} · Target {target}{scope}{habit} · {days}',
+        'challenge.customDescDays': '{days} days',
+        // Custom challenge rule types
+        'challenge.type.streakInRange': 'Streak N days in a row',
+        'challenge.type.all4InRange': 'All 4 quadrants N times',
+        'challenge.type.entryInRange': 'Write N journal entries',
+        'challenge.type.xpInRange': 'Earn N XP',
+        'challenge.type.countDays': 'Check in N days in total',
+        'challenge.type.quadSubs': 'N actions in one quadrant',
+        'challenge.type.habitDays': 'Do a habit N days',
+        'challenge.quad.mind': 'Mind', 'challenge.quad.body': 'Body', 'challenge.quad.spirit': 'Spirit', 'challenge.quad.voc': 'Vocation',
+        // ⑧ Challenge history wall
+        'challenge.wallTitle': '🏅 Challenge history wall',
+        'challenge.wallSummary': 'Completed {n} · 🥇 {g} 🥈 {s} 🥉 {b}',
+        'challenge.wallDone': 'Completed',
+        'challenge.wallFail': 'Missed',
 };
 
 Object.assign(I18N['zh-Hant'], ZH);
