@@ -370,18 +370,49 @@ function challengePartySize(){
   (Array.isArray(challengeStore().peers) ? challengeStore().peers : []).forEach(p => { if(p && p.name) names.add(String(p.name).trim()); });
   return Math.max(names.size, Number(a.party) || 0, 1);
 }
+// 自訂挑戰邀請碼要不要帶定義：habitDays 綁本機 habitId，跨裝置對不到同一個習慣，不給邀請
+function challengeCanInvite(def){
+  if(!def) return false;
+  if(!def.custom) return true;
+  return def.type !== 'habitDays';
+}
+// 把自訂定義壓成碼上可帶走的純資料（只留判定需要的欄位，不帶 key/xp/tier——對方原本沒有這個 key，加入時重建）
+// 欄位名故意縮短：碼本身已長，再塞完整欄位會讓 QR 難掃
+function challengeCustomPack(def){
+  const d = { n: String(def.name || '').slice(0, 20), i: String(def.ico || '🎯').slice(0, 4), y: def.type, t: Number(def.target) || 1, d: Number(def.days) || 0 };
+  if(def.type === 'quadSubs') d.q = def.quad;
+  return d;
+}
+// 碼上帶來的自訂定義 → 本機 custom def（xp/tier 依同一套公式推，不信任碼上的值）
+function challengeCustomUnpack(p, key){
+  if(!p || typeof p !== 'object') return null;
+  const type = String(p.y || '');
+  if(CHALLENGE_CUSTOM_TYPES.indexOf(type) < 0 || type === 'habitDays') return null;
+  const target = Math.round(Number(p.t)), days = Math.round(Number(p.d));
+  if(!(target >= 1 && target <= 999)) return null;
+  if(!(days >= 0 && days <= 365)) return null;
+  if(type === 'quadSubs' && !QUAD_INDEX[p.q]) return null;
+  const raw = { key, ico: String(p.i || '🎯').trim().slice(0, 4) || '🎯', name: String(p.n || '').trim().slice(0, 20) || t('challenge.customTitle'), type, target, days };
+  if(type === 'quadSubs') raw.quad = p.q;
+  const score = target * Math.max(1, days || 30);
+  raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
+  raw.tier = challengeTierFromScore(score);
+  return raw;
+}
 function challengeInviteCode(){
   const a = challengeActive();
   if(!a) return '';
   const def = challengeDef(a.defKey);
-  // 自訂挑戰只在這台手機／電腦上：別的裝置沒有同一個 custom key，邀請碼帶過去也解析不了
-  if(!def || def.custom) return '';
+  if(!challengeCanInvite(def)) return '';
   const who = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim().slice(0, 20);
   const title = String(a.name || '').trim().slice(0, 30);
   const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
   const enc = s => (typeof btoa === 'function') ? btoa(encodeURIComponent(s)) : '';
   const prog = `${Math.round(pr.cur)}/${Math.round(pr.goal)}`;
-  return `CH4-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}.${prog}.p${challengePartySize()}`;
+  // 自訂挑戰：多塞一段 base64 的定義（第 5 段，用 . 分隔；base64/encodeURIComponent 都不含 . 所以安全）
+  const extra = def.custom ? `.${enc(JSON.stringify(challengeCustomPack(def)))}` : '';
+  const ver = def.custom ? 'CH5' : 'CH4';
+  return `${ver}-${a.defKey}-${String(a.startDate).replace(/-/g,'')}-${String(a.endDate || '').replace(/-/g,'')}-${enc(who)}.${enc(title)}.${prog}.p${challengePartySize()}${extra}`;
 }
 function challengeParseInvite(code){
   const raw = String(code || '').trim();
@@ -389,9 +420,7 @@ function challengeParseInvite(code){
   const parts = raw.split('-');
   if(parts.length < 4) return null;
   const ver = parts[0];
-  if(ver !== 'CH1' && ver !== 'CH2' && ver !== 'CH3' && ver !== 'CH4') return null;
-  const def = challengeDef(parts[1]);
-  if(!def) return null;
+  if(ver !== 'CH1' && ver !== 'CH2' && ver !== 'CH3' && ver !== 'CH4' && ver !== 'CH5') return null;
   const fmt = s => (s && /^\d{8}$/.test(s)) ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : null;
   const dec = b64 => {
     if(!b64) return '';
@@ -401,17 +430,29 @@ function challengeParseInvite(code){
   // CH2： invitedBy.name；CH3： invitedBy.name.progress；CH4：再多一個 .p<N>；舊 CH1 整段都是 invitedBy
   const segs = (ver === 'CH1') ? [tail] : tail.split('.');
   let progress = null;
-  if(ver === 'CH3' || ver === 'CH4'){
+  if(ver === 'CH3' || ver === 'CH4' || ver === 'CH5'){
     const m = /^(\d+)\/(\d+)$/.exec(segs[2]);
     if(m) progress = { cur: Number(m[1]), goal: Number(m[2]) };
   }
-  // 同場人數（含分享者本人）：只有 CH4 才有
+  // 同場人數（含分享者本人）：只有 CH4 / CH5 才有
   let party = null;
-  if(ver === 'CH4' && segs.length >= 4){
+  if((ver === 'CH4' || ver === 'CH5') && segs.length >= 4){
     const pm = /^p(\d+)$/.exec(segs[3]);
     if(pm) party = Number(pm[1]);
   }
-  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:dec(segs[0] || ''), name:dec(segs[1] || ''), progress, party, version:ver };
+  // 自訂挑戰（CH5）：定義跟著碼走，對方本機沒有這個 custom 也還原得出來
+  let customDef = null;
+  if(ver === 'CH5'){
+    let packed = null;
+    try { packed = JSON.parse(dec(segs[4] || '') || 'null'); } catch(e){ packed = null; }
+    customDef = challengeCustomUnpack(packed, parts[1]);
+    if(!customDef) return null;
+  }
+  const def = challengeDef(parts[1]);
+  // 內建挑戰（或本機已有的自訂）照舊要靠本地 def；CH5 已經有碼上還原的定義就放行
+  if(!customDef && !def) return null;
+  // CH4 自訂（舊版分享的碼）沒有定義可帶，對方沒有同 key → 查不到就當無效
+  return { defKey:parts[1], startDate:fmt(parts[2]), endDate:fmt(parts[3]), invitedBy:dec(segs[0] || ''), name:dec(segs[1] || ''), progress, party, version:ver, customDef };
 }
 // 同場更新：已有同一個 challenge（defKey + startDate）的 active 時，收到別人再分享的邀請碼
 // → 把碼上帶的「人數」與「分享者」補進自己這場的記錄（零後端唯一能讓主辦看到「有人加入」的方式）
@@ -485,7 +526,15 @@ function challengeJoinFromUrl(){
 function challengeJoinInvite(parsed){
   const st = challengeStore();
   if(st.active) return false;
-  const def = challengeDef(parsed.defKey);
+  let def = challengeDef(parsed.defKey);
+  // CH5 自訂挑戰：本機沒有這個 custom（別的裝置來的連結）→ 用碼上的定義補一筆，之後進度／歷程牆才查得到 def
+  if(!def && parsed.customDef){
+    const custom = challengeCustoms().slice();
+    if(!custom.some(c => c && c.key === parsed.defKey)) custom.push(parsed.customDef);
+    if(custom.length > 20) custom.splice(0, custom.length - 20);
+    st.custom = custom;
+    def = parsed.customDef;
+  }
   if(!def) return false;
   if(challengeDoneInPeriod(parsed.defKey, today())) return false;
   const start = parsed.startDate || today();
@@ -624,10 +673,10 @@ function renderChallenge(){
         ${a.invitedBy ? `<div class="chal-invited">👥 ${t('challenge.invitedBy', { name:escapeHtml(a.invitedBy) })}${partyN > 1 ? ' · ' + t('challenge.partySize', { n:partyN }) : ''}</div>` : (partyN > 1 ? `<div class="chal-invited">👥 ${t('challenge.partySize', { n:partyN })}</div>` : '')}
         <div class="chal-actions">
           <button class="btn btn-primary" onclick="shareChallengeProgress()">${t('challenge.shareProgress')}</button>
-          ${def.custom ? '' : `<button class="btn btn-secondary" onclick="shareChallengeInvite()">${t('challenge.invite')}</button>`}
+          ${challengeCanInvite(def) ? `<button class="btn btn-secondary" onclick="shareChallengeInvite()">${t('challenge.invite')}</button>` : ''}
           <button class="btn btn-secondary" onclick="abortChallenge()">${t('challenge.abort')}</button>
         </div>
-        ${def.custom ? `<div class="chal-custom-hint">${escapeHtml(t('challenge.customNoInvite'))}</div>` : ''}
+        ${(def.custom && !challengeCanInvite(def)) ? `<div class="chal-custom-hint">${escapeHtml(t('challenge.customNoInvite'))}</div>` : ''}
       </div>`;
     }
   }
@@ -821,7 +870,7 @@ function abortChallenge(){
 function shareChallengeInvite(){
   const url = challengeInviteUrl();
   if(!url){
-    // 自訂挑戰沒有跨裝置的邀請碼（別人沒有同一個 custom key）→ 說清楚而不是默默不動作
+    // habitDays 綁本機 habitId，別台裝置對不到同一個習慣；其餘自訂都能邀請
     const a0 = challengeActive();
     const d0 = a0 && challengeDef(a0.defKey);
     log(t(d0 && d0.custom ? 'challenge.customNoInvite' : 'challenge.busy'));
@@ -1056,7 +1105,7 @@ function shareChallengeProgress(){
   const inviteUrl = challengeInviteUrl();
   g.fillStyle = accent; g.font = `700 28px ${family}`;
   g.fillText(t('challenge.inviteScanHint'), innerX, y + 30);
-  const shareNote = def.custom ? t('challenge.customNoInvite') : t('challenge.inviteShareText');
+  const shareNote = challengeCanInvite(def) ? t('challenge.inviteShareText') : t('challenge.customNoInvite');
   g.fillStyle = muted; g.font = `400 24px ${family}`;
   wrapText(g, shareNote, innerX, y + 70, innerW - 200, 34, 2, false);
   if(typeof window.qrDraw === 'function'){

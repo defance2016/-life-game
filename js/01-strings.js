@@ -601,7 +601,7 @@ const ZH = {
         'challenge.customDeleted': '🗑 自訂挑戰已刪除',
         'challenge.customInvalid': '請確認名稱（1-20 字）、目標（1-999）與天數（0-365）',
         'challenge.customNeedHabit': '先到習慣區建立一個進行中的習慣',
-        'challenge.customNoInvite': '自訂挑戰只存在這台裝置，不能邀請好友同場；可分享進度圖。',
+        'challenge.customNoInvite': '執行習慣類的自訂挑戰綁定本機習慣，不能邀請好友同場；可分享進度圖。',
         'challenge.customDesc': '{type} · 目標 {target}{scope}{habit} · {days}',
         'challenge.customDescDays': '{days} 天',
         // 自訂挑戰可選的判定方式
@@ -1153,7 +1153,7 @@ const EN = {
         'challenge.customDeleted': '🗑 Custom challenge deleted',
         'challenge.customInvalid': 'Check name (1-20), target (1-999) and days (0-365)',
         'challenge.customNeedHabit': 'Create an active habit first',
-        'challenge.customNoInvite': 'Custom challenges stay on this device and can’t be shared with friends as invites; you can still share the progress image.',
+        'challenge.customNoInvite': 'Habit-based custom challenges are tied to habits on this device and can’t be shared as invites; you can still share the progress image.',
         'challenge.customDesc': '{type} · Target {target}{scope}{habit} · {days}',
         'challenge.customDescDays': '{days} days',
         // Custom challenge rule types
