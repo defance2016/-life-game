@@ -1254,6 +1254,16 @@
       <button class="btn btn-primary" id="installBtn" style="display:none; margin-top:12px" onclick="installApp()" data-i18n="btn.install">加到主畫面 / 安裝 App</button>
     </div>
 
+    <!-- 分享設定 -->
+    <div class="card" data-tab="settings">
+      <div class="section-title" data-i18n="sec.share">分享</div>
+      <div class="settings-row">
+        <span data-i18n="share.qrSwitch">分享圖顯示 QR 碼</span>
+        <div class="switch" id="shareQrSwitch" onclick="toggleShareQr()"></div>
+      </div>
+      <div class="settings-note" data-i18n="share.qrNote">關閉後分享圖片不畫二維碼，適合社群平台會限制圖片內二維碼的情況。</div>
+    </div>
+
     <!-- 資料備份 -->
     <div class="card" data-tab="settings">
       <div class="section-title" data-i18n="sec.backup">資料備份</div>
@@ -1296,7 +1306,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.35</div>
+    <div class="app-version" id="appVersion">v2.36</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->

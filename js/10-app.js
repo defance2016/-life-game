@@ -362,6 +362,7 @@ function reloadAppState(){
   renderHabitList();
   renderStrategyList();
   renderReminder();
+  renderShareQrSwitch();
   updateStreak();
   safeRender('checkinDone', renderCheckinDoneState);
   document.getElementById('vision').value = db.getVision();

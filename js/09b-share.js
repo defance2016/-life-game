@@ -19,9 +19,25 @@ function sharePalette(dark){
 // ============ 分享成圖片 ============
 // 分享圖角落的 QR 連到這個網站；放成全域常數，方便日後網址變更只改一處。
 const SHARE_SITE_URL = 'https://defance2016.github.io/-life-game/life-game.html';
+// 分享圖是否顯示 QR 碼：預設開啟；可在設定頁關閉（某些社群平台限制圖片內二維碼）。
+function shareQrEnabled(){
+  const p = (typeof getProfile === 'function') ? getProfile() : {};
+  return p.shareQr !== false;
+}
+function toggleShareQr(){
+  const p = (typeof getProfile === 'function') ? getProfile() : {};
+  p.shareQr = !shareQrEnabled(); // 開啟 → 關、關閉 → 開
+  db.set('profile', p);
+  renderShareQrSwitch();
+}
+function renderShareQrSwitch(){
+  const el = document.getElementById('shareQrSwitch');
+  if(el) el.classList.toggle('on', shareQrEnabled());
+}
 // 在分享圖右下角繪製 QR 碼與「掃碼開啟」文字；讓看到圖的人能掃碼打開網站。
 // qrDraw 若不存在（舊快取或載入失敗）則靜靜跳過，不影響分享圖本身。
 function drawShareQr(g, rightX, bottomY, size, fg, bg, muted){
+  if(!shareQrEnabled()) return;
   if(typeof window.qrDraw !== 'function') return;
   const qrX = rightX - size, qrY = bottomY - size;
   if(!qrDraw(g, SHARE_SITE_URL, qrX, qrY, size, fg, bg)) return;
