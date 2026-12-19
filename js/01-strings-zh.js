@@ -568,4 +568,4 @@ const ZH = {
 };
 
 // 字典檔自己掛進容器（排在本檔之後執行，I18N 已宣告）；容器不依賴任何 host 排程 API
-Object.assign(I18N['zh-Hant'], ZH);
+Object.assign(window.I18N['zh-Hant'], ZH);

@@ -9,7 +9,9 @@ const LANG_KEY = 'life-game-v2:lang';
 const SUPPORTED_LANGS = ['zh-Hant', 'en'];
 // 字典容器：條目定義在 01-strings-zh.js / 01-strings-en.js（ZH / EN），
 // 這兩個檔在載入時自行 Object.assign 進來（本檔不負責掛載，也不依賴排程 API）。
-const I18N = { 'zh-Hant': {}, 'en': {} };
+// 用 var 並掛到 window：後續字典檔（01-strings-zh/en.js）是獨立經典 script，
+// 依賴 window.I18N 這個既有全域，才不會被 check-forward 當成前向引用。
+var I18N = window.I18N = { 'zh-Hant': {}, 'en': {} };
 let LANG = (() => {
   const saved = localStorage.getItem(LANG_KEY);
   if (saved && SUPPORTED_LANGS.includes(saved)) return saved;

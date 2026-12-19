@@ -27,7 +27,11 @@ srcs.forEach(({ f, src }, idx) => {
         const list = pm[1] ?? pm[2] ?? '';
         for (const n of list.split(',')) if (n.trim()) paramNames.add(n.trim().split(/[=\s]/)[0]);
       }
-      for (const m of t.matchAll(/\b([A-Za-z_$][\w$]*)\b/g)) {
+      // 剝掉字串內容與「.prop / obj.prop」式屬性存取，否則 window.I18N 會被當成 I18N 的前向引用
+      const scan = t
+        .replace(/(['"`])(?:\\.|(?!\1).)*\1/g, ' ')
+        .replace(/\.\s*[A-Za-z_$][\w$]*/g, ' ');
+      for (const m of scan.matchAll(/\b([A-Za-z_$][\w$]*)\b/g)) {
         const n = m[1];
         if (paramNames.has(n)) continue;
         if (declaredIn[n] && files.indexOf(declaredIn[n]) > idx) {
