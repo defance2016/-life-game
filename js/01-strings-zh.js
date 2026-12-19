@@ -509,6 +509,8 @@ const ZH = {
         'challenge.trailTitle': '每日打卡軌跡',
         'challenge.trailNote': '有打卡的天會亮起，今天加了外框。',
         'challenge.trailNoteStep': '天數較長，每 {n} 天縮成一格。',
+        'challenge.rosterTitle': '參與玩家',
+        'challenge.morePeers': '… 以及另外 {n} 人',
         // 慶祝時刻 / 最後一天 / 同場好友進度 / 賽季連續
         'challenge.doneKicker': '🏆 挑戰達成',
         'challenge.doneReward': '+{xp} XP',

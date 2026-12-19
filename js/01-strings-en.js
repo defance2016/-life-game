@@ -497,6 +497,8 @@ const EN = {
         'challenge.trailTitle': 'Daily check-in trail',
         'challenge.trailNote': 'Lit boxes are days you checked in; today has an outline.',
         'challenge.trailNoteStep': 'Long span — one box per {n} days.',
+        'challenge.rosterTitle': 'Players',
+        'challenge.morePeers': '… and {n} more',
         // Celebration / last day / same-challenge peers / season streak
         'challenge.doneKicker': '🏆 Challenge complete',
         'challenge.doneReward': '+{xp} XP',
