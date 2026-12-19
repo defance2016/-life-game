@@ -1007,10 +1007,10 @@
   }
   @keyframes tabBarIn { from { width: 0; opacity: 0; } to { width: 22px; opacity: .9; } }
   /* 選中時一道斜向掃光掃過（跟徽章同語言；用背景漸層留在按鈕範圍內，不設 overflow 以免裁掉圖示上浮）
-     亮帶由 0.7 提到 0.88、並加一圈主題色光暈讓它在淺底上更顯眼；再播一次較淡的回掃當收尾 */
+     亮帶中央純白、兩肩摻淡金（#fde68a），讓青光與金色互補更顯眼；再播一次較淡的回掃當收尾 */
   .tabbar-btn.active::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(105deg, transparent 34%, rgba(255,255,255,.45) 43%, rgba(255,255,255,.92) 50%, rgba(255,255,255,.45) 57%, transparent 66%);
+    background: linear-gradient(105deg, transparent 33%, rgba(253,230,138,.5) 42%, rgba(255,255,255,.94) 50%, rgba(253,230,138,.5) 58%, transparent 67%);
     background-size: 260% 100%; background-position: 130% 0; background-repeat: no-repeat;
     box-shadow: inset 0 0 0 1px rgba(15,118,110,.16);
     animation: tabShine .62s cubic-bezier(.25,.6,.3,1) .06s 1, tabShineBack .5s ease .74s 1 forwards;
@@ -1034,7 +1034,7 @@
     .tabbar-btn:focus-visible { outline-color: #2dd4bf; }
     .card { border-color: rgba(148,163,184,.08); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5); }
     .tabbar-btn.active { background: rgba(45,212,191,.12); }
-    .tabbar-btn.active::before { background: linear-gradient(105deg, transparent 34%, rgba(255,255,255,.16) 43%, rgba(255,255,255,.34) 50%, rgba(255,255,255,.16) 57%, transparent 66%); box-shadow: inset 0 0 0 1px rgba(45,212,191,.22); }
+    .tabbar-btn.active::before { background: linear-gradient(105deg, transparent 33%, rgba(253,224,71,.22) 42%, rgba(255,255,255,.36) 50%, rgba(253,224,71,.22) 58%, transparent 67%); box-shadow: inset 0 0 0 1px rgba(45,212,191,.22); }
   }
 
   /* ===== 桌面端：底部導航改為置中膠囊（不再橫跨全屏） ===== */
