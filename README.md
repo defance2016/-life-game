@@ -162,7 +162,9 @@ python3 -m http.server 8000
 │   └── screenshots/ # README 截圖（由 Playwright 產生）
 ├── js/              # 頁面腳本：經典 script（非 module），共用全域作用域，順序不可調換
 │   ├── 00-globals.js  # 全域錯誤兜底
-│   ├── 01-strings.js  # i18n：zh-Hant / en 字典
+│   ├── 01-strings.js  # i18n 容器：t / setLang / applyI18n
+│   ├── 01-strings-zh.js # zh-Hant 字典
+│   ├── 01-strings-en.js # en 字典
 │   ├── 02-data.js     # 資料服務層：命名空間、Schema 版本、遷移
 │   ├── 03-model.js    # LocalStorage 存取、日期、四象限／子維度模型
 │   ├── 04-badges.js   # 成就系統：等級、行動、徽章、XP

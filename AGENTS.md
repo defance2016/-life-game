@@ -19,7 +19,9 @@ manifest.json       PWA manifest（standalone、圖示、theme_color）
 images/icons/        PWA 圖示 PNG（產生物，勿手改；見 docs/guides/pwa-icons.md）
 images/screenshots/  README 截圖（Playwright 產生）
 js/00-globals.js    全域錯誤兜底
-js/01-strings.js    i18n（zh-Hant / en 字典 + t / setLang / applyI18n）
+js/01-strings.js    i18n 容器（t / setLang / applyI18n）
+js/01-strings-zh.js zh-Hant 字典（改繁中文案只讀這個檔）
+js/01-strings-en.js en 字典（改英文文案只讀這個檔）
 js/02-data.js       儲存命名空間、Schema 版本、遷移
 js/03-model.js      db 物件、日期工具、QUADRANTS / SUB_INDEX / 子維度運算
 js/04-badges.js     等級、ACTION_MAP、徽章定義、XP / 統計

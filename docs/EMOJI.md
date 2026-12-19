@@ -1,7 +1,7 @@
 # Emoji 對應表與使用規範
 
 > 用途：專案裡每個 emoji 代表什麼、放在哪裡、能不能改。
-> 由上表程式碼（`js/03-model.js`、`js/04-badges.js`、`js/11-challenge.js`）與 `js/01-strings.js` 字典整理而成。
+> 由上表程式碼（`js/03-model.js`、`js/04-badges.js`、`js/11-challenge.js`）與 `js/01-strings-zh.js`／`js/01-strings-en.js` 字典整理而成。
 > 改 emoji 前請先看文末「修改要求」。
 
 ## 1. 定義型 emoji（有語意對應，屬資料）
@@ -256,7 +256,7 @@
    - 徽章 → `js/04-badges.js` `BADGE_DEFS[].ico`。**不要**只改字典名稱裡的 emoji；`ch_diary5` 等徽章的字典名稱也帶 emoji（`✍ 筆耕`），兩邊要一致。
    - 心情 → `js/09a-diary.js` 的 `['','😢','😔','😐','🙂','😄']`；`lucky7` 條件文字 `badge.lucky7.desc` 也提到 😄，一起改。
    - 導覽列 → `life-game.html` `.tabbar .tb-ico`。
-2. **ZH 與 EN 同步**：`js/01-strings.js` 的 `const ZH = {...}` 與 `const EN = {...}` 兩區都要改。漏改會出現兩語言不同圖示。
+2. **ZH 與 EN 同步**：`js/01-strings-zh.js` 的 `const ZH = {...}` 與 `js/01-strings-en.js` 的 `const EN = {...}` 兩檔都要改。漏改會出現兩語言不同圖示。
 3. **裝飾型與文案的字串**：改完跑 `sh scripts/verify.sh`（會做語法／字典／索引檢查），再 `node scripts/gen-index.mjs`（若新增了函式或全域常數）。
 4. **不要改 emoji 的資料格式**：自訂挑戰 `ico` 上限 4 個 UTF-16 code unit（`slice(0,4)`）；超過會被截斷。膚色／ZWJ 組合會超長，避免使用。
 5. **不要用 emoji 取代功能狀態**：達成／失敗已有 `✅/❌/⌛` 的語意約定（歷程牆、清單、徽章），不要換成同義不同字的面。

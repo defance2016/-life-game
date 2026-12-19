@@ -51,9 +51,15 @@
 - fn：`uiIcon` `quadIcon` `badgeIcon` `challengeTierSvg` `challengeIcon` `moodIcon`
 - var：`UI_ICON_INNER` `QUAD_ICON` `CH_ICON` `MOOD_ICON` `MOOD_COLOR` `UI_ICON_FALLBACK` `BADGE_ICON` `UI_CH_COLOR` `UI_TIER_COLOR`
 
+### `01-strings-en.js`
+- var：`EN`
+
+### `01-strings-zh.js`
+- var：`ZH`
+
 ### `01-strings.js`
 - fn：`t` `setLang` `applyI18n` `setToggleLabel`
-- var：`LANG_KEY` `SUPPORTED_LANGS` `I18N` `LANG` `ZH` `EN`
+- var：`LANG_KEY` `SUPPORTED_LANGS` `I18N` `LANG`
 
 ### `02-data.js`
 - fn：`migrateSchema` `migrateStorage`
