@@ -663,9 +663,9 @@ function renderChallenge(){
       const aTier = challengeTier(def);
       const leftLabel = a.endDate ? (lastChance ? t('challenge.lastChance') : t('challenge.daysLeft', { n:left })) : t('challenge.daysInfinite');
       html += `<div class="chal-card chal-active${lastChance ? ' chal-urgent' : ''}">
-        <div class="chal-top"><span class="chal-ico">${def.ico}</span>
+        <div class="chal-top"><span class="chal-ico">${challengeIcon(def, 18)}</span>
           <span class="chal-name">${escapeHtml(challengeDisplayName(def))}</span>
-          <span class="chal-tier chal-tier-${aTier}">${CHALLENGE_TIER_ICONS[aTier]} ${t('challenge.tier.' + aTier)}</span>
+          <span class="chal-tier chal-tier-${aTier}">${challengeTierSvg(aTier, 12)} ${t('challenge.tier.' + aTier)}</span>
           <span class="chal-days">${lastChance ? '⏰ ' : ''}${leftLabel}</span></div>
         <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
         <div class="chal-bar"><i style="width:${pct}%"></i></div>
@@ -688,9 +688,9 @@ function renderChallenge(){
     const pr = challengeProgress(def, s.startDate, s.endDate, db.exportAll());
     const seasonDone = challengeDoneInPeriod(s.key, s.startDate);
     html += `<div class="chal-card chal-season">
-      <div class="chal-top"><span class="chal-ico">${def.ico}</span>
+      <div class="chal-top"><span class="chal-ico">${challengeIcon(def, 18)}</span>
         <span class="chal-name">${escapeHtml(challengeName(def))}</span>
-        <span class="chal-tier chal-tier-${sTier}">${CHALLENGE_TIER_ICONS[sTier]} ${t('challenge.tier.' + sTier)}</span>
+        <span class="chal-tier chal-tier-${sTier}">${challengeTierSvg(sTier, 12)} ${t('challenge.tier.' + sTier)}</span>
         <span class="chal-tag">${t('challenge.seasonTag')}</span></div>
       <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
       <div class="chal-prog">${t('challenge.thisWeek', { cur:pr.cur, goal:pr.goal })} · ${t('challenge.reward', { xp:def.xp || 0 })}</div>
@@ -718,9 +718,9 @@ function renderChallenge(){
       const blocked = (d.type === 'habitDays' && (!d.habitId || !hasHabit)) ? t('challenge.customNeedHabit') : '';
       return `
       <div class="chal-item${d.custom ? ' chal-item-custom' : ''}">
-        <span class="chal-ico">${d.ico}</span>
+        <span class="chal-ico">${challengeIcon(d, 18)}</span>
         <div class="chal-item-main">
-          <div class="chal-name">${escapeHtml(challengeName(d))} <span class="chal-tier chal-tier-${tier}">${CHALLENGE_TIER_ICONS[tier]} ${t('challenge.tier.' + tier)}</span></div>
+          <div class="chal-name">${escapeHtml(challengeName(d))} <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span></div>
           <div class="chal-item-desc">${escapeHtml(blocked || challengeDesc(d))}</div>
         </div>
         ${done ? `<span class="chal-done">${t('challenge.doneTag')}</span>` : (blocked ? '' : `<button class="btn chal-btn" onclick="startChallenge('${d.key}')">${t('challenge.start')}</button>`)}
@@ -764,7 +764,7 @@ function renderChallenge(){
       const mark = h.result === 'done' ? '✅' : '⌛';
       const label = String(h.name || '').trim() || challengeName(d);
       const hTier = challengeHistoryTier(h);
-      return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''} · ${CHALLENGE_TIER_ICONS[hTier]}</div>`;
+      return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''} · ${challengeTierSvg(hTier, 12)}</div>`;
     }).join('') + '</div>';
     // ⑧ 挑戰歷程牆：把歷史畫成小方塊，一眼看得到累積；點任一個看詳情
     const wallRows = st.history.map((h, i) => ({ h, i })).filter(x => challengeDef(x.h.defKey));
@@ -779,7 +779,7 @@ function renderChallenge(){
       const tier = challengeHistoryTier(h);
       const label = String(h.name || '').trim() || challengeName(d);
       const tip = `${label} · ${done ? t('challenge.wallDone') : t('challenge.wallFail')} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}`;
-      return `<span class="chal-wall-tile chal-wall-${tier}${done ? '' : ' is-fail'}" role="button" tabindex="0" title="${escapeHtml(tip)}" onclick="showChallengeHistoryDetail(${x.i})" onkeydown="if(event.key==='Enter'||event.key===' ')showChallengeHistoryDetail(${x.i})">${done ? (CHALLENGE_TIER_ICONS[tier] || d.ico) : '⌛'}</span>`;
+      return `<span class="chal-wall-tile chal-wall-${tier}${done ? '' : ' is-fail'}" role="button" tabindex="0" title="${escapeHtml(tip)}" onclick="showChallengeHistoryDetail(${x.i})" onkeydown="if(event.key==='Enter'||event.key===' ')showChallengeHistoryDetail(${x.i})">${done ? challengeTierSvg(tier, 16) : '⌛'}</span>`;
     }).join('') + '</div>';
     html += `<div class="chal-wall-detail" id="chalWallDetail"></div>`;
   }
@@ -845,8 +845,8 @@ function showChallengeHistoryDetail(i){
   const tier = challengeHistoryTier(h);
   const label = String(h.name || '').trim() || challengeName(d);
   const from = h.startDate || '', to = h.endDate || h.finishedAt || '';
-  box.innerHTML = `<span class="chal-wall-detail-ico">${d.ico}</span> <b>${escapeHtml(label)}</b>${h.name ? ' · ' + escapeHtml(challengeName(d)) : ''}
-    <span class="chal-tier chal-tier-${tier}">${CHALLENGE_TIER_ICONS[tier]} ${t('challenge.tier.' + tier)}</span><br>
+  box.innerHTML = `<span class="chal-wall-detail-ico">${challengeIcon(d, 18)}</span> <b>${escapeHtml(label)}</b>${h.name ? ' · ' + escapeHtml(challengeName(d)) : ''}
+    <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span><br>
     ${from} ~ ${to} · ${done ? t('challenge.wallDone') : t('challenge.wallFail')}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}`;
 }
 // 行內 onclick 用（全域）
@@ -1150,8 +1150,8 @@ function showChallengeDoneMoment(res){
   mask.innerHTML = `<div class="modal moment-modal chal-done-modal">
     <div class="moment-body">
       <div class="moment-kicker">${t('challenge.doneKicker')}</div>
-      <div class="chal-done-tier"><span class="chal-tier chal-tier-lg chal-tier-${challengeHistoryTier(res)}">${CHALLENGE_TIER_ICONS[challengeHistoryTier(res)]} ${t('challenge.tier.' + challengeHistoryTier(res))}</span></div>
-      <div class="moment-ico">${def.ico}</div>
+      <div class="chal-done-tier"><span class="chal-tier chal-tier-lg chal-tier-${challengeHistoryTier(res)}">${challengeTierSvg(challengeHistoryTier(res), 14)} ${t('challenge.tier.' + challengeHistoryTier(res))}</span></div>
+      <div class="moment-ico">${challengeIcon(def, 56)}</div>
       <div class="moment-name">${escapeHtml(String(res.name || '').trim() || challengeName(def))}</div>
       <div class="chal-done-xp">+${res.rewardXP || 0} XP</div>
       <div class="moment-desc">${escapeHtml(challengeDesc(def))}</div>

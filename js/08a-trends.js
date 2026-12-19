@@ -261,7 +261,7 @@ const actW = Math.max(0, Math.min(100, (r.actAvg / 5) * 100));
 const restW = Math.max(0, Math.min(100, (r.restAvg / 5) * 100));
 return `<div class="corr-row" style="--qc:${r.q.color}">
         <div class="cr-head">
-          <span class="cr-name" style="color:var(--qc)">${r.q.icon} ${r.q.name}</span>
+          <span class="cr-name" style="color:var(--qc)">${quadIcon(r.q, 14)} ${r.q.name}</span>
           <span class="cr-verdict ${cls}">${r.delta >= 0 ? '+' : ''}${r.delta.toFixed(1)} · ${txt}</span>
         </div>
         <div class="cr-bars">

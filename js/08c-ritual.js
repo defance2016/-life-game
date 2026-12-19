@@ -137,7 +137,7 @@ function renderFocus(){
     el.innerHTML = `<div class="focus-step">${t('focus.pickSub')}</div>
       <div class="focus-chips">
         ${QUADRANTS.map(q => `<div class="focus-group" style="--qc:${q.color}">
-          <span class="focus-ql" style="color:var(--qc)">${q.icon} ${q.short}</span>
+          <span class="focus-ql" style="color:var(--qc)">${quadIcon(q, 14)} ${q.short}</span>
           ${q.subs.map(sub => `<span class="tag sub-tag" style="color:var(--qc)" onclick="pickFocusSub('${sub.key}')">${sub.short}</span>`).join('')}
         </div>`).join('')}
       </div>

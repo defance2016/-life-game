@@ -62,7 +62,7 @@ function renderHeatmap(){
   const grid = document.getElementById('heatGrid');
   grid.innerHTML = QUADRANTS.map(q => `
     <div class="heat-row" style="--qc:${q.color}">
-<span class="heat-label" style="color:var(--qc)">${q.icon} ${q.short}</span>
+<span class="heat-label" style="color:var(--qc)">${quadIcon(q, 14)} ${q.short}</span>
 ${q.subs.map(sub => {
         const v = currentSubs[sub.key];
         return `<div class="heat-cell" data-quad="${q.key}" data-sub="${sub.key}" style="background:${heatColor(v)}" title="${t('heat.cellTitle', { name: sub.name })}"
@@ -151,7 +151,7 @@ function renderQuadrants(){
     return `
 <div class="quad" id="quad-${q.key}">
         <div class="quad-head" onclick="toggleQuad('${q.key}')" style="--qc:${q.color}">
-          <span class="name" style="color:var(--qc)">${q.icon} ${q.name}</span>
+          <span class="name" style="color:var(--qc)">${quadIcon(q, 16)} ${q.name}</span>
           <span class="right">
             <span class="quad-score" id="quad-${q.key}-score" style="color:var(--qc)">${currentScores[q.key]}</span>
             <span class="chev">▶</span>

@@ -13,7 +13,7 @@ function openSubDetail(quadKey, subKey){
   const q = QUAD_INDEX[quadKey];
   const sub = q.subs.find(s => s.key === subKey);
   if(!sub) return;
-  document.getElementById('subModalTitle').innerHTML = `<span style="color:${q.color}">${q.icon} ${sub.name}</span>`;
+  document.getElementById('subModalTitle').innerHTML = `<span style="color:${q.color}">${quadIcon(q, 18)} ${sub.name}</span>`;
   // 標題與正文統一以 --qc 傳遞象限色（子元素沿用 var(--qc)）
   document.getElementById('subModalTitle').style.setProperty('--qc', q.color);
   document.getElementById('subModalBody').style.setProperty('--qc', q.color);
@@ -37,7 +37,7 @@ function openSubDetail(quadKey, subKey){
   const chips = rel.length ? rel.map(d => {
     const on = !!got[d.code];
     return `<span class="chip badge-mini ${on ? 'on b-' + d.tier : ''}" title="${escapeHtml(d.desc)}"
-      onclick="closeSubDetail();openBadgeWall()">${d.ico} ${escapeHtml(d.name)} ${tierChip(d)}${on ? '' : ' · ' + t('subdetail.locked')}</span>`;
+      onclick="closeSubDetail();openBadgeWall()">${badgeIcon(d, 14)} ${escapeHtml(d.name)} ${tierChip(d)}${on ? '' : ' · ' + t('subdetail.locked')}</span>`;
   }).join('') : `<span class="subdetail-empty">${t('subdetail.noBadge')}</span>`;
   // 相關習慣
   const relHabits = db.getHabits().filter(h => h.sub === subKey || (h.quad === quadKey && !h.sub));
@@ -110,7 +110,7 @@ function renderIssueModal(){
       }).join('')
     : `<div class="exp-empty">${t('exp.empty')}</div>`;
   document.getElementById('modalBody').innerHTML = `
-    <div class="modal-quad">${q ? `<span class="issue-quad-badge" style="background:${q.color}">${q.icon} ${q.name}</span>` : `<span class="issue-quad-badge" style="background:#cbd5e1">${t('issue.uncategorized')}</span>`}${it.done ? ` <span style="color:#16a34a;font-weight:700;font-size:12px">${t('issue.resolved')}</span>` : ''}</div>
+    <div class="modal-quad">${q ? `<span class="issue-quad-badge" style="background:${q.color}">${quadIcon(q, 12)} ${q.name}</span>` : `<span class="issue-quad-badge" style="background:#cbd5e1">${t('issue.uncategorized')}</span>`}${it.done ? ` <span style="color:#16a34a;font-weight:700;font-size:12px">${t('issue.resolved')}</span>` : ''}</div>
     <button class="btn btn-secondary" style="margin-bottom:12px" onclick="shareIssueImage(${it.id})">${t('issue.share')}</button>
     ${statLine}
     <div class="exp-form">
@@ -187,7 +187,7 @@ function openHabitSubPicker(){
     <div class="modal-body">
       <div style="font-size:13px;color:#6b7280;margin-bottom:10px">${t('habitpicker.hint')}</div>
       ${QUADRANTS.map(q => `<div class="tag-group" style="margin-bottom:8px;--qc:${q.color}">
-        <span class="group-label" style="color:var(--qc)">${q.icon}</span>
+        <span class="group-label" style="color:var(--qc)">${quadIcon(q, 14)}</span>
         ${q.subs.map(s => `<span class="tag sub-tag" style="color:var(--qc)"
           onclick="pickHabitSub('${s.key}')">${s.short}</span>`).join('')}
       </div>`).join('')}

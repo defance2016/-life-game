@@ -20,7 +20,7 @@ function renderTagGroups(){
   const wrap = document.getElementById('tagRow');
   wrap.innerHTML = QUADRANTS.map(q => `
     <div class="tag-group" style="--qc:${q.color}">
-<span class="group-label" style="color:var(--qc)">${q.icon}</span>
+<span class="group-label" style="color:var(--qc)">${quadIcon(q, 14)}</span>
 ${q.subs.map(sub => `<span class="tag sub-tag" data-sub="${sub.key}" data-color="${q.color}"
         style="color:var(--qc)" onclick="toggleSubTag(this)">${sub.short}</span>`).join('')}
     </div>`).join('');
@@ -46,13 +46,13 @@ const sub = q ? q.subs.find(s => s.key === h.sub) : null;
 const on = checkedHabits.has(h.id);
 const open = habitSubEditor === h.id;
 const label = q
-        ? `${q.icon} ${sub ? sub.short : t('habit.noSub')}`
+        ? `${quadIcon(q, 12)} ${sub ? sub.short : t('habit.noSub')}`
         : t('habit.uncategorized');
 const editor = open ? `<div class="habit-subs">
           ${QUADRANTS.map(qq => qq.subs.map(s => {
             const active = h.sub === s.key;
             return `<span class="tag sub-tag ${active ? 'selected' : ''}" style="color:${qq.color}"
-              onclick="setHabitSub(${h.id},'${s.key}')">${qq.icon} ${s.short}</span>`;
+              onclick="setHabitSub(${h.id},'${s.key}')">${quadIcon(qq, 12)} ${s.short}</span>`;
           }).join('')).join('')}
           ${h.sub ? `<span class="tag sub-tag" style="color:#94a3b8" onclick="setHabitSub(${h.id},'')">${t('goal.clear')}</span>` : ''}
         </div>` : '';
@@ -96,7 +96,7 @@ function renderHabitList(){
     const sub = q ? q.subs.find(s => s.key === h.sub) : null;
     return `<div class="habit-row ${h.active ? '' : 'off'}" style="cursor:default${q ? ';--qc:' + q.color : ''}">
 <span class="habit-text" style="${h.active ? '' : 'color:#9ca3af;text-decoration:line-through'}">${escapeHtml(h.text)}</span>
-${q ? `<span class="habit-quad" style="color:var(--qc)">${q.icon}${sub ? ' ' + sub.short : ''}</span>` : `<span class="habit-quad" style="color:#94a3b8">${t('habit.uncatShort')}</span>`}
+${q ? `<span class="habit-quad" style="color:var(--qc)">${quadIcon(q, 12)}${sub ? ' ' + sub.short : ''}</span>` : `<span class="habit-quad" style="color:#94a3b8">${t('habit.uncatShort')}</span>`}
 <span class="verdict-btn" onclick="toggleHabitActive(${h.id})">${h.active ? t('habit.deactivate') : t('habit.activate')}</span>
 <span class="issue-del" onclick="deleteHabit(${h.id})">✕</span>
     </div>`;
@@ -125,7 +125,7 @@ function renderStrategyList(){
     const has = added(s.id);
     return `<div class="habit-row" style="cursor:default${q ? ';--qc:' + q.color : ''}">
 <span class="habit-text">${escapeHtml(s.text)}</span>
-${q ? `<span class="habit-quad" style="color:var(--qc)">${q.icon} ${q.short}</span>` : `<span class="habit-quad" style="color:#94a3b8">${t('habit.uncatShort')}</span>`}
+${q ? `<span class="habit-quad" style="color:var(--qc)">${quadIcon(q, 12)} ${q.short}</span>` : `<span class="habit-quad" style="color:#94a3b8">${t('habit.uncatShort')}</span>`}
 <span class="verdict-btn" style="${has ? 'color:#94a3b8;cursor:default' : 'color:#0f766e;cursor:pointer'}"
         ${has ? '' : `onclick="addStrategy('${s.id}')"`}>${has ? t('strategy.added') : t('strategy.addBtn')}</span>
 <span class="issue-del" title="${t('issue.delete')}" onclick="deleteCustomStrategy('${s.id}')">✕</span>
@@ -136,7 +136,7 @@ ${q ? `<span class="habit-quad" style="color:var(--qc)">${q.icon} ${q.short}</sp
     const has = added(s.id);
     return `<div class="habit-row" style="cursor:default;--qc:${q.color}">
 <span class="habit-text">${escapeHtml(s.name)}</span>
-<span class="habit-quad" style="color:var(--qc)">${q.icon} ${q.short}</span>
+<span class="habit-quad" style="color:var(--qc)">${quadIcon(q, 12)} ${q.short}</span>
 <span class="verdict-btn" style="${has ? 'color:#94a3b8;cursor:default' : 'color:#0f766e;cursor:pointer'}"
         ${has ? '' : `onclick="addStrategy('${s.id}')"`}>${has ? t('strategy.added') : t('strategy.addBtn')}</span>
     </div>`;

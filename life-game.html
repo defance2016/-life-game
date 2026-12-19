@@ -267,6 +267,8 @@
   .chip-row { display:flex; flex-wrap:wrap; gap:6px; }
 
   /* ===== 打卡：子維度標籤 ===== */
+  /* SVG 圖示：inline svg 跟著文字基線走；vertical-align 讓它跟相鄰文字置中 */
+  .ui-ico { display:inline-block; vertical-align:middle; flex:none; }
   .tag-groups { display:flex; flex-direction:column; gap:6px; margin:10px 0; }
   .tag-group { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
   .tag-group .group-label { font-size:12px; font-weight:700; width:52px; }
@@ -949,7 +951,7 @@
     transition: color .18s, background .18s, transform .12s;
     -webkit-tap-highlight-color: transparent;
   }
-  .tabbar-btn .tb-ico { font-size: 20px; line-height: 1; transition: transform .18s; }
+  .tabbar-btn .tb-ico { font-size: 20px; line-height: 1; transition: transform .18s; display:inline-flex; align-items:center; justify-content:center; height:20px; }
   .tabbar-btn .tb-label { font-size: 11px; font-weight: 600; }
   .tabbar-btn.active { color: #0f766e; }
   .tabbar-btn.active .tb-ico { transform: translateY(-1px) scale(1.08); }
@@ -1447,25 +1449,25 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.48</div>
+    <div class="app-version" id="appVersion">v2.49</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
   <nav class="tabbar" id="tabbar" aria-label="分頁導航" role="tablist">
     <button class="tabbar-btn active" data-target="today" role="tab" aria-selected="true" onclick="switchTab('today')">
-      <span class="tb-ico">☀️</span><span class="tb-label" data-i18n="tab.today">今日</span>
+      <span class="tb-ico" data-icon="tab-today">☀️</span><span class="tb-label" data-i18n="tab.today">今日</span>
     </button>
     <button class="tabbar-btn" data-target="review" role="tab" aria-selected="false" onclick="switchTab('review')">
-      <span class="tb-ico">📊</span><span class="tb-label" data-i18n="tab.review">複盤</span>
+      <span class="tb-ico" data-icon="tab-review">📊</span><span class="tb-label" data-i18n="tab.review">複盤</span>
     </button>
     <button class="tabbar-btn" data-target="log" role="tab" aria-selected="false" onclick="switchTab('log')">
-      <span class="tb-ico">📓</span><span class="tb-label" data-i18n="tab.log">記錄</span>
+      <span class="tb-ico" data-icon="tab-log">📓</span><span class="tb-label" data-i18n="tab.log">記錄</span>
     </button>
     <button class="tabbar-btn" data-target="growth" role="tab" aria-selected="false" onclick="switchTab('growth')">
-      <span class="tb-ico">🌱</span><span class="tb-label" data-i18n="tab.growth">成長</span>
+      <span class="tb-ico" data-icon="tab-growth">🌱</span><span class="tb-label" data-i18n="tab.growth">成長</span>
     </button>
     <button class="tabbar-btn" data-target="settings" role="tab" aria-selected="false" onclick="switchTab('settings')">
-      <span class="tb-ico">⚙️</span><span class="tb-label" data-i18n="tab.settings">設定</span>
+      <span class="tb-ico" data-icon="tab-settings">⚙️</span><span class="tb-label" data-i18n="tab.settings">設定</span>
     </button>
   </nav>
 
@@ -1495,6 +1497,7 @@
 
 <!-- 腳本拆成多個經典（非 module）腳本：共用全域作用域，載入順序不可調換 -->
 <script src="js/00-globals.js" defer></script>
+<script src="js/00c-icons.js" defer></script>
 <script src="js/01-strings.js" defer></script>
 <script src="js/02-data.js" defer></script>
 <script src="js/03-model.js" defer></script>

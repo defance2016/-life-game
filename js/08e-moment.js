@@ -106,7 +106,7 @@ function flushMomentToast(){
   mask.innerHTML = `<div class="modal moment-modal">
     <div class="moment-body">
       <div class="moment-kicker">${t('moment.kicker')}</div>
-      <div class="moment-ico" style="color:${q.color}">${q.icon}</div>
+      <div class="moment-ico" style="color:${q.color}">${quadIcon(q, 48)}</div>
       <div class="moment-name">${escapeHtml(sub.name)}</div>
       <div class="moment-desc" style="color:${q.color}">${t('moment.threshold', { sub: escapeHtml(sub.name), v: hit.v })}</div>
       <button class="btn btn-primary" onclick="nextMomentToast()">${t('moment.continue')}</button>
