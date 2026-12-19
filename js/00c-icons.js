@@ -1,5 +1,5 @@
 /* 00c-icons — 自繪 SVG 圖示：同步內聯版
- * 圖檔來源 images/icons/ui/*.svg（由 svg-deliverable 交付，MIT；生成方式見 docs/SVG-ICONS-PLAN.md）。
+ * 圖檔來源 images/icons/ui/*.svg（自繪圖示，MIT；生成方式見 docs/SVG-ICONS-PLAN.md）。
  * 為什麼要內嵌：本專案大量用同步 innerHTML 模板字串渲染，fetch+DOMParser 的非同步
  * 版在重繪時會閃動或競態；直接把 path 內嵌成字串，模板可同步插入 <svg>。
  * 顏色一律 stroke=currentColor，外層用 CSS color/--qc 控制；找不到圖示回退 emoji。
@@ -140,7 +140,7 @@ function badgeIcon(d, size){
   return uiIcon(name, size == null ? 24 : size);
 }
 
-// 挑戰圖示顏色（與 svg-deliverable manifest 的 color_map 一致）
+// 挑戰圖示顏色（與自繪圖示的配色表一致）
 const UI_CH_COLOR = {
   'ch-streak':'#ef4444', 'ch-all4':'#ef4444', 'ch-diary':'#6366f1', 'ch-xp':'#eab308',
   'ch-levelup':'#ef4444', 'ch-days':'#06b6d4', 'ch-body':'#22c55e', 'ch-habit':'#10b981', 'ch-custom':'#ec4899',
