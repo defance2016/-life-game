@@ -97,7 +97,7 @@ function renderBadges(){
   const head = `
     <div class="badge-wall-head">
 <div>
-  <div class="bwh-title">🏅 ${t('badge.unlocked', { n: prog.unlockedCount, total: prog.totalCount })}</div>
+  <div class="bwh-title">${uiIcon('badge-all4', 14)} ${t('badge.unlocked', { n: prog.unlockedCount, total: prog.totalCount })}</div>
   <div class="bwh-sub">${t('badge.wallSub')}</div>
 </div>
 <div class="bwh-pct">${pct}%</div>
@@ -143,7 +143,7 @@ function renderHeaderLevel(){
   const right = p.next ? t('hl.need', { d: Math.max(0, p.next.xp - p.totalXP), lv: p.next.lv }) : t('hl.max');
   el.innerHTML = `
     <div class="hl-top">
-      <span class="hl-lv">⚡ Lv${p.level.lv} ${p.level.name}</span>
+      <span class="hl-lv">${uiIcon('ch-xp', 14)} Lv${p.level.lv} ${p.level.name}</span>
 <span class="hl-xp">${nextTxt} XP</span>
     </div>
     <div class="hl-bar"><i style="width:${p.levelProgress.toFixed(1)}%"></i></div>

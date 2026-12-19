@@ -114,7 +114,7 @@ function renderFocus(){
   if(rec && rec.step === 'done'){
     const idx = rec.sub ? SUB_INDEX[rec.sub] : null;
     el.innerHTML = `<div class="focus-done">
-      <div class="focus-done-ico">✅</div>
+      <div class="focus-done-ico">${uiIcon('status-done', 26, '#16a34a')}</div>
       <div class="focus-done-txt">
         <div>${t('focus.todayDone', { sub: idx ? escapeHtml(idx.sub.short) : '' })}</div>
         ${rec.why ? `<div class="focus-done-sub">「${escapeHtml(rec.why)}」</div>` : ''}

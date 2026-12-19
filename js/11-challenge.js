@@ -72,7 +72,7 @@ function challengeTier(def){
   const days = def && def.days > 0 ? def.days : 30;
   return challengeTierFromScore((def && def.target || 1) * Math.max(1, days));
 }
-function challengeTierIcon(def){ return CHALLENGE_TIER_ICONS[challengeTier(def)] || ''; }
+function challengeTierIcon(def, size){ return challengeTierSvg(challengeTier(def), size == null ? 14 : size); }
 function challengeTierLabel(def){ return t('challenge.tier.' + challengeTier(def)); }
 // 自訂比賽名：有存就用，沒存才退回內建名稱
 function challengeDisplayName(def){
@@ -761,7 +761,7 @@ function renderChallenge(){
     html += `<div class="chal-sub">${t('challenge.history')}</div><div class="chal-hist">` + st.history.slice(0, 5).map(h => {
       const d = challengeDef(h.defKey);
       if(!d) return '';
-      const mark = h.result === 'done' ? '✅' : '⌛';
+      const mark = h.result === 'done' ? uiIcon('status-done', 13) : uiIcon('status-hourglass', 13);
       const label = String(h.name || '').trim() || challengeName(d);
       const hTier = challengeHistoryTier(h);
       return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''} · ${challengeTierSvg(hTier, 12)}</div>`;
@@ -779,14 +779,14 @@ function renderChallenge(){
       const tier = challengeHistoryTier(h);
       const label = String(h.name || '').trim() || challengeName(d);
       const tip = `${label} · ${done ? t('challenge.wallDone') : t('challenge.wallFail')} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}`;
-      return `<span class="chal-wall-tile chal-wall-${tier}${done ? '' : ' is-fail'}" role="button" tabindex="0" title="${escapeHtml(tip)}" onclick="showChallengeHistoryDetail(${x.i})" onkeydown="if(event.key==='Enter'||event.key===' ')showChallengeHistoryDetail(${x.i})">${done ? challengeTierSvg(tier, 16) : '⌛'}</span>`;
+      return `<span class="chal-wall-tile chal-wall-${tier}${done ? '' : ' is-fail'}" role="button" tabindex="0" title="${escapeHtml(tip)}" onclick="showChallengeHistoryDetail(${x.i})" onkeydown="if(event.key==='Enter'||event.key===' ')showChallengeHistoryDetail(${x.i})">${done ? challengeTierSvg(tier, 16) : uiIcon('status-hourglass', 14)}</span>`;
     }).join('') + '</div>';
     html += `<div class="chal-wall-detail" id="chalWallDetail"></div>`;
   }
   // 賽季連續達成：連續幾週完成賽季挑戰（只算賽季 pool 裡的 key，重設在斷檔那週）
   const seasonStreak = challengeSeasonStreak();
   if(seasonStreak > 0){
-    html += `<div class="chal-streak">🔥 ${t('challenge.seasonStreak', { n: seasonStreak })}</div>`;
+    html += `<div class="chal-streak">${uiIcon('ch-streak', 14, UI_CH_COLOR['ch-streak'])} ${t('challenge.seasonStreak', { n: seasonStreak })}</div>`;
   }
   // 邀請碼輸入區（零後端：輸入對方分享的邀請碼 → 同一期間同場挑戰）
   if(!a){

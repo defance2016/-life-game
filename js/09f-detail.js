@@ -54,7 +54,7 @@ function openSubDetail(quadKey, subKey){
       <div><div class="subdetail-sec" style="margin:0">${t('subdetail.scoreCount')}</div><div style="font-size:30px;font-weight:800;color:var(--qc)">${hist.length}</div></div>
     </div>
     <div class="chip-row" style="margin-bottom:6px">
-      <span class="chip">🎯 ${goalTxt}</span>
+      <span class="chip">${uiIcon('ch-mission', 14)} ${goalTxt}</span>
     </div>
     <div class="subdetail-sec">${t('subdetail.scoreHist')}</div>
     ${histHtml}
@@ -86,9 +86,9 @@ function renderIssueModal(){
   document.getElementById('modalTitle').textContent = it.text;
   const exps = it.experiments || [];
   const VERDICTS = [
-    { k:'effective', ico:'✅', label: t('exp.verdictEffective') },
-    { k:'ineffective', ico:'❌', label: t('exp.verdictIneffective') },
-    { k:'pending', ico:'⏳', label: t('exp.verdictPending') },
+    { k:'effective', ico:'verdict-effective', label: t('exp.verdictEffective') },
+    { k:'ineffective', ico:'verdict-ineffective', label: t('exp.verdictIneffective') },
+    { k:'pending', ico:'verdict-pending', label: t('exp.verdictPending') },
   ];
   const nEff = exps.filter(e => e.verdict === 'effective').length;
   const nIneff = exps.filter(e => e.verdict === 'ineffective').length;
@@ -97,7 +97,7 @@ function renderIssueModal(){
   const expHtml = exps.length
     ? exps.map(e => {
         const sec = (label, val) => val ? `<div class="exp-sec"><b>${label}</b><span>${escapeHtml(val)}</span></div>` : '';
-        const vBtns = VERDICTS.map(v => `<span class="verdict-btn ${e.verdict === v.k ? 'active-' + v.k : ''}" onclick="setVerdict(${it.id},${e.id},'${v.k}')">${v.ico} ${v.label}</span>`).join('');
+        const vBtns = VERDICTS.map(v => `<span class="verdict-btn ${e.verdict === v.k ? 'active-' + v.k : ''}" onclick="setVerdict(${it.id},${e.id},'${v.k}')">${uiIcon(v.ico, 14)} ${v.label}</span>`).join('');
         const toHabit = e.verdict === 'effective' && e.steps
           ? `<span class="exp-tohabit ${e.habitId ? 'done' : ''}" onclick="${e.habitId ? '' : `makeHabit(${it.id},${e.id})`}">${e.habitId ? t('exp.habitDone') : t('exp.makeHabit')}</span>`
           : '';

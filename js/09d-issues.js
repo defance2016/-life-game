@@ -72,7 +72,7 @@ function renderTimeline(){
   events.forEach(ev => {
     if(ev.date !== curDate){ curDate = ev.date; html += `<div class="tl-date">${ev.date}</div>`; }
     const [kcls, klabel] = KIND[ev.kind];
-    const qTag = ev.quad ? `<span style="font-size:11px;font-weight:700;color:${ev.color};margin-left:6px">${ev.quad.icon}${ev.quad.short}</span>` : '';
+    const qTag = ev.quad ? `<span style="font-size:11px;font-weight:700;color:${ev.color};margin-left:6px;display:inline-flex;align-items:center;gap:2px">${quadIcon(ev.quad, 12)}${ev.quad.short}</span>` : '';
     const click = ev.issueId ? ` onclick="openIssueModal(${ev.issueId})"` : '';
     html += `<div class="tl-item" style="color:${ev.color}"${click}>
       <span class="tl-kind ${kcls}">${klabel}</span>${qTag}

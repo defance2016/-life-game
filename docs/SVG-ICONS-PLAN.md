@@ -156,3 +156,5 @@
   - emoji fallback 表：`UI_ICON_FALLBACK`；`QUADRANTS[].icon`、`CHALLENGE_DEFS[].ico`、`BADGE_DEFS[].ico` 保留 emoji 字串不動。
 - [ ] canvas 分享圖（`08b-monthly.js` L295、`09b-share.js` L168/L198/L252、`11-challenge.js` L919/1203/1207）仍用 `fillText(emoji)`，第二階段再改 `drawImage`。
 - [x] 徽章牆 55 張卡實測全有 SVG；sh scripts/verify.sh 通過。
+- [x] 補畫 5 張（Lucide 風格：viewBox 24 / stroke-width 2 / round / currentColor）：`verdict-effective`（實驗結論·有效）、`verdict-ineffective`（無效）、`verdict-pending`（待觀察）、`status-done`（完成勾）、`status-hourglass`（待處理沙漏）。已接上 `09f-detail` verdict 按鈕與目標 chip、`09d-issues` 時間軸象限標籤、`11-challenge` 賽季 🔥 / 歷史狀態 / 牆格、`06-today` 目標達成勾、`09a-diary` 徽章牆標題與等級、`08c-ritual` 聚焦完成態。共 83 個 SVG 圖示。
+- [ ] 仍保留：`verdict-pending` 以外的 `exp.makeHabit` ➕ 等 i18n 文案 emoji、modal/guide 的 ✕ ✓ 純 UI 符號、挑戰徽章名稱字串內的 emoji、canvas `fillText`。

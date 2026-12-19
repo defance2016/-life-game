@@ -75,6 +75,8 @@ const UI_ICON_INNER = {
   "quad-mind": "<path d=\"M9 18h6m-5 4h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2\"/>",
   "quad-spirit": "<path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78\"/>",
   "quad-voc": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\"/><path d=\"M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/>",
+  "status-done": "<path d=\"M7 12.5l3.2 3.2L17 8\"/>",
+  "status-hourglass": "<path d=\"M6 3h12M6 21h12M7 3v3c0 2 5 4 5 6s-5 4-5 6v3m10-18v3c0 2-5 4-5 6s5 4 5 6v3\"/>",
   "tab-growth": "<path d=\"M12 22V8m-7 4c0-5 4-8 7-8s7 3 7 8\"/><path d=\"M5 17c0-4 3.5-7 7-7s7 3 7 7\"/>",
   "tab-log": "<path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2\"/>",
   "tab-review": "<path d=\"M3 3v18h18\"/><path d=\"M7 12h3v6H7zm5-4h3v10h-3zm5-4h3v14h-3z\"/>",
@@ -83,6 +85,9 @@ const UI_ICON_INNER = {
   "tier-bronze": "<path d=\"M7 4V2h10v2M7 4l2 6m8-6-2 6\"/><circle cx=\"12\" cy=\"14\" r=\"6\"/>",
   "tier-gold": "<path d=\"M7 4V2h10v2M7 4l2 6m8-6-2 6\"/><circle cx=\"12\" cy=\"14\" r=\"6\"/><path d=\"m12 10 1.5 3 3.5.5-2.5 2.5.5 3.5-3-1.5-3 1.5.5-3.5L7 13.5l3.5-.5z\"/>",
   "tier-silver": "<path d=\"M7 4V2h10v2M7 4l2 6m8-6-2 6\"/><circle cx=\"12\" cy=\"14\" r=\"6\"/><path d=\"M12 11v6m-2.5-3.5L12 16m2.5-2.5L12 16\"/>",
+  "verdict-effective": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.8 2.8L16.5 9.5\"/>",
+  "verdict-ineffective": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 9l6 6m0-6l-6 6\"/>",
+  "verdict-pending": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
 };
 
 // 象限 key → 圖示名

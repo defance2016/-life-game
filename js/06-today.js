@@ -222,7 +222,7 @@ function renderGoalSummary(){
     return `<div class="insight-row" style="cursor:pointer;--qc:${i.q.color}" onclick="openSubDetail('${i.q.key}','${i.sub.key}')">
 <span class="k" style="color:var(--qc);width:96px">${i.sub.short}</span>
 <span class="bar-wrap"><span class="bar" style="width:${Math.min(100,i.cnt/i.goal*100)}%;background:${ok?'#16a34a':i.q.color}"></span></span>
-<span style="width:70px;text-align:right;font-size:12px;color:#6b7280">${i.cnt}/${i.goal}${ok?' ✅':''}</span>
+<span style="width:70px;text-align:right;font-size:12px;color:#6b7280">${i.cnt}/${i.goal}${ok?' '+uiIcon('status-done', 12, '#16a34a'):''}</span>
     </div>`;
   }).join('') + `<div style="font-size:12px;color:#9ca3af;margin-top:6px">${t('goal.summary', { done, total: items.length })}</div>`;
 }
