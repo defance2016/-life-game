@@ -153,7 +153,8 @@ python3 -m http.server 8000
 
 ```
 2026Ren/
-├── life-game.html   # 頁面骨架（HTML + 內嵌 CSS），以 defer 依序載入 js/*.js
+├── life-game.html   # 頁面骨架（HTML），以 defer 依序載入 js/*.js
+├── styles.css       # 全部樣式（從 html 抽出，改它一樣要升 CACHE）
 ├── manifest.json    # PWA manifest（安裝名稱、圖示、standalone 模式）
 ├── images/          # 所有圖片集中於此（圖示與截圖）
 │   ├── icons/       # PWA 圖示 PNG（由 scripts/gen-icons.py 生成）
