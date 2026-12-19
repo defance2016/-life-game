@@ -966,11 +966,28 @@
     padding: 6px 2px; border-radius: 12px; font-family: inherit;
     transition: color .18s, background .18s, transform .12s;
     -webkit-tap-highlight-color: transparent;
+    position: relative;
   }
-  .tabbar-btn .tb-ico { font-size: 20px; line-height: 1; transition: transform .18s; display:inline-flex; align-items:center; justify-content:center; height:20px; }
-  .tabbar-btn .tb-label { font-size: 11px; font-weight: 600; }
+  .tabbar-btn .tb-ico {
+    font-size: 20px; line-height: 1; display:inline-flex; align-items:center; justify-content:center; height:20px;
+    transition: transform .28s cubic-bezier(.34,1.56,.64,1);
+  }
+  .tabbar-btn .tb-label { font-size: 11px; font-weight: 600; transition: transform .22s cubic-bezier(.34,1.56,.64,1); }
   .tabbar-btn.active { color: #0f766e; }
-  .tabbar-btn.active .tb-ico { transform: translateY(-1px) scale(1.08); }
+  /* 選中時圖示彈一下（class 才加上那刻播一次）；切回已 active 的頁不重播 */
+  .tabbar-btn.active .tb-ico { transform: translateY(-2px) scale(1.12); animation: tabPop .36s cubic-bezier(.34,1.56,.64,1); }
+  .tabbar-btn.active .tb-label { transform: translateY(-1px); }
+  @keyframes tabPop {
+    0% { transform: translateY(0) scale(1); }
+    55% { transform: translateY(-4px) scale(1.24); }
+    100% { transform: translateY(-2px) scale(1.12); }
+  }
+  /* 桌面 hover：圖示微上浮放大、底色浮現；手機沒有 hover 不影響 */
+  @media (hover: hover) {
+    .tabbar-btn:hover:not(.active) { color: #64748b; background: rgba(15,118,110,.05); }
+    .tabbar-btn:hover:not(.active) .tb-ico { transform: translateY(-2px) scale(1.1); }
+    .tabbar-btn:hover:not(.active) .tb-label { transform: translateY(-1px); }
+  }
   .tabbar-btn:active { transform: scale(.94); }
   .tabbar-btn:focus-visible { outline: 2px solid #0f766e; outline-offset: -2px; }
   body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -998,16 +1015,27 @@
   .toggle[aria-expanded="true"]:not([data-i18n])::after { content: "▴"; margin-left: 4px; }
 
   /* ===== 分頁導航：當前頁籤底色（不只靠顏色，也有字重與下劃線） ===== */
-  .tabbar-btn { position: relative; }
   .tabbar-btn.active { background: rgba(15,118,110,.08); }
   .tabbar-btn.active::after {
     content: ""; position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
     width: 22px; height: 3px; border-radius: 2px; background: currentColor; opacity: .9;
+    animation: tabBarIn .28s ease-out;
   }
+  @keyframes tabBarIn { from { width: 0; opacity: 0; } to { width: 22px; opacity: .9; } }
+  /* 選中時一道斜向掃光掃過（跟徽章同語言；用背景漸層留在按鈕範圍內，不設 overflow 以免裁掉圖示上浮） */
+  .tabbar-btn.active::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.7) 50%, transparent 62%);
+    background-size: 260% 100%; background-position: 130% 0; background-repeat: no-repeat;
+    animation: tabShine .55s ease .06s forwards;
+  }
+  @keyframes tabShine { from { background-position: 130% 0; } to { background-position: -40% 0; } }
   .tabbar-btn:focus-visible { outline: 2px solid #0f766e; outline-offset: -2px; }
   /* 尊重「減少動態效果」偏好 */
   @media (prefers-reduced-motion: reduce) {
-    .tabbar-btn, .tabbar-btn .tb-ico, .card[data-tab].tab-active { transition: none; animation: none !important; }
+    .tabbar-btn, .tabbar-btn .tb-ico, .tabbar-btn .tb-label, .card[data-tab].tab-active { transition: none; animation: none !important; }
+    .tabbar-btn.active::after, .tabbar-btn.active::before { animation: none !important; }
+    .tabbar-btn.active::before { opacity: 0; }
     .badge, .badge .ico, .badge.unlocked::after { transition: none !important; animation: none !important; }
     html { scroll-behavior: auto; }
   }
@@ -1019,6 +1047,7 @@
     .tabbar-btn:focus-visible { outline-color: #2dd4bf; }
     .card { border-color: rgba(148,163,184,.08); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5); }
     .tabbar-btn.active { background: rgba(45,212,191,.12); }
+    .tabbar-btn.active::before { background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.22) 50%, transparent 62%); }
   }
 
   /* ===== 桌面端：底部導航改為置中膠囊（不再橫跨全屏） ===== */
@@ -1039,6 +1068,7 @@
     .tabbar-btn .tb-label { font-size: 11px; }
     .tabbar-btn.active .tb-ico { transform: scale(1.06); }
     .tabbar-btn.active::after { display: none; }
+    .tabbar-btn.active::before { border-radius: 999px; }
     body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   }
 
@@ -1466,7 +1496,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.52</div>
+    <div class="app-version" id="appVersion">v2.53</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->
