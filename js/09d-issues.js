@@ -9,7 +9,7 @@ function renderIssueQuads(){
   const el = document.getElementById('issueQuads');
   el.innerHTML = QUADRANTS.map(q => `
     <span class="quad-pill ${selectedIssueQuad === q.key ? 'active' : ''}" style="color:${q.color}"
-      data-quad="${q.key}" onclick="pickIssueQuad('${q.key}')">${q.icon} ${q.short}</span>`).join('');
+      data-quad="${q.key}" onclick="pickIssueQuad('${q.key}')">${quadIcon(q, 14)} ${q.short}</span>`).join('');
 }
 function pickIssueQuad(key){
   selectedIssueQuad = (selectedIssueQuad === key) ? null : key;
@@ -21,7 +21,7 @@ function renderIssues(){
   if(list.length === 0){ el.innerHTML = `<div class="issue-empty">${t('issue.empty')}</div>`; renderTimeline(); return; }
   el.innerHTML = list.map(it => {
     const q = QUAD_INDEX[it.quad];
-    const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="${t('issue.switchQuad')}">${q.icon} ${q.short}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="${t('issue.assignQuad')}">${t('issue.uncategorized')}</span> `;
+    const badge = q ? `<span class="issue-quad-badge" style="background:${q.color}" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="${t('issue.switchQuad')}">${quadIcon(q, 12)} ${q.short}</span> ` : `<span class="issue-quad-badge" style="background:#cbd5e1" onclick="event.stopPropagation();cycleIssueQuad(${it.id})" title="${t('issue.assignQuad')}">${t('issue.uncategorized')}</span> `;
     const expCount = (it.experiments || []).length;
     const expTag = expCount ? t('issue.expCount', { n: expCount }) : '';
     return `
@@ -72,7 +72,7 @@ function renderTimeline(){
   events.forEach(ev => {
     if(ev.date !== curDate){ curDate = ev.date; html += `<div class="tl-date">${ev.date}</div>`; }
     const [kcls, klabel] = KIND[ev.kind];
-    const qTag = ev.quad ? `<span style="font-size:11px;font-weight:700;color:${ev.color};margin-left:6px">${ev.quad.icon}${ev.quad.short}</span>` : '';
+    const qTag = ev.quad ? `<span style="font-size:11px;font-weight:700;color:${ev.color};margin-left:6px;display:inline-flex;align-items:center;gap:2px">${quadIcon(ev.quad, 12)}${ev.quad.short}</span>` : '';
     const click = ev.issueId ? ` onclick="openIssueModal(${ev.issueId})"` : '';
     html += `<div class="tl-item" style="color:${ev.color}"${click}>
       <span class="tl-kind ${kcls}">${klabel}</span>${qTag}

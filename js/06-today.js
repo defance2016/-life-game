@@ -62,7 +62,7 @@ function renderHeatmap(){
   const grid = document.getElementById('heatGrid');
   grid.innerHTML = QUADRANTS.map(q => `
     <div class="heat-row" style="--qc:${q.color}">
-<span class="heat-label" style="color:var(--qc)">${q.icon} ${q.short}</span>
+<span class="heat-label" style="color:var(--qc)">${quadIcon(q, 14)} ${q.short}</span>
 ${q.subs.map(sub => {
         const v = currentSubs[sub.key];
         return `<div class="heat-cell" data-quad="${q.key}" data-sub="${sub.key}" style="background:${heatColor(v)}" title="${t('heat.cellTitle', { name: sub.name })}"
@@ -151,7 +151,7 @@ function renderQuadrants(){
     return `
 <div class="quad" id="quad-${q.key}">
         <div class="quad-head" onclick="toggleQuad('${q.key}')" style="--qc:${q.color}">
-          <span class="name" style="color:var(--qc)">${q.icon} ${q.name}</span>
+          <span class="name" style="color:var(--qc)">${quadIcon(q, 16)} ${q.name}</span>
           <span class="right">
             <span class="quad-score" id="quad-${q.key}-score" style="color:var(--qc)">${currentScores[q.key]}</span>
             <span class="chev">▶</span>
@@ -222,7 +222,7 @@ function renderGoalSummary(){
     return `<div class="insight-row" style="cursor:pointer;--qc:${i.q.color}" onclick="openSubDetail('${i.q.key}','${i.sub.key}')">
 <span class="k" style="color:var(--qc);width:96px">${i.sub.short}</span>
 <span class="bar-wrap"><span class="bar" style="width:${Math.min(100,i.cnt/i.goal*100)}%;background:${ok?'#16a34a':i.q.color}"></span></span>
-<span style="width:70px;text-align:right;font-size:12px;color:#6b7280">${i.cnt}/${i.goal}${ok?' ✅':''}</span>
+<span style="width:70px;text-align:right;font-size:12px;color:#6b7280">${i.cnt}/${i.goal}${ok?' '+uiIcon('status-done', 12, '#16a34a'):''}</span>
     </div>`;
   }).join('') + `<div style="font-size:12px;color:#9ca3af;margin-top:6px">${t('goal.summary', { done, total: items.length })}</div>`;
 }

@@ -32,7 +32,7 @@ return (c.entry || '').toLowerCase().includes(kw) || c.date.includes(kw) || subN
 <div class="df-chips">
   <span class="df-chip ${f.mode==='all'?'active':''}" onclick="setDiaryFilter('all')">${t('diary.filterAll', { n: all.length })}</span>
   <span class="df-chip ${f.mode==='entry'?'active':''}" onclick="setDiaryFilter('entry')">${t('diary.filterEntry')}</span>
-  ${QUADRANTS.map(q => `<span class="df-chip ${f.mode==='quad'&&f.quad===q.key?'active':''}" style="--c:${q.color}" onclick="setDiaryFilter('quad','${q.key}')">${q.icon}</span>`).join('')}
+  ${QUADRANTS.map(q => `<span class="df-chip ${f.mode==='quad'&&f.quad===q.key?'active':''}" style="--c:${q.color}" onclick="setDiaryFilter('quad','${q.key}')">${quadIcon(q, 14)}</span>`).join('')}
 </div>
 <input class="df-search" placeholder="${t('diary.searchPh')}" value="${escapeHtml(f.q || '')}" oninput="setDiaryQuery(this.value)">
     </div>`;
@@ -41,7 +41,7 @@ return (c.entry || '').toLowerCase().includes(kw) || c.date.includes(kw) || subN
     return;
   }
   el.innerHTML = filterBar + shown.map(c=>{
-    const mood = ['','😢','😔','😐','🙂','😄'][c.mood] || '';
+    const mood = moodIcon(c.mood, 14);
     const subs = (c.subs || []).map(k => subMap[k] ? `<span style="color:${subMap[k].color};font-weight:600">${subMap[k].name}</span>` : `<span style="color:#9ca3af">${escapeHtml(String(k))}</span>`).join(' · ');
     const tagLine = subs;
     // 當天達成的策略組合
@@ -97,7 +97,7 @@ function renderBadges(){
   const head = `
     <div class="badge-wall-head">
 <div>
-  <div class="bwh-title">🏅 ${t('badge.unlocked', { n: prog.unlockedCount, total: prog.totalCount })}</div>
+  <div class="bwh-title">${uiIcon('badge-all4', 14)} ${t('badge.unlocked', { n: prog.unlockedCount, total: prog.totalCount })}</div>
   <div class="bwh-sub">${t('badge.wallSub')}</div>
 </div>
 <div class="bwh-pct">${pct}%</div>
@@ -108,7 +108,7 @@ function renderBadges(){
     const ql = prog.quadLevels[q.key];
     const hint = ql.nextTh != null ? t('quadlevel.need', { d: ql.remain }) : t('quadlevel.max');
     return `<span class="ql-pill" style="border-color:${q.color};color:${q.color}" title="${t('quadlevel.title', { name: q.name, d: ql.count, hint })}"` + `">
-${q.icon} Lv${ql.lv}<em>${t('quadlevel.days', { d: ql.count })}</em></span>`;
+${quadIcon(q, 14)} Lv${ql.lv}<em>${t('quadlevel.days', { d: ql.count })}</em></span>`;
   }).join('')}</div>`;
   const guideEmpty = (!prog.unlockedCount && !prog.stats.valid.length)
     ? `<div class="badge-wall-empty">${t('badge.wallEmpty')}</div>` : '';
@@ -121,7 +121,7 @@ const on = !!badges[d.code];
 const pr = on ? null : badgeProgress(d, prog.stats);
 const prTxt = pr ? `　${Math.min(pr.cur, pr.goal)}/${pr.goal}` : '';
 return `<div class="badge b-${d.tier} ${on ? 'unlocked' : ''}" title="${escapeHtml(d.desc)}${on ? ' · ' + t('badge.toastDate', { date: badges[d.code] }) : ''}">
-  <div class="ico">${d.ico}</div>
+  <div class="ico">${badgeIcon(d, 24)}</div>
   <div class="nm">${escapeHtml(d.name)}</div>
   <div class="req">${on ? badges[d.code] : tierChip(d) + prTxt}</div>
 </div>`;
@@ -143,7 +143,7 @@ function renderHeaderLevel(){
   const right = p.next ? t('hl.need', { d: Math.max(0, p.next.xp - p.totalXP), lv: p.next.lv }) : t('hl.max');
   el.innerHTML = `
     <div class="hl-top">
-      <span class="hl-lv">⚡ Lv${p.level.lv} ${p.level.name}</span>
+      <span class="hl-lv">${uiIcon('ch-xp', 14)} Lv${p.level.lv} ${p.level.name}</span>
 <span class="hl-xp">${nextTxt} XP</span>
     </div>
     <div class="hl-bar"><i style="width:${p.levelProgress.toFixed(1)}%"></i></div>
@@ -182,7 +182,7 @@ function flushBadgeToast(){
   mask.innerHTML = `<div class="modal badge-modal">
     <div class="badge-modal-body">
 <div class="bm-kicker">${t('badge.toastKicker')}</div>
-<div class="bm-ico">${d.ico}</div>
+<div class="bm-ico">${badgeIcon(d, 64)}</div>
 <div class="bm-tier" style="background:${tier.bg};color:${tier.color}">${tier.name}</div>
 <div class="bm-name">${escapeHtml(d.name)}</div>
 <div class="bm-desc">${escapeHtml(d.desc)}</div>

@@ -153,7 +153,8 @@ python3 -m http.server 8000
 
 ```
 2026Ren/
-├── life-game.html   # 頁面骨架（HTML + 內嵌 CSS），以 defer 依序載入 js/*.js
+├── life-game.html   # 頁面骨架（HTML），以 defer 依序載入 js/*.js
+├── styles.css       # 全部樣式（從 html 抽出，改它一樣要升 CACHE）
 ├── manifest.json    # PWA manifest（安裝名稱、圖示、standalone 模式）
 ├── images/          # 所有圖片集中於此（圖示與截圖）
 │   ├── icons/       # PWA 圖示 PNG（由 scripts/gen-icons.py 生成）
@@ -161,7 +162,9 @@ python3 -m http.server 8000
 │   └── screenshots/ # README 截圖（由 Playwright 產生）
 ├── js/              # 頁面腳本：經典 script（非 module），共用全域作用域，順序不可調換
 │   ├── 00-globals.js  # 全域錯誤兜底
-│   ├── 01-strings.js  # i18n：zh-Hant / en 字典
+│   ├── 01-strings.js  # i18n 容器：t / setLang / applyI18n
+│   ├── 01-strings-zh.js # zh-Hant 字典
+│   ├── 01-strings-en.js # en 字典
 │   ├── 02-data.js     # 資料服務層：命名空間、Schema 版本、遷移
 │   ├── 03-model.js    # LocalStorage 存取、日期、四象限／子維度模型
 │   ├── 04-badges.js   # 成就系統：等級、行動、徽章、XP

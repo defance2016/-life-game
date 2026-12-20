@@ -334,18 +334,34 @@ function wrapText(g, text, x, y, maxW, lineH, maxLines, measureOnly){
     /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(tk) ? Array.from(tk) : [tk]
   );
   let line = '', lines = [], truncated = false;
+  const pushLine = (s) => lines.push(s.trimEnd());
   for(const tk of tokens){
+    // 單一 token 本身已超過行寬（如無空格的長網址、邀請連結）：逐字元硬斷成多行，避免溢出畫布
+    if(g.measureText(tk).width > maxW){
+      if(line.trim()) { pushLine(line); line = ''; }
+      if(lines.length >= maxLines){ truncated = true; break; }
+      let rest = Array.from(tk);
+      while(rest.length && lines.length < maxLines){
+        let part = '';
+        while(rest.length && g.measureText(part + rest[0]).width <= maxW) part += rest.shift();
+        if(!part) part = rest.shift(); // 單字元仍超寬（極窄欄）→ 硬塞避免死循環
+        pushLine(part);
+      }
+      if(rest.length) truncated = true;
+      if(truncated) break;
+      continue;
+    }
     const test = line + tk;
     if(g.measureText(test).width > maxW && line){
-      lines.push(line.trimEnd()); line = tk;
+      pushLine(line); line = tk;
       if(lines.length >= maxLines){ truncated = true; break; }
     } else line = test;
   }
-  if(lines.length < maxLines && line) lines.push(line.trimEnd());
-  // 超出 maxLines 仍有剩餘文字：把最後一行截到不超寬再加省略號，避免文字溢出畫布
+  if(lines.length < maxLines && line) pushLine(line);
+  // 超出 maxLines 仍有剩餘文字，或長 token 硬斷後還有殘餘：把最後一行截到不超寬再加省略號
   if(truncated){
-    let cut = Array.from(lines[lines.length-1]);
-    while(cut.length && g.measureText(cut.join('') + '…').width > maxW) cut.pop();
+    let cut = Array.from(lines[lines.length-1].trimEnd());
+    while(cut.length && g.measureText(cut.join('').trimEnd() + '…').width > maxW) cut.pop();
     lines[lines.length-1] = cut.join('').trimEnd() + '…';
   }
   if(!measureOnly) lines.forEach((ln,i)=> g.fillText(ln, x, y + i*lineH));

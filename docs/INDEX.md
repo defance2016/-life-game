@@ -8,6 +8,7 @@
 | 檔案 | 職責 |
 |---|---|
 | `js/00-globals.js` | 全域錯誤兜底 |
+| `js/00c-icons.js` | 自繪 SVG 圖示：內嵌表 + `uiIcon` / `quadIcon` / `badgeIcon` / `challengeIcon` / `moodIcon`（由 `scripts/gen-ui-icons.mjs` 產生內嵌表） |
 | `js/01-strings.js` | i18n 字典與 `t` / `setLang` / `applyI18n` |
 | `js/02-data.js` | 儲存命名空間、`SCHEMA_VERSION`、遷移 |
 | `js/03-model.js` | `db` 物件、日期工具、`QUADRANTS` / `SUB_INDEX` |
@@ -46,9 +47,19 @@
 <!-- BEGIN AUTO-GEN -->
 依檔案分組（`fn` = 函式，`var` = 頂層常數／變數）：
 
+### `00c-icons.js`
+- fn：`uiIcon` `quadIcon` `badgeIcon` `challengeTierSvg` `challengeIcon` `moodIcon`
+- var：`UI_ICON_INNER` `QUAD_ICON` `CH_ICON` `MOOD_ICON` `MOOD_COLOR` `UI_ICON_FALLBACK` `BADGE_ICON` `UI_CH_COLOR` `UI_TIER_COLOR`
+
+### `01-strings-en.js`
+- var：`EN`
+
+### `01-strings-zh.js`
+- var：`ZH`
+
 ### `01-strings.js`
 - fn：`t` `setLang` `applyI18n` `setToggleLabel`
-- var：`LANG_KEY` `SUPPORTED_LANGS` `I18N` `LANG` `ZH` `EN`
+- var：`LANG_KEY` `SUPPORTED_LANGS` `I18N` `LANG`
 
 ### `02-data.js`
 - fn：`migrateSchema` `migrateStorage`
@@ -126,10 +137,10 @@
 - var：`activeIssueId` `pendingHabit`
 
 ### `10-app.js`
-- fn：`toggleSec` `tabFromLocation` `activateCardTab` `switchTab` `initTabs` `guideDismissed` `renderGuide` `dismissGuide` `focusVision` `gotoSec` `log` `setupPWA` `showUpdateToast` `installApp` `feedbackEnvText` `renderFeedback` `copyFeedbackEnv` `reportIssue` `reportEmail` `chartReady` `showChartUnavailable` `hideChartUnavailable` `a11yDecorate` `initA11y` `syncA11yState` `reloadAppState`
+- fn：`toggleSec` `tabFromLocation` `activateCardTab` `switchTab` `initTabs` `guideDismissed` `renderGuide` `dismissGuide` `focusVision` `gotoSec` `log` `setupPWA` `showUpdateToast` `installApp` `feedbackEnvText` `renderFeedback` `copyFeedbackEnv` `reportIssue` `reportEmail` `renderTabIcons` `chartReady` `showChartUnavailable` `hideChartUnavailable` `a11yDecorate` `initA11y` `syncA11yState` `reloadAppState`
 - var：`TAB_KEY` `TAB_TARGETS` `TAB_LABELS` `tabPushed` `PWA_ICON` `deferredInstall` `FEEDBACK_REPO` `FEEDBACK_EMAIL` `_a11yPending` `_saveScores`
 
 ### `11-challenge.js`
-- fn：`challengeCustoms` `challengeDef` `challengeFirstHabit` `challengeTierFromScore` `challengeTier` `challengeTierIcon` `challengeTierLabel` `challengeDisplayName` `challengeName` `challengeDesc` `challengePeriodLabel` `challengeCustomNewDraft` `challengeDraft` `toggleCustomChallengeForm` `customDraftSet` `submitCustomChallenge` `removeCustomChallenge` `challengeEnabled` `toggleChallengeOn` `renderChallengeSwitch` `setChallengeName` `challengeAddDays` `dateStrOf` `challengeDaysBetween` `challengeStore` `saveChallengeStore` `challengeDatesInRange` `challengeXpInRange` `challengeProgress` `challengeLevelBaseline` `challengeActive` `challengeDoneInPeriod` `challengeStart` `challengePartySize` `challengeCanInvite` `challengeCustomPack` `challengeCustomUnpack` `challengeInviteCode` `challengeParseInvite` `challengeMergeInvite` `challengeInviteFromInput` `challengeInviteUrl` `challengeJoinFromUrl` `challengeJoinInvite` `challengeAbort` `challengeSettle` `challengeSeasonStreak` `challengeSeason` `yoDaysSince1970` `challengeJoinSeason` `renderChallenge` `renderCustomChallengeForm` `challengeHistoryTier` `showChallengeHistoryDetail` `startChallenge` `joinSeasonChallenge` `abortChallenge` `shareChallengeInvite` `challengeShareImage` `shareChallengeProgress` `challengeOnDataChange` `showChallengeDoneMoment` `closeChallengeDoneMoment` `shareChallengeDoneImage` `checkChallengeLastDayNotify`
+- fn：`challengeCustoms` `challengeDef` `challengeFirstHabit` `challengeTierFromScore` `challengeTier` `challengeTierIcon` `challengeTierLabel` `challengeDisplayName` `challengeName` `challengeDesc` `challengePeriodLabel` `challengeCustomNewDraft` `challengeDraft` `toggleCustomChallengeForm` `customDraftSet` `submitCustomChallenge` `removeCustomChallenge` `challengeEnabled` `toggleChallengeOn` `renderChallengeSwitch` `setChallengeName` `challengeAddDays` `dateStrOf` `challengeDaysBetween` `challengeStore` `saveChallengeStore` `challengeDatesInRange` `challengeXpInRange` `challengeProgress` `challengeLevelBaseline` `challengeActive` `challengeDoneInPeriod` `challengeStart` `challengePartySize` `challengePeerRows` `challengeInitial` `challengeCanInvite` `challengeCustomPack` `challengeCustomUnpack` `challengeInviteCode` `challengeParseInvite` `challengeMergeInvite` `challengeInviteFromInput` `challengeInviteUrl` `challengeJoinFromUrl` `challengeJoinInvite` `challengeAbort` `challengeSettle` `challengeSeasonStreak` `challengeSeason` `yoDaysSince1970` `challengeJoinSeason` `renderChallenge` `renderCustomChallengeForm` `challengeHistoryTier` `showChallengeHistoryDetail` `startChallenge` `joinSeasonChallenge` `abortChallenge` `shareChallengeInvite` `challengeShareImage` `shareChallengeProgress` `challengeOnDataChange` `showChallengeDoneMoment` `closeChallengeDoneMoment` `shareChallengeDoneImage` `checkChallengeLastDayNotify`
 - var：`CHALLENGE_TIERS` `CHALLENGE_TIER_ICONS` `CHALLENGE_TIER_COLORS` `CHALLENGE_DEFS` `CHALLENGE_MAP` `CHALLENGE_SEASON_POOL` `CHALLENGE_SEASON_DAYS` `CHALLENGE_CUSTOM_TYPES` `challengeCustomOpen` `challengeCustomDraft` `challengeDonePending`
 <!-- END AUTO-GEN -->

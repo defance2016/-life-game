@@ -64,7 +64,8 @@ const current = cacheOf(swSrc);
 const headOf = (path) => {
   try { return git(['show', `HEAD:${path}`]); } catch { return null; }
 };
-const sources = ['life-game.html', ...jsFiles.map((f) => `js/${f}`), 'life-sw.js'];
+// 改了 CSS 一樣要升版號：styles.css 由瀏覽器快取＋SW 預快取，不升會舊樣式配新 HTML
+const sources = ['life-game.html', 'styles.css', ...jsFiles.map((f) => `js/${f}`), 'life-sw.js'];
 const changed = sources.filter((p) => {
   const head = headOf(p);
   return head !== null && readFileSync(resolve(root, p), 'utf8') !== head;

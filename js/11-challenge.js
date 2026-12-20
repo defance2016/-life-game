@@ -72,7 +72,7 @@ function challengeTier(def){
   const days = def && def.days > 0 ? def.days : 30;
   return challengeTierFromScore((def && def.target || 1) * Math.max(1, days));
 }
-function challengeTierIcon(def){ return CHALLENGE_TIER_ICONS[challengeTier(def)] || ''; }
+function challengeTierIcon(def, size){ return challengeTierSvg(challengeTier(def), size == null ? 14 : size); }
 function challengeTierLabel(def){ return t('challenge.tier.' + challengeTier(def)); }
 // 自訂比賽名：有存就用，沒存才退回內建名稱
 function challengeDisplayName(def){
@@ -370,6 +370,35 @@ function challengePartySize(){
   (Array.isArray(challengeStore().peers) ? challengeStore().peers : []).forEach(p => { if(p && p.name) names.add(String(p.name).trim()); });
   return Math.max(names.size, Number(a.party) || 0, 1);
 }
+// 同場好友列表（APP 同場好友卡與分享圖共用）：自己 + 主辦 + peers 不重名，各帶 cur/goal/self/host
+// cur/goal 可能為 null（只知名字、不知進度）→ 顯示「等你分享」
+function challengePeerRows(){
+  const a = challengeActive();
+  const st = challengeStore();
+  if(!a) return { rows: [], partyN: 1 };
+  const selfName = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim() || t('challenge.you');
+  const peers = (Array.isArray(st.peers) ? st.peers : []).filter(p => p && p.name);
+  const rows = [];
+  const seen = new Set();
+  const push = (r) => {
+    const key = String(r.name || '').trim();
+    if(!key || seen.has(key)) return;
+    seen.add(key);
+    rows.push(r);
+  };
+  if(a.invitedBy) push({ name: a.invitedBy, cur: null, goal: null, self: false, host: true });
+  peers.forEach(p => push({ name: p.name, cur: p.cur, goal: p.goal, self: false }));
+  const aDef = challengeDef(a.defKey);
+  const me = aDef ? challengeProgress(aDef, a.startDate, a.endDate || today(), db.exportAll()) : { cur: 0, goal: 1 };
+  push({ name: selfName, cur: me.cur, goal: me.goal, self: true });
+  return { rows, partyN: Math.max(1, a.party || 0, rows.length) };
+}
+// 分享圖用：名字首字（頭像圓點），中英文皆取首個 grapheme，避免拆到 surrogate pair
+function challengeInitial(name){
+  const s = String(name || '').trim();
+  if(!s) return '?';
+  return Array.from(s)[0].toUpperCase();
+}
 // 自訂挑戰邀請碼要不要帶定義：habitDays 綁本機 habitId，跨裝置對不到同一個習慣，不給邀請
 function challengeCanInvite(def){
   if(!def) return false;
@@ -663,9 +692,9 @@ function renderChallenge(){
       const aTier = challengeTier(def);
       const leftLabel = a.endDate ? (lastChance ? t('challenge.lastChance') : t('challenge.daysLeft', { n:left })) : t('challenge.daysInfinite');
       html += `<div class="chal-card chal-active${lastChance ? ' chal-urgent' : ''}">
-        <div class="chal-top"><span class="chal-ico">${def.ico}</span>
+        <div class="chal-top"><span class="chal-ico">${challengeIcon(def, 18)}</span>
           <span class="chal-name">${escapeHtml(challengeDisplayName(def))}</span>
-          <span class="chal-tier chal-tier-${aTier}">${CHALLENGE_TIER_ICONS[aTier]} ${t('challenge.tier.' + aTier)}</span>
+          <span class="chal-tier chal-tier-${aTier}">${challengeTierSvg(aTier, 12)} ${t('challenge.tier.' + aTier)}</span>
           <span class="chal-days">${lastChance ? '⏰ ' : ''}${leftLabel}</span></div>
         <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
         <div class="chal-bar"><i style="width:${pct}%"></i></div>
@@ -688,9 +717,9 @@ function renderChallenge(){
     const pr = challengeProgress(def, s.startDate, s.endDate, db.exportAll());
     const seasonDone = challengeDoneInPeriod(s.key, s.startDate);
     html += `<div class="chal-card chal-season">
-      <div class="chal-top"><span class="chal-ico">${def.ico}</span>
+      <div class="chal-top"><span class="chal-ico">${challengeIcon(def, 18)}</span>
         <span class="chal-name">${escapeHtml(challengeName(def))}</span>
-        <span class="chal-tier chal-tier-${sTier}">${CHALLENGE_TIER_ICONS[sTier]} ${t('challenge.tier.' + sTier)}</span>
+        <span class="chal-tier chal-tier-${sTier}">${challengeTierSvg(sTier, 12)} ${t('challenge.tier.' + sTier)}</span>
         <span class="chal-tag">${t('challenge.seasonTag')}</span></div>
       <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
       <div class="chal-prog">${t('challenge.thisWeek', { cur:pr.cur, goal:pr.goal })} · ${t('challenge.reward', { xp:def.xp || 0 })}</div>
@@ -718,9 +747,9 @@ function renderChallenge(){
       const blocked = (d.type === 'habitDays' && (!d.habitId || !hasHabit)) ? t('challenge.customNeedHabit') : '';
       return `
       <div class="chal-item${d.custom ? ' chal-item-custom' : ''}">
-        <span class="chal-ico">${d.ico}</span>
+        <span class="chal-ico">${challengeIcon(d, 18)}</span>
         <div class="chal-item-main">
-          <div class="chal-name">${escapeHtml(challengeName(d))} <span class="chal-tier chal-tier-${tier}">${CHALLENGE_TIER_ICONS[tier]} ${t('challenge.tier.' + tier)}</span></div>
+          <div class="chal-name">${escapeHtml(challengeName(d))} <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span></div>
           <div class="chal-item-desc">${escapeHtml(blocked || challengeDesc(d))}</div>
         </div>
         ${done ? `<span class="chal-done">${t('challenge.doneTag')}</span>` : (blocked ? '' : `<button class="btn chal-btn" onclick="startChallenge('${d.key}')">${t('challenge.start')}</button>`)}
@@ -729,18 +758,13 @@ function renderChallenge(){
     }).join('')}</div>`;
     html += renderCustomChallengeForm();
   }
-  // ---- 同場好友進度：零後端，數字來自加入時分享連結裡帶的當下進度（本月/本週更新需要對方再分享）----
+  // 同場好友進度：零後端，數字來自加入時分享連結裡帶的當下進度（本月/本週更新需要對方再分享）
   // 以「同場好友的進度」呈現，不算真排行榜；自己那筆從底下 anchor 那行讀
-  const peers = (Array.isArray(st.peers) ? st.peers : []).filter(p => p && p.name);
-  if(a && (a.invitedBy || peers.length)){
-    const selfName = ((typeof getProfile === 'function' ? getProfile().name : '') || '').trim() || t('challenge.you');
-    const rows = [];
-    if(a.invitedBy) rows.push({ name: a.invitedBy, cur: null, goal: null, self: false, host: true });
-    peers.forEach(p => { if(p.name !== selfName) rows.push({ name: p.name, cur: p.cur, goal: p.goal, self: false }); });
-    // def 只在上面 if(a) 區塊內宣告，這裡要重新取（否則 ReferenceError 會讓整個 renderChallenge 失敗）
+  const partyInfo = challengePeerRows();
+  const rows = partyInfo.rows;
+  if(a && (a.invitedBy || rows.length > 1)){
     const aDef = challengeDef(a.defKey);
     const me = aDef ? challengeProgress(aDef, a.startDate, a.endDate || today(), db.exportAll()) : { cur: 0, goal: 1 };
-    rows.push({ name: selfName, cur: me.cur, goal: me.goal, self: true });
     html += `<div class="chal-card chal-peers">
       <div class="chal-peers-title">👥 ${t('challenge.peersTitle')} · ${t('challenge.partySize', { n:partyN })}</div>
       ${rows.map(r => {
@@ -761,10 +785,10 @@ function renderChallenge(){
     html += `<div class="chal-sub">${t('challenge.history')}</div><div class="chal-hist">` + st.history.slice(0, 5).map(h => {
       const d = challengeDef(h.defKey);
       if(!d) return '';
-      const mark = h.result === 'done' ? '✅' : '⌛';
+      const mark = h.result === 'done' ? uiIcon('status-done', 13) : uiIcon('status-hourglass', 13);
       const label = String(h.name || '').trim() || challengeName(d);
       const hTier = challengeHistoryTier(h);
-      return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''} · ${CHALLENGE_TIER_ICONS[hTier]}</div>`;
+      return `<div class="chal-hist-item">${mark} ${escapeHtml(label)} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''} · ${challengeTierSvg(hTier, 12)}</div>`;
     }).join('') + '</div>';
     // ⑧ 挑戰歷程牆：把歷史畫成小方塊，一眼看得到累積；點任一個看詳情
     const wallRows = st.history.map((h, i) => ({ h, i })).filter(x => challengeDef(x.h.defKey));
@@ -779,14 +803,14 @@ function renderChallenge(){
       const tier = challengeHistoryTier(h);
       const label = String(h.name || '').trim() || challengeName(d);
       const tip = `${label} · ${done ? t('challenge.wallDone') : t('challenge.wallFail')} · ${h.endDate || h.finishedAt}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}`;
-      return `<span class="chal-wall-tile chal-wall-${tier}${done ? '' : ' is-fail'}" role="button" tabindex="0" title="${escapeHtml(tip)}" onclick="showChallengeHistoryDetail(${x.i})" onkeydown="if(event.key==='Enter'||event.key===' ')showChallengeHistoryDetail(${x.i})">${done ? (CHALLENGE_TIER_ICONS[tier] || d.ico) : '⌛'}</span>`;
+      return `<span class="chal-wall-tile chal-wall-${tier}${done ? '' : ' is-fail'}" role="button" tabindex="0" title="${escapeHtml(tip)}" onclick="showChallengeHistoryDetail(${x.i})" onkeydown="if(event.key==='Enter'||event.key===' ')showChallengeHistoryDetail(${x.i})">${done ? challengeTierSvg(tier, 16) : uiIcon('status-hourglass', 14)}</span>`;
     }).join('') + '</div>';
     html += `<div class="chal-wall-detail" id="chalWallDetail"></div>`;
   }
   // 賽季連續達成：連續幾週完成賽季挑戰（只算賽季 pool 裡的 key，重設在斷檔那週）
   const seasonStreak = challengeSeasonStreak();
   if(seasonStreak > 0){
-    html += `<div class="chal-streak">🔥 ${t('challenge.seasonStreak', { n: seasonStreak })}</div>`;
+    html += `<div class="chal-streak">${uiIcon('ch-streak', 14, UI_CH_COLOR['ch-streak'])} ${t('challenge.seasonStreak', { n: seasonStreak })}</div>`;
   }
   // 邀請碼輸入區（零後端：輸入對方分享的邀請碼 → 同一期間同場挑戰）
   if(!a){
@@ -845,8 +869,8 @@ function showChallengeHistoryDetail(i){
   const tier = challengeHistoryTier(h);
   const label = String(h.name || '').trim() || challengeName(d);
   const from = h.startDate || '', to = h.endDate || h.finishedAt || '';
-  box.innerHTML = `<span class="chal-wall-detail-ico">${d.ico}</span> <b>${escapeHtml(label)}</b>${h.name ? ' · ' + escapeHtml(challengeName(d)) : ''}
-    <span class="chal-tier chal-tier-${tier}">${CHALLENGE_TIER_ICONS[tier]} ${t('challenge.tier.' + tier)}</span><br>
+  box.innerHTML = `<span class="chal-wall-detail-ico">${challengeIcon(d, 18)}</span> <b>${escapeHtml(label)}</b>${h.name ? ' · ' + escapeHtml(challengeName(d)) : ''}
+    <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span><br>
     ${from} ~ ${to} · ${done ? t('challenge.wallDone') : t('challenge.wallFail')}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}`;
 }
 // 行內 onclick 用（全域）
@@ -900,12 +924,15 @@ function challengeShareImage(){
   if(!def) return;
   const inviteUrl = challengeInviteUrl();
   const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
+  // 已加入的玩家頭像列（自己 + 主辦 + 好友）：讓收圖的人看到「已經有誰在一起打」
+  const roster = challengePeerRows();
+  const rosterRows = roster.rows.slice(0, 8);
   const W = 1080;
   const dark = isDark();
-  const { bg, cardBg, fg, muted, accent, divider } = sharePalette(dark);
+  const { bg, cardBg, fg, muted, accent, accentFill, divider } = sharePalette(dark);
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
   const pad = 64, innerX = pad + 56, innerW = W - innerX * 2;
-  const H = 1180;
+  const H = 1180 + (rosterRows.length > 1 ? 96 : 0);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
@@ -927,6 +954,24 @@ function challengeShareImage(){
   g.fillStyle = accent; g.font = `700 34px ${family}`;
   g.fillText(t('challenge.inviteProgressLine', { cur: pr.cur, goal: pr.goal }), innerX, y);
   y += 56;
+  if(rosterRows.length > 1){
+    // 圓點頭像列：最多 8 個，重疊 10px 像團體照；後面接人數文字
+    const av = 46, overlap = 12, stepX = av - overlap;
+    rosterRows.forEach((r, i) => {
+      const ax = innerX + i * stepX;
+      g.fillStyle = cardBg; g.beginPath(); g.arc(ax + av / 2, y + av / 2, av / 2 + 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = r.self ? accent : accentFill;
+      g.beginPath(); g.arc(ax + av / 2, y + av / 2, av / 2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = r.self ? (dark ? '#0f172a' : '#ffffff') : accent;
+      g.font = `800 22px ${family}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(challengeInitial(r.name), ax + av / 2, y + av / 2 + 1);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    });
+    const label = t('challenge.partySize', { n: roster.partyN });
+    g.fillStyle = muted; g.font = `600 26px ${family}`;
+    g.fillText(label, innerX + rosterRows.length * stepX + 18, y + 32);
+    y += 76;
+  }
   g.strokeStyle = divider; g.lineWidth = 2; g.beginPath(); g.moveTo(innerX, y); g.lineTo(W - innerX, y); g.stroke();
   y += 60;
   g.fillStyle = fg; g.font = `700 30px ${family}`;
@@ -967,7 +1012,12 @@ function shareChallengeProgress(){
   if(!def){ log(t('challenge.busy')); return; }
   const data = db.exportAll();
   const pr = challengeProgress(def, a.startDate, a.endDate || today(), data);
-  const W = 1080, H = 1220;
+  // 同場玩家列：自己 + 主辦 + 好友（不重名）；只有 1 人時不畫這段，不占空間
+  const roster = challengePeerRows();
+  const rosterRows = roster.rows.length > 1 ? roster.rows.slice(0, 10) : [];
+  const rosterMore = roster.rows.length > 10 ? roster.rows.length - 10 : 0;
+  const rosterH = rosterRows.length ? (rosterRows.length * 62 + (rosterMore ? 34 : 0) + 44) : 0;
+  const W = 1080, H = 1220 + rosterH;
   const dark = isDark();
   const { bg, cardBg, fg, muted, accent, accentFill, divider, track } = sharePalette(dark);
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
@@ -1099,6 +1149,52 @@ function shareChallengeProgress(){
   const trailNote = step > 1 ? t('challenge.trailNoteStep', { n: step }) : t('challenge.trailNote');
   g.fillText(trailNote, innerX, y);
   y += 50;
+  // 參與玩家：頭像圓點 + 名字 + 進度條（像同場榜單），讓圖片看得出「有幾個人一起打」
+  if(rosterRows.length){
+    g.fillStyle = fg; g.font = `700 28px ${family}`;
+    g.fillText(`👥 ${t('challenge.rosterTitle')} · ${t('challenge.partySize', { n: roster.partyN })}`, innerX, y + 22);
+    y += 52;
+    const maxGoal = Math.max(1, ...rosterRows.map(r => Number(r.goal) || 0), Number(pr.goal) || 1);
+    rosterRows.forEach(r => {
+      const cy = y + 22;
+      // 頭像圓點：自己用強調色填底白字，其他人用淡底
+      const av = 44, avX = innerX;
+      g.fillStyle = r.self ? accent : accentFill;
+      g.beginPath(); g.arc(avX + av / 2, cy, av / 2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = r.self ? (dark ? '#0f172a' : '#ffffff') : accent;
+      g.font = `800 22px ${family}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(challengeInitial(r.name), avX + av / 2, cy + 1);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      // 名字 +（主辦）標籤（截到不超過半幅，避免長名撞到右邊數字）
+      let nameTxt = r.name + (r.host ? ' ' + t('challenge.hostTag') : '');
+      const nameMaxW = innerW - av - 26 - 190;
+      while(nameTxt.length > 2 && g.measureText(nameTxt).width > nameMaxW) nameTxt = Array.from(nameTxt).slice(0, -2).join('').trimEnd() + '…';
+      g.fillStyle = r.self ? accent : fg; g.font = `600 26px ${family}`; g.textAlign = 'left';
+      g.fillText(nameTxt, innerX + av + 16, cy - 4);
+      // 右邊：進度文字（未知進度寫「等你分享」）
+      const goal = Math.max(1, Number(r.goal) || maxGoal);
+      const cur = (r.cur === null || r.cur === undefined) ? null : Number(r.cur) || 0;
+      g.textAlign = 'right'; g.fillStyle = muted; g.font = `600 24px ${family}`;
+      g.fillText(cur === null ? t('challenge.peerUnknown') : t('challenge.peerProg', { cur: cur, goal: goal }), innerRight, cy - 4);
+      g.textAlign = 'left';
+      // 下方細進度條（滿寬，從頭像右側到右邊界）
+      const barX = innerX + av + 16, barY = cy + 14, barW = innerRight - barX, barH2 = 8;
+      g.fillStyle = track; roundRect(g, barX, barY, barW, barH2, 4); g.fill();
+      if(cur !== null && cur > 0){
+        const w = Math.max(4, Math.min(1, cur / goal) * barW);
+        g.fillStyle = r.self ? accent : (dark ? '#2dd4bf' : '#5eead4');
+        roundRect(g, barX, barY, w, barH2, 4); g.fill();
+      }
+      y += 62;
+    });
+    if(rosterMore){
+      g.fillStyle = muted; g.font = `500 22px ${family}`;
+      g.fillText(t('challenge.morePeers', { n: rosterMore }), innerX, y + 14);
+      y += 34;
+    }
+    y += 10;
+  }
+  y += 50;
   g.strokeStyle = divider; g.lineWidth = 2; g.beginPath(); g.moveTo(innerX, y); g.lineTo(innerRight, y); g.stroke();
   y += 46;
   // 底部：邀請碼說明 + QR（與邀請分享圖同一條連結，掃了直接加入同場）
@@ -1150,8 +1246,8 @@ function showChallengeDoneMoment(res){
   mask.innerHTML = `<div class="modal moment-modal chal-done-modal">
     <div class="moment-body">
       <div class="moment-kicker">${t('challenge.doneKicker')}</div>
-      <div class="chal-done-tier"><span class="chal-tier chal-tier-lg chal-tier-${challengeHistoryTier(res)}">${CHALLENGE_TIER_ICONS[challengeHistoryTier(res)]} ${t('challenge.tier.' + challengeHistoryTier(res))}</span></div>
-      <div class="moment-ico">${def.ico}</div>
+      <div class="chal-done-tier"><span class="chal-tier chal-tier-lg chal-tier-${challengeHistoryTier(res)}">${challengeTierSvg(challengeHistoryTier(res), 14)} ${t('challenge.tier.' + challengeHistoryTier(res))}</span></div>
+      <div class="moment-ico">${challengeIcon(def, 56)}</div>
       <div class="moment-name">${escapeHtml(String(res.name || '').trim() || challengeName(def))}</div>
       <div class="chal-done-xp">+${res.rewardXP || 0} XP</div>
       <div class="moment-desc">${escapeHtml(challengeDesc(def))}</div>

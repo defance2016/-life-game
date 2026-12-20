@@ -235,6 +235,15 @@ function reportEmail(){
   window.location.href = url;
 }
 
+// 底部導覽列的圖示：HTML 裡保留 emoji 作 fallback，啟動時換成內联 SVG（
+// 臉臉跟 CSS 的 currentColor 走，active/深淺色自動跟著變）。
+function renderTabIcons(){
+  document.querySelectorAll('.tabbar-btn .tb-ico[data-icon]').forEach(el => {
+    const svg = uiIcon(el.dataset.icon, 20);
+    if(svg && svg.indexOf('<svg') === 0) el.innerHTML = svg;
+  });
+}
+
 // ============ 初始化 ============
 // 圖表函式庫（Chart.js）延遲載入；若載入失敗（離線或 CDN 不可達），
 // 雷達／趨勢區改顯示提示，其餘功能不受影響。
@@ -395,6 +404,7 @@ function reloadAppState(){
 Object.assign(I18N['zh-Hant'], ZH);
 Object.assign(I18N['en'], EN);
 applyI18n();
+renderTabIcons();
 migrateStorage();
 reloadAppState();
 initProfile();
