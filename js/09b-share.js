@@ -15,6 +15,31 @@ function sharePalette(dark){
     track: dark ? '#334155' : '#e5e7eb',
   };
 }
+// 節慶主題的分享圖配色：用主題色 tone 染 accent / 淡底 / 分隔線（不碰 bg/fg/muted 等可讀性欄位）
+// 顏色來自 11-challenge.js 的 CHALLENGE_THEMES（每筆一個 color / accentDark），這里只組 light-dark。
+function sharePaletteForTheme(themeKey, dark){
+  const p = sharePalette(dark);
+  const th = (typeof CHALLENGE_THEME_MAP === 'object' && CHALLENGE_THEME_MAP && themeKey) ? CHALLENGE_THEME_MAP[themeKey] : null;
+  if(!th) return p;
+  const hex = (dark ? th.accentDark : th.color) || p.accent;
+  const rgb = shareHexToRgb(hex);
+  p.accent = hex;
+  p.accentFill = rgb ? `rgba(${rgb}, ${dark ? '.18' : '.14'})` : p.accentFill;
+  // 卡面染一層淡主題色
+  const r2 = shareHexToRgb(th.color);
+  if(r2) p.cardBg = dark ? `rgb(${Math.round(r2[0]*.25 + 10)},${Math.round(r2[1]*.25 + 12)},${Math.round(r2[2]*.25 + 20)})` : `rgb(${Math.round(r2[0]*.05 + 245)},${Math.round(r2[1]*.05 + 245)},${Math.round(r2[2]*.05 + 245)})`;
+  return p;
+}
+function shareHexToRgb(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if(!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+// 依 challenge def 決定分享圖配色（一般或節慶主題）
+function sharePaletteFor(def, dark){
+  return (def && def.theme) ? sharePaletteForTheme(def.theme, dark) : sharePalette(dark);
+}
 
 // ============ 分享成圖片 ============
 // 分享圖角落的 QR 連到這個網站；放成全域常數，方便日後網址變更只改一處。

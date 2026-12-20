@@ -462,6 +462,30 @@
   .chal-invite-input { flex:1; min-width:0; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; }
   .chal-invite-row .chal-btn { flex:none; }
   .chal-sub { font-size:12px; color:#9ca3af; font-weight:700; margin-top:10px; }
+  /* ===== 節慶主題（festival theme）：元素加 chal-theme-<key> 套主題色，--th / --th-d 為主題色/淡底 ===== */
+  .chal-theme { --th:#0f766e; --th-bg:#f0fdfa; --th-border:#5eead4; border-color:var(--th-border) !important; background:var(--th-bg) !important; }
+  .chal-theme-xmas { --th:#dc2626; --th-bg:#fff7ed; --th-border:#fca5a5; }
+  .chal-theme-newyear { --th:#b45309; --th-bg:#fffbeb; --th-border:#fcd34d; }
+  .chal-theme-cny { --th:#b91c1c; --th-bg:#fef2f2; --th-border:#fca5a5; }
+  .chal-theme-valentine { --th:#db2777; --th-bg:#fdf2f8; --th-border:#f9a8d4; }
+  .chal-theme-midautumn { --th:#a16207; --th-bg:#fefce8; --th-border:#fde68a; }
+  .chal-theme-halloween { --th:#ea580c; --th-bg:#fff7ed; --th-border:#fdba74; }
+  .chal-theme-birthday { --th:#7c3aed; --th-bg:#f5f3ff; --th-border:#c4b5fd; }
+  .chal-theme-national { --th:#1d4ed8; --th-bg:#eff6ff; --th-border:#93c5fd; }
+  .chal-theme .chal-bar > i { background:var(--th); }
+  .chal-theme .chal-days { color:var(--th); }
+  .chal-theme .chal-name { color:#111827; }
+  /* 最後一天 urgency 要壓過主題色（不然留不住紅色提醒） */
+  .chal-theme.chal-urgent { border-color:#dc2626 !important; background:#fef2f2 !important; }
+  .chal-period-off { font-size:10px; font-weight:700; padding:1px 6px; border-radius:8px; background:#f1f5f9; color:#94a3b8; white-space:nowrap; }
+  /* 編輯器：主題下拉與期間限定（月/日雙下拉） */
+  .ev-period-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .ev-period-row select { flex:1 1 0; min-width:0; width:auto; padding:7px 8px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#ffffff; color:#111827; font-family:inherit; }
+  .ev-period-sep { color:#9ca3af; font-size:12px; }
+  .ev-item-theme { border-color:var(--th-border); background:var(--th-bg); }
+  .ev-item-theme .chal-name { color:#111827; }
+  /* 編輯中要高亮蓋過主題色 */
+  .ev-item-theme.ev-item-editing { border-color:#0f766e !important; background:#f0fdfa !important; }
   .chal-list { display:flex; flex-direction:column; gap:8px; }
   .chal-item { display:flex; align-items:center; gap:10px; border:1px solid #e5e7eb; border-radius:10px; padding:8px 10px; }
   .chal-item-main { flex:1; min-width:0; }
@@ -852,6 +876,23 @@
     .chal-wall-detail { color:#cbd5e1; }
     .chal-wall-detail:not(:empty) { border-color:#334155; background:#0f172a; }
     .chal-invite-input { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    /* 節慶主題（深色）：主題色改亮，底色改沉 */
+    .chal-theme { --th:#5eead4; --th-bg:#0f2e26; --th-border:#115e59; }
+    .chal-theme-xmas { --th:#fca5a5; --th-bg:#2a1a18; --th-border:#7f1d1d; }
+    .chal-theme-newyear { --th:#fcd34d; --th-bg:#2a2110; --th-border:#713f12; }
+    .chal-theme-cny { --th:#fca5a5; --th-bg:#2a1515; --th-border:#7f1d1d; }
+    .chal-theme-valentine { --th:#f9a8d4; --th-bg:#2a1420; --th-border:#831843; }
+    .chal-theme-midautumn { --th:#fde68a; --th-bg:#2a2210; --th-border:#713f12; }
+    .chal-theme-halloween { --th:#fdba74; --th-bg:#2a1c10; --th-border:#9a3412; }
+    .chal-theme-birthday { --th:#c4b5fd; --th-bg:#221a33; --th-border:#5b21b6; }
+    .chal-theme-national { --th:#93c5fd; --th-bg:#16233a; --th-border:#1e40af; }
+    .chal-theme .chal-name, .chal-theme .ev-item-head .chal-name { color:#f1f5f9; }
+    .chal-theme.chal-urgent { border-color:#dc2626 !important; background:#3a1d1d !important; }
+    .chal-period-off { background:#1e293b; color:#94a3b8; }
+    .ev-period-row select { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    .ev-period-sep { color:#94a3b8; }
+    .ev-item-theme { border-color:var(--th-border); background:var(--th-bg); }
+    .ev-item-theme.ev-item-editing { border-color:#2dd4bf !important; background:#0f2e26 !important; }
     .ev-item { border-color:#334155; background:#1e293b; }
     .ev-item-editing { border-color:#2dd4bf; background:#0f2e26; }
     .ev-item-xp { color:#5eead4; }

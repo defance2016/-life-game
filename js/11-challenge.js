@@ -74,6 +74,41 @@ function challengeMoodMinOf(def){
 function challengeSubValid(def){
   return !!(def && def.subKey && SUB_INDEX[def.subKey]);
 }
+// ---- 節慶主題（festival theme）：自訂賽事可以選一個節慶風格 ----
+// 每個主題＝一組配色（淺色/深色卡片、強調色）+ 徽章字首 + 文案 key 字首。
+// theme 只是視覺，不影響判定；期間限定用 fromMonth/fromDay/toMonth/toDay（MM-DD，含頭尾）。
+// 之後要加新節日，只要在表裡加一筆（color 色相自動推出整組配色）。
+const CHALLENGE_THEMES = [
+  { key:'',        emoji:'',  color:'#0f766e', accentDark:'#5eead4' }, // 一般（不選）
+  { key:'xmas',    emoji:'🎄', color:'#dc2626', accentDark:'#fca5a5' },
+  { key:'newyear', emoji:'🎆', color:'#b45309', accentDark:'#fcd34d' },
+  { key:'cny',     emoji:'🧧', color:'#b91c1c', accentDark:'#fca5a5' },
+  { key:'valentine', emoji:'💝', color:'#db2777', accentDark:'#f9a8d4' },
+  { key:'midautumn', emoji:'🌕', color:'#a16207', accentDark:'#fde68a' },
+  { key:'halloween', emoji:'🎃', color:'#ea580c', accentDark:'#fdba74' },
+  { key:'birthday', emoji:'🎂', color:'#7c3aed', accentDark:'#c4b5fd' },
+  { key:'national', emoji:'🎌', color:'#1d4ed8', accentDark:'#93c5fd' },
+];
+const CHALLENGE_THEME_MAP = {};
+CHALLENGE_THEMES.forEach(th => { if(th.key) CHALLENGE_THEME_MAP[th.key] = th; });
+function challengeThemeOf(def){
+  const k = def && def.theme;
+  return (k && CHALLENGE_THEME_MAP[k]) ? CHALLENGE_THEME_MAP[k] : null;
+}
+// 期間限定：def.from/to 是 MM-DD（含頭尾）；沒填就永不過期。跨年（如 12-20 ~ 01-05）也支援。
+function challengePeriodOk(def){
+  const f = def && def.from, t2 = def && def.to;
+  if(!f && !t2) return true;
+  const md = String(today()).slice(5);
+  const a = f || '01-01', b = t2 || '12-31';
+  if(a <= b) return md >= a && md <= b;
+  return md >= a || md <= b; // 跨年
+}
+// 這筆能不能出現在「可開戰」清單：期間外不給（但已進行中/歷史紀錄仍照常算）
+function challengeVisibleNow(def){
+  if(!def) return false;
+  return challengePeriodOk(def);
+}
 // 依「目標量 × 天數」推難度分級（自訂挑戰用）
 // 不用太精確：打得越久目標越高就越高級
 function challengeTierFromScore(score){
@@ -139,7 +174,7 @@ function challengeEditorDraft(){
 }
 // 編輯器草稿：與自訂挑戰同一份欄位，多 moodMin / subKey
 function challengeCustomNewDraft(){
-  return { ico:'🎯', name:'', type:'countDays', target:'7', days:'14', quad:'body', habitId:'', subKey:'', moodMin:'3' };
+  return { ico:'🎯', name:'', type:'countDays', target:'7', days:'14', quad:'body', habitId:'', subKey:'', moodMin:'3', theme:'', from:'', to:'', fromM:'', fromD:'', toM:'', toD:'' };
 }
 // 草稿 ↔ 儲存欄位：只在該類型有需要時寫入對應欄位（避免舊版欄位污染）
 function challengeDraftToRaw(d, key){
@@ -155,6 +190,10 @@ function challengeDraftToRaw(d, key){
     if(SUB_INDEX[raw.subKey]) raw.quad = SUB_INDEX[raw.subKey].quad.key;
   }
   if(type === 'moodDays') raw.moodMin = Math.max(1, Math.min(5, Math.round(Number(d.moodMin) || CHALLENGE_MOOD_MIN_DEFAULT)));
+  // 節慶主題（只存已知 key，避免髒資料）；期間限定 MM-DD 字串，空＝不限期
+  if(d.theme && CHALLENGE_THEME_MAP[d.theme]) raw.theme = d.theme;
+  if(String(d.from || '').match(/^\d{2}-\d{2}$/)) raw.from = String(d.from);
+  if(String(d.to || '').match(/^\d{2}-\d{2}$/)) raw.to = String(d.to);
   // XP 依「目標 × 天數」給：打得多給得多，上限 60 避免自訂刷 XP
   const score = target * Math.max(1, days || 30);
   raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
@@ -178,6 +217,13 @@ function challengeDraftError(d, forInvite){
   if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0 && !SUB_INDEX[d.subKey]) return 'challenge.customNeedSub';
   // 邀請帶定義時：子維度類子維度一定得存在（challengeSubUnpack 會擋），而且 habitDays 不帶定義
   if(forInvite && type === 'habitDays') return 'challenge.customNoInvite';
+  // 期間限定：只填一頭就不合法；起訖要 MM-DD（編輯器草稿是拆欄位，從 fromM/fromD/toM/toD 判斷）
+  const hasM = !!(String(d.fromM || '') || String(d.fromD || '')), hasD = !!(String(d.toM || '') || String(d.toD || ''));
+  if(hasM || hasD){
+    if(!(String(d.fromM || '') && String(d.fromD || '') && String(d.toM || '') && String(d.toD || ''))) return 'challenge.periodNeedBoth';
+  }
+  const f = String(d.from || ''), t2 = String(d.to || '');
+  if((f && !/^\d{2}-\d{2}$/.test(f)) || (t2 && !/^\d{2}-\d{2}$/.test(t2))) return 'challenge.customInvalid';
   return '';
 }
 // 舊自訂挑戰表單（今日頁已移除：改由編輯器頁建立）；保留函式簽名給舊呼叫端 / 歡迎頁引用不報錯
@@ -418,6 +464,8 @@ function challengeStart(key){
   if(def.type === 'habitDays' && !def.habitId) return false;
   // 子維度類要有指定子維度（subDays 沒指定會退化成任一、quadDays 要靠子維度/象限）；自訂建立時已擋，這裡守舊碼/手動呼叫
   if(CHALLENGE_SUB_TYPES.indexOf(def.type) >= 0 && !(def.subKey ? SUB_INDEX[def.subKey] : (def.type === 'quadDays' && QUAD_INDEX[def.quad]))) return false;
+  // 期間限定的自訂賽事：不在期間內不給開戰（舊連結/手動呼叫也擋）
+  if(def.custom && !challengePeriodOk(def)) return false;
   const st = challengeStore();
   if(st.active) return false;
   if(challengeDoneInPeriod(key, today())) return false;
@@ -506,6 +554,10 @@ function challengeCustomPack(def){
   if(def.type === 'quadSubs') d.q = def.quad;
   if(CHALLENGE_SUB_TYPES.indexOf(def.type) >= 0 && def.subKey) d.s = def.subKey;
   if(def.type === 'moodDays') d.m = challengeMoodMinOf(def);
+  // 節慶主題與期間限定一起帶走（跨裝置還原時才有相同風格）
+  if(def.theme && CHALLENGE_THEME_MAP[def.theme]) d.th = def.theme;
+  if(def.from) d.f = String(def.from);
+  if(def.to) d.ti = String(def.to);
   return d;
 }
 // 碼上帶來的自訂定義 → 本機 custom def（xp/tier 依同一套公式推，不信任碼上的值）
@@ -530,6 +582,9 @@ function challengeCustomUnpack(p, key){
     if(SUB_INDEX[subKey]) raw.quad = SUB_INDEX[subKey].quad.key;
   }
   if(type === 'moodDays') raw.moodMin = challengeMoodMinOf({ moodMin: p.m });
+  if(p.th && CHALLENGE_THEME_MAP[p.th]) raw.theme = p.th;
+  if(p.f && /^\d{2}-\d{2}$/.test(String(p.f))) raw.from = String(p.f);
+  if(p.ti && /^\d{2}-\d{2}$/.test(String(p.ti))) raw.to = String(p.ti);
   const score = target * Math.max(1, days || 30);
   raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
   raw.tier = challengeTierFromScore(score);
@@ -798,9 +853,11 @@ function renderChallenge(){
       const lastChance = a.endDate && left <= 1 && !pr.done;
       const aTier = challengeTier(def);
       const leftLabel = a.endDate ? (lastChance ? t('challenge.lastChance') : t('challenge.daysLeft', { n:left })) : t('challenge.daysInfinite');
-      html += `<div class="chal-card chal-active${lastChance ? ' chal-urgent' : ''}">
+      // 自訂賽事有節慶主題就套上（限定 check：內建無 theme）
+      const aTheme = def.custom ? challengeThemeOf(def) : null;
+      html += `<div class="chal-card chal-active${lastChance ? ' chal-urgent' : ''}${aTheme ? ' chal-theme chal-theme-' + aTheme.key : ''}">
         <div class="chal-top"><span class="chal-ico">${challengeIcon(def, 18)}</span>
-          <span class="chal-name">${escapeHtml(challengeDisplayName(def))}</span>
+          <span class="chal-name">${aTheme ? aTheme.emoji + ' ' : ''}${escapeHtml(challengeDisplayName(def))}</span>
           <span class="chal-tier chal-tier-${aTier}">${challengeTierSvg(aTier, 12)} ${t('challenge.tier.' + aTier)}</span>
           <span class="chal-days">${lastChance ? '⏰ ' : ''}${leftLabel}</span></div>
         <div class="chal-desc">${escapeHtml(challengeDesc(def))}</div>
@@ -852,14 +909,18 @@ function renderChallenge(){
       // 習慣類挑戰沒有對應的習慣（沒建立習慣，或自訂挑戰選的習慣已被刪）→ 不給開戰
       const hasHabit = (typeof db.getHabits === 'function') ? db.getHabits().some(h => h && h.id === d.habitId) : !!d.habitId;
       const blocked = (d.type === 'habitDays' && (!d.habitId || !hasHabit)) ? t('challenge.customNeedHabit') : '';
+      // 節慶主題：自訂賽事選了 theme 就套主題外框；期間限定外只顯示不能開戰（已進行的照算）
+      const th = d.custom ? challengeThemeOf(d) : null;
+      const offPeriod = d.custom && !challengeVisibleNow(d);
+      const periodTag = (offPeriod && !done) ? ` <span class="chal-period-off">${escapeHtml(t('challenge.periodOff'))}</span>` : '';
       return `
-      <div class="chal-item${d.custom ? ' chal-item-custom' : ''}">
+      <div class="chal-item${d.custom ? ' chal-item-custom' : ''}${th ? ' chal-theme chal-theme-' + th.key : ''}">
         <span class="chal-ico">${challengeIcon(d, 18)}</span>
         <div class="chal-item-main">
-          <div class="chal-name">${escapeHtml(challengeName(d))} <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span></div>
+          <div class="chal-name">${escapeHtml(challengeName(d))}${th ? ' ' + th.emoji : ''} <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span>${periodTag}</div>
           <div class="chal-item-desc">${escapeHtml(blocked || challengeDesc(d))}</div>
         </div>
-        ${done ? `<span class="chal-done">${t('challenge.doneTag')}</span>` : (blocked ? '' : `<button class="btn chal-btn" onclick="startChallenge('${d.key}')">${t('challenge.start')}</button>`)}
+        ${done ? `<span class="chal-done">${t('challenge.doneTag')}</span>` : ((blocked || offPeriod) ? '' : `<button class="btn chal-btn" onclick="startChallenge('${d.key}')">${t('challenge.start')}</button>`)}
         ${d.custom ? `<button class="chal-del" onclick="removeCustomChallenge('${d.key}')" title="${escapeHtml(t('challenge.customDelete'))}" aria-label="${escapeHtml(t('challenge.customDelete'))}">🗑</button>` : ''}
       </div>`;
     }).join('')}</div>`;
@@ -1014,7 +1075,7 @@ function challengeShareImage(){
   const rosterRows = roster.rows.slice(0, 8);
   const W = 1080;
   const dark = isDark();
-  const { bg, cardBg, fg, muted, accent, accentFill, divider } = sharePalette(dark);
+  const { bg, cardBg, fg, muted, accent, accentFill, divider } = sharePaletteFor(def, dark);
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
   const pad = 64, innerX = pad + 56, innerW = W - innerX * 2;
   const H = 1180 + (rosterRows.length > 1 ? 96 : 0);
@@ -1104,7 +1165,7 @@ function shareChallengeProgress(){
   const rosterH = rosterRows.length ? (rosterRows.length * 62 + (rosterMore ? 34 : 0) + 44) : 0;
   const W = 1080, H = 1220 + rosterH;
   const dark = isDark();
-  const { bg, cardBg, fg, muted, accent, accentFill, divider, track } = sharePalette(dark);
+  const { bg, cardBg, fg, muted, accent, accentFill, divider, track } = sharePaletteFor(def, dark);
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
   const pad = 64, innerX = pad + 56, innerW = W - innerX * 2, innerRight = W - innerX;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -1367,7 +1428,7 @@ function shareChallengeDoneImage(){
   const title = String(row.name || '').trim() || challengeName(def);
   const W = 1080, H = 820;
   const dark = isDark();
-  const { bg, cardBg, fg, muted, accent, divider } = sharePalette(dark);
+  const { bg, cardBg, fg, muted, accent, divider } = sharePaletteFor(def, dark);
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
   const pad = 64, innerX = pad + 56, innerW = W - innerX * 2, innerRight = W - innerX;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -1468,6 +1529,9 @@ function editEventChallenge(key){
     target: String(c.target || 1), days: String(c.days || 0),
     quad: c.quad || 'body', habitId: c.habitId || '', subKey: c.subKey || '',
     moodMin: String(c.moodMin || CHALLENGE_MOOD_MIN_DEFAULT),
+    theme: c.theme || '', from: c.from || '', to: c.to || '',
+    fromM: String(c.from || '').slice(0, 2), fromD: String(c.from || '').slice(3, 5),
+    toM: String(c.to || '').slice(0, 2), toD: String(c.to || '').slice(3, 5),
   };
   ed.importPreview = null;
   renderEventEditor();
@@ -1485,6 +1549,9 @@ function copyEventChallenge(key){
     target: String(c.target || 1), days: String(c.days || 0),
     quad: c.quad || 'body', habitId: c.habitId || '', subKey: c.subKey || '',
     moodMin: String(c.moodMin || CHALLENGE_MOOD_MIN_DEFAULT),
+    theme: c.theme || '', from: c.from || '', to: c.to || '',
+    fromM: String(c.from || '').slice(0, 2), fromD: String(c.from || '').slice(3, 5),
+    toM: String(c.to || '').slice(0, 2), toD: String(c.to || '').slice(3, 5),
   };
   ed.importPreview = null;
   renderEventEditor();
@@ -1533,6 +1600,15 @@ function eventDraftSelect(field, value){
   ed.draft[field] = value;
   renderEventEditor();
 }
+// 期間限定（MM-DD）：月/日各一顆下拉；任一邊空就只存到草稿暫存（fromM/fromD），兩邊都有才組出 from/to
+function eventPeriodSet(field, part, value){
+  const ed = challengeEditorDraft();
+  const d = ed.draft;
+  if(part === 'm') d[field + 'M'] = value; else d[field + 'D'] = value;
+  const m = d[field + 'M'] || '', day = d[field + 'D'] || '';
+  d[field] = (m && day) ? (m + '-' + day) : '';
+  renderEventEditor();
+}
 
 // ---- 匯入外部賽事 / 邀請碼（只收藏成自訂賽事，不開戰、不動 active） ----
 // 支援三種來源：
@@ -1565,6 +1641,9 @@ function challengeEventUnpack(code){
   if(def.subKey) out.subKey = def.subKey;
   if(def.subKey && SUB_INDEX[def.subKey]) out.quad = SUB_INDEX[def.subKey].quad.key;
   if(def.type === 'moodDays') out.moodMin = def.moodMin;
+  if(def.theme) out.theme = def.theme;
+  if(def.from) out.from = def.from;
+  if(def.to) out.to = def.to;
   return out;
 }
 // 從一段文字抽出賽事定義：
@@ -1594,6 +1673,9 @@ function challengeTextToEventDef(text){
     if(cd.type === 'quadSubs') out.quad = cd.quad;
     if(cd.subKey) out.subKey = cd.subKey;
     if(cd.type === 'moodDays') out.moodMin = cd.moodMin;
+    if(cd.theme) out.theme = cd.theme;
+    if(cd.from) out.from = cd.from;
+    if(cd.to) out.to = cd.to;
     return out;
   }
   return null;
@@ -1637,6 +1719,7 @@ function eventImportCommit(){
     ico: def.ico, name: def.name, type: def.type, target: String(def.target), days: String(def.days),
     quad: def.quad || 'body', subKey: def.subKey || '', habitId: '',
     moodMin: String(def.moodMin || CHALLENGE_MOOD_MIN_DEFAULT),
+    theme: def.theme || '', from: def.from || '', to: def.to || '',
   });
   custom.push(challengeDraftToRaw(d, key));
   if(custom.length > 20) custom.splice(0, custom.length - 20);
@@ -1722,6 +1805,15 @@ function renderEventEditor(){
   const trial = eventDraftTrial(d);
   const customs = challengeCustoms();
   const isEdit = ed.mode === 'edit';
+  // 節慶主題下拉：第一項「一般（無主題）」＋各主題（emoji + 名稱）；已有 theme 的 pref 自動選中
+  const themeOpts = [`<option value=""${!d.theme ? ' selected' : ''}>${escapeHtml(t('challenge.themeNone'))}</option>`]
+    .concat(CHALLENGE_THEMES.filter(th => th.key).map(th => `<option value="${th.key}"${d.theme === th.key ? ' selected' : ''}>${th.emoji} ${escapeHtml(t('challenge.theme.' + th.key))}</option>`)).join('');
+  // MM-DD 期間限定的月份/日下拉（空＝不限）；只有選了主題才顯示（沒主題就當一般賽事）
+  // 月/日拆開放草稿（fromM/fromD/toM/toD）：選了月還沒選日時重繪不會把月弄丟
+  const fromMonth = String(d.fromM || (d.from || '').slice(0, 2) || ''), fromDay = String(d.fromD || (d.from || '').slice(3, 5) || '');
+  const toMonth = String(d.toM || (d.to || '').slice(0, 2) || ''), toDay = String(d.toD || (d.to || '').slice(3, 5) || '');
+  const mmOpts = (sel) => ['', '01','02','03','04','05','06','07','08','09','10','11','12'].map(m => `<option value="${m}"${sel === m ? ' selected' : ''}>${m ? m + ' 月' : t('challenge.periodNone')}</option>`).join('');
+  const ddOpts = (sel) => ['', '01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31'].map(x => `<option value="${x}"${sel === x ? ' selected' : ''}>${x ? Number(x) + ' 日' : '—'}</option>`).join('');
 
   // 賽事列表：每筆顯示 圖示 / 名稱 / 分級 / 條件 / 三個動作（開戰·編輯·複製）/ 分享 / 刪除
   let listHtml = '';
@@ -1732,16 +1824,19 @@ function renderEventEditor(){
       const active = challengeActive();
       const isActive = active && active.defKey === c.key;
       const canInv = challengeCanInvite(def);
-      return `<div class="ev-item${isEdit && ed.key === c.key ? ' ev-item-editing' : ''}">
+      const th = challengeThemeOf(def);
+      const offPeriod = !challengePeriodOk(def);
+      return `<div class="ev-item${isEdit && ed.key === c.key ? ' ev-item-editing' : ''}${th ? ' ev-item-theme chal-theme-' + th.key : ''}">
         <div class="ev-item-head">
           <span class="chal-ico">${escapeHtml(c.ico || '🎯')}</span>
-          <span class="chal-name">${escapeHtml(challengeName(def))}</span>
+          <span class="chal-name">${th ? th.emoji + ' ' : ''}${escapeHtml(challengeName(def))}</span>
           <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span>
+          ${offPeriod ? `<span class="chal-period-off">${escapeHtml(t('challenge.periodOff'))}</span>` : ''}
           <span class="ev-item-xp">+${c.xp || 0} XP</span>
         </div>
-        <div class="chal-item-desc">${escapeHtml(challengeDesc(def))}</div>
+        <div class="chal-item-desc">${escapeHtml(challengeDesc(def))}${(def.from || def.to) ? ` · ${escapeHtml(t('challenge.periodRange', { from: def.from || '01-01', to: def.to || '12-31' }))}` : ''}</div>
         <div class="ev-item-actions">
-          ${isActive ? `<span class="chal-done">${t('challenge.inProgress')}</span>` : `<button class="btn btn-primary ev-btn" onclick="startChallenge('${c.key}')">${t('challenge.start')}</button>`}
+          ${isActive ? `<span class="chal-done">${t('challenge.inProgress')}</span>` : (offPeriod ? '' : `<button class="btn btn-primary ev-btn" onclick="startChallenge('${c.key}')">${t('challenge.start')}</button>`)}
           <button class="btn btn-secondary ev-btn" onclick="editEventChallenge('${c.key}')">${t('challenge.edit')}</button>
           <button class="btn btn-secondary ev-btn" onclick="copyEventChallenge('${c.key}')">${t('challenge.copy')}</button>
           ${canInv ? `<button class="btn btn-secondary ev-btn" onclick="eventShareChallenge('${c.key}')">${t('challenge.shareEvent')}</button>` : ''}
@@ -1760,10 +1855,11 @@ function renderEventEditor(){
     // preview 欄位是「定義形狀」（type/quad/subKey/moodMin 完整）→ 先組 def 再叫 challengeDesc
     const previewDef = Object.assign({ badge:null, custom:true, ico:p.ico, name:p.name, target:Number(p.target), days:Number(p.days), moodMin: Number(p.moodMin || CHALLENGE_MOOD_MIN_DEFAULT) }, p);
     const pt = challengeTierFromScore(p.target * Math.max(1, p.days || 30));
-    importPreviewHtml = `<div class="ev-preview">
+    const pth = p.theme ? challengeThemeOf(p) : null;
+    importPreviewHtml = `<div class="ev-preview${pth ? ' chal-theme chal-theme-' + pth.key : ''}">
       <div class="ev-preview-title">${escapeHtml(t('challenge.importPreviewTitle'))}</div>
-      <div class="ev-item-head"><span class="chal-ico">${escapeHtml(p.ico || '🎯')}</span><span class="chal-name">${escapeHtml(p.name)}</span><span class="chal-tier chal-tier-${pt}">${challengeTierSvg(pt, 12)} ${t('challenge.tier.' + pt)}</span></div>
-      <div class="chal-item-desc">${escapeHtml(challengeDesc(previewDef))}</div>
+      <div class="ev-item-head"><span class="chal-ico">${escapeHtml(p.ico || '🎯')}</span><span class="chal-name">${pth ? pth.emoji + ' ' : ''}${escapeHtml(p.name)}</span><span class="chal-tier chal-tier-${pt}">${challengeTierSvg(pt, 12)} ${t('challenge.tier.' + pt)}</span></div>
+      <div class="chal-item-desc">${escapeHtml(challengeDesc(previewDef))}${(p.from || p.to) ? ` · ${escapeHtml(t('challenge.periodRange', { from: p.from || '01-01', to: p.to || '12-31' }))}` : ''}</div>
       <div class="ev-item-actions">
         <button class="btn btn-primary ev-btn" onclick="eventImportCommit()">${escapeHtml(t('challenge.importConfirm'))}</button>
         <button class="btn btn-secondary ev-btn" onclick="eventImportCancel()">${escapeHtml(t('challenge.importCancel'))}</button>
@@ -1830,6 +1926,17 @@ function renderEventEditor(){
         <label class="chal-custom-field"><span>${escapeHtml(t('challenge.customDays'))}</span><input type="number" min="0" max="365" value="${escapeHtml(String(d.days))}" oninput="eventDraftInput('days', this.value, true)"></label>
       </div>
       <div class="ev-plans">${plans.map(p => `<button type="button" class="ev-plan-btn" onclick="eventPlanDays('${p.n}')">${escapeHtml(p.label)}</button>`).join('')}</div>
+      <label class="ev-field"><span>${escapeHtml(t('challenge.themeLabel'))}</span>
+        <select id="evThemeSel" onchange="eventDraftSelect('theme', this.value)">${themeOpts}</select></label>
+      ${d.theme ? `<div class="ev-field"><span>${escapeHtml(t('challenge.periodLabel'))}</span>
+        <div class="ev-period-row">
+          <select aria-label="${escapeHtml(t('challenge.periodFrom'))}" onchange="eventPeriodSet('from','m', this.value)">${mmOpts(fromMonth)}</select>
+          <select aria-label="${escapeHtml(t('challenge.periodFromDay'))}" onchange="eventPeriodSet('from','d', this.value)">${ddOpts(fromDay)}</select>
+          <span class="ev-period-sep">→</span>
+          <select aria-label="${escapeHtml(t('challenge.periodTo'))}" onchange="eventPeriodSet('to','m', this.value)">${mmOpts(toMonth)}</select>
+          <select aria-label="${escapeHtml(t('challenge.periodToDay'))}" onchange="eventPeriodSet('to','d', this.value)">${ddOpts(toDay)}</select>
+        </div>
+        <div class="chal-custom-hint">${escapeHtml(t('challenge.periodHint'))}</div></div>` : ''}
       <div class="ev-trial" id="evTrial"><span class="chal-tier chal-tier-${trial.tier}">${challengeTierSvg(trial.tier, 12)} ${t('challenge.tier.' + trial.tier)}</span>
         <span class="ev-trial-xp">+${trial.xp} XP</span>
         <span class="ev-trial-days">${trial.days > 0 ? escapeHtml(t('challenge.customDescDays', { days: trial.days })) : escapeHtml(t('challenge.daysInfinite'))}</span></div>
