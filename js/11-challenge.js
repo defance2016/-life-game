@@ -59,7 +59,21 @@ function challengeFirstHabit(){
   return hs.find(h => h && h.active !== false) || null;
 }
 // 自訂挑戰可選的判定方式（與 challengeProgress 的 case 一一對應）
-const CHALLENGE_CUSTOM_TYPES = ['streakInRange','all4InRange','entryInRange','xpInRange','countDays','quadSubs','habitDays'];
+// 後三個（moodDays / subDays / quadDays）與 totalActions 是賽事編輯器新增的判定
+const CHALLENGE_CUSTOM_TYPES = ['streakInRange','all4InRange','entryInRange','xpInRange','countDays','quadSubs','habitDays','moodDays','subDays','quadDays','totalActions'];
+// 會用到「子維度」欄位的類型（跨裝置邀請碼帶子維度 key；本機沒有該子維度時該場不能開）
+const CHALLENGE_SUB_TYPES = ['subDays','quadDays'];
+// 心情下限：1–5，預設 3（普通以上就算好心情）
+const CHALLENGE_MOOD_MIN_DEFAULT = 3;
+// 心情門檻的驗證（自訂挑戰與賽事編輯器共用）
+function challengeMoodMinOf(def){
+  const n = Math.round(Number(def && def.moodMin));
+  return (n >= 1 && n <= 5) ? n : CHALLENGE_MOOD_MIN_DEFAULT;
+}
+// 某類型是否指定了有效子維度（本機有這個子維度 key 才算）
+function challengeSubValid(def){
+  return !!(def && def.subKey && SUB_INDEX[def.subKey]);
+}
 // 依「目標量 × 天數」推難度分級（自訂挑戰用）
 // 不用太精確：打得越久目標越高就越高級
 function challengeTierFromScore(score){
@@ -88,17 +102,28 @@ function challengeName(def){
 function challengeDesc(def){
   if(!def) return '';
   if(def.custom){
-    // 自訂挑戰的條件描述只存 type/target/days/quad/habitId，字組在渲染時組裝，換語言不會殘留舊語言
+    // 自訂挑戰的條件描述只存 type/target/days/quad/habitId/subKey/moodMin，字組在渲染時組裝，換語言不會殘留舊語言
     const hs = (def.type === 'habitDays') ? ((typeof db.getHabits === 'function') ? db.getHabits() : []) : [];
     const habit = hs.find(h => h && h.id === def.habitId);
-    const q = QUAD_INDEX[def.quad];
-    return t('challenge.customDesc', {
+    // 象限來自 def.quad，或選了子維度時從子維度反推（兩者都存）
+    const qi = def.subKey && SUB_INDEX[def.subKey];
+    const q = QUAD_INDEX[def.quad] || (qi && qi.quad);
+    const sub = qi ? t('sub.' + def.subKey) : '';
+    const mood = (def.type === 'moodDays') ? t('challenge.moodMinLabel', { n: challengeMoodMinOf(def) }) + ' · ' : '';
+    const subLine = (def.type === 'subDays') ? (sub ? sub + ' · ' : t('challenge.anySub') + ' · ') : '';
+    // 模板：{type} · 目標 {target} · {scope}{mood}{sub}{habit}→ {days}
+    // 每一個非空片段自己帶尾分隔，空片段不動，最後收斂多重分隔符（無效佔位符不留「 ·  ·」）
+    let desc = t('challenge.customDesc', {
       type: t('challenge.type.' + def.type),
       target: def.target,
-      days: def.days > 0 ? ' · ' + t('challenge.customDescDays', { days: def.days }) : ' · ' + t('challenge.daysInfinite'),
       scope: q ? t('challenge.quad.' + q.key) + ' · ' : '',
+      sub: subLine,
+      mood: mood,
       habit: habit ? (habit.text || '') + ' · ' : '',
+      days: def.days > 0 ? t('challenge.customDescDays', { days: def.days }) : t('challenge.daysInfinite'),
     });
+    // 連續的多重分隔符（空佔位符造成）壓成一個；「 · →」→「 →」
+    return desc.replace(/(\s*·\s*){2,}/g, ' · ').replace(/\s*·\s*→/g, ' →');
   }
   return t('challenge.' + def.key + '.desc');
 }
@@ -106,62 +131,97 @@ function challengeDesc(def){
 function challengePeriodLabel(def){
   return (def && def.days > 0) ? t('challenge.daysLeft', { n: def.days }) : t('challenge.daysInfinite');
 }
-// 自訂挑戰建立表單（按鈕展表 + 小表單，狀態放模組變數；不重繪時焦點不跳）
-let challengeCustomOpen = false;
-let challengeCustomDraft = null;
+// ---- 自訂賽事編輯器（獨立頁面）：狀態放記憶體，不寫進 challenges 儲存 ----
+// mode：'new'（建立）/ 'edit'（編輯既有）/ 'copy'（複製一筆既有當新賽事）
+let challengeEditor = null;
+function challengeEditorDraft(){
+  return challengeEditor || (challengeEditor = { mode:'new', key:null, draft: challengeCustomNewDraft() });
+}
+// 編輯器草稿：與自訂挑戰同一份欄位，多 moodMin / subKey
 function challengeCustomNewDraft(){
-  return { ico:'🎯', name:'', type:'countDays', target:'7', days:'14', quad:'body', habitId:'' };
+  return { ico:'🎯', name:'', type:'countDays', target:'7', days:'14', quad:'body', habitId:'', subKey:'', moodMin:'3' };
 }
-function challengeDraft(){ return challengeCustomDraft || (challengeCustomDraft = challengeCustomNewDraft()); }
-function toggleCustomChallengeForm(){
-  challengeCustomOpen = !challengeCustomOpen;
-  if(challengeCustomOpen) challengeCustomDraft = challengeCustomNewDraft();
-  renderChallenge();
-  if(challengeCustomOpen){
-    const el = document.getElementById('chalCustomName');
-    if(el) try { el.focus(); } catch(e){}
-  }
-}
-function customDraftSet(field, value){
-  const d = challengeDraft();
-  d[field] = value;
-  // select/checkbox 變了才重繪表單（顯示對應欄位）；文字欄位不重繪，不然輸入中會跳焦點
-  if(field === 'type' || field === 'quad' || field === 'habitId') renderChallenge();
-}
-function submitCustomChallenge(){
-  const d = challengeDraft();
-  const name = String(d.name || '').trim().slice(0, 20);
+// 草稿 ↔ 儲存欄位：只在該類型有需要時寫入對應欄位（避免舊版欄位污染）
+function challengeDraftToRaw(d, key){
   const type = String(d.type || 'countDays');
   const target = Math.round(Number(d.target));
   const days = Math.round(Number(d.days));
-  if(!name){ log(t('challenge.customInvalid')); return; }
-  if(!(target >= 1 && target <= 999)){ log(t('challenge.customInvalid')); return; }
-  if(!(days >= 0 && days <= 365)){ log(t('challenge.customInvalid')); return; }
-  if(CHALLENGE_CUSTOM_TYPES.indexOf(type) < 0){ log(t('challenge.customInvalid')); return; }
-  if(type === 'quadSubs' && !QUAD_INDEX[d.quad]){ log(t('challenge.customInvalid')); return; }
-  if(type === 'habitDays'){
-    const hs = (typeof db.getHabits === 'function') ? db.getHabits() : [];
-    if(!d.habitId || !hs.some(h => h && h.id === d.habitId)){ log(t('challenge.customNeedHabit')); return; }
-  }
-  const st = challengeStore();
-  const custom = challengeCustoms().slice();
-  // key 用底線不用連字號：CH 邀請碼以 '-' 分段，自訂 key 含 '-' 會把碼拆壞
-  const key = 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  const name = String(d.name || '').trim().slice(0, 20);
   const raw = { key, ico: String(d.ico || '🎯').trim().slice(0, 4) || '🎯', name, type, target, days };
   if(type === 'quadSubs') raw.quad = d.quad;
   if(type === 'habitDays') raw.habitId = d.habitId;
+  if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0){
+    raw.subKey = String(d.subKey || '');
+    if(SUB_INDEX[raw.subKey]) raw.quad = SUB_INDEX[raw.subKey].quad.key;
+  }
+  if(type === 'moodDays') raw.moodMin = Math.max(1, Math.min(5, Math.round(Number(d.moodMin) || CHALLENGE_MOOD_MIN_DEFAULT)));
   // XP 依「目標 × 天數」給：打得多給得多，上限 60 避免自訂刷 XP
   const score = target * Math.max(1, days || 30);
   raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
   raw.tier = challengeTierFromScore(score);
-  custom.push(raw);
+  return raw;
+}
+// 草稿驗證：回傳錯誤 key（i18n）或 ''（通過）
+function challengeDraftError(d, forInvite){
+  const type = String(d.type || 'countDays');
+  const target = Math.round(Number(d.target));
+  const days = Math.round(Number(d.days));
+  if(!String(d.name || '').trim()) return 'challenge.customInvalid';
+  if(!(target >= 1 && target <= 999)) return 'challenge.customInvalid';
+  if(!(days >= 0 && days <= 365)) return 'challenge.customInvalid';
+  if(CHALLENGE_CUSTOM_TYPES.indexOf(type) < 0) return 'challenge.customInvalid';
+  if(type === 'quadSubs' && !QUAD_INDEX[d.quad]) return 'challenge.customInvalid';
+  if(type === 'habitDays'){
+    const hs = (typeof db.getHabits === 'function') ? db.getHabits() : [];
+    if(!d.habitId || !hs.some(h => h && h.id === d.habitId)) return 'challenge.customNeedHabit';
+  }
+  if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0 && !SUB_INDEX[d.subKey]) return 'challenge.customNeedSub';
+  // 邀請帶定義時：子維度類子維度一定得存在（challengeSubUnpack 會擋），而且 habitDays 不帶定義
+  if(forInvite && type === 'habitDays') return 'challenge.customNoInvite';
+  return '';
+}
+// 舊自訂挑戰表單（今日頁已移除：改由編輯器頁建立）；保留函式簽名給舊呼叫端 / 歡迎頁引用不報錯
+function toggleCustomChallengeForm(){ openEventEditor(); }
+function customDraftSet(field, value){
+  const d = challengeEditorDraft().draft;
+  d[field] = value;
+  if(field === 'type' || field === 'quad' || field === 'habitId' || field === 'subKey') renderEventEditor();
+}
+function submitCustomChallenge(){
+  const ed = challengeEditorDraft();
+  const err = challengeDraftError(ed.draft);
+  if(err){ log(t(err)); return; }
+  const st = challengeStore();
+  const custom = challengeCustoms().slice();
+  // key 用底線不用連字號：CH 邀請碼以 '-' 分段，自訂 key 含 '-' 會把碼拆壞
+  const key = 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  custom.push(challengeDraftToRaw(ed.draft, key));
   if(custom.length > 20) custom.splice(0, custom.length - 20);
   st.custom = custom;
   saveChallengeStore(st);
-  challengeCustomOpen = false;
-  challengeCustomDraft = null;
-  renderChallenge();
+  challengeEditor = null;
+  renderEventEditor();
+  try { renderChallenge(); } catch(e){}
   log(t('challenge.customSaved'));
+}
+// 編輯既有自訂賽事：key 不變，active 上的 defKey 仍然指得到（進行中時改條件會重算進度，這是預期行為）
+function saveEventEditorEdit(){
+  const ed = challengeEditorDraft();
+  if(ed.mode !== 'edit' || !ed.key) return;
+  const err = challengeDraftError(ed.draft);
+  if(err){ log(t(err)); return; }
+  const st = challengeStore();
+  const custom = challengeCustoms().slice();
+  const i = custom.findIndex(x => x && x.key === ed.key);
+  if(i < 0){ log(t('challenge.customInvalid')); return; }
+  // 保留原本 key；舊版對應欄位清掉，避免 type 改成 habitDays 後殘留 subKey 等
+  custom[i] = challengeDraftToRaw(ed.draft, ed.key);
+  st.custom = custom;
+  saveChallengeStore(st);
+  challengeEditor = null;
+  renderEventEditor();
+  try { renderChallenge(); } catch(e){}
+  log(t('challenge.customUpdated'));
 }
 function removeCustomChallenge(key){
   const st = challengeStore();
@@ -173,7 +233,9 @@ function removeCustomChallenge(key){
   // 正在打這個自訂挑戰就先放棄，不然 active 會指向不存在的 def
   if(st.active && st.active.defKey === key) st.active = null;
   saveChallengeStore(st);
-  renderChallenge();
+  challengeEditor = null;
+  renderEventEditor();
+  try { renderChallenge(); } catch(e){}
   try { renderChallengeSwitch(); } catch(e){}
   log(t('challenge.customDeleted'));
 }
@@ -307,6 +369,33 @@ function challengeProgress(def, startDate, endDate, data){
       const daySet = new Set(inRange.filter(c => (c.habits || []).includes(hid)).map(c => c.date));
       return { cur: daySet.size, goal: def.target, done: daySet.size >= def.target };
     }
+    case 'moodDays': {
+      // 期間內「心情 >= moodMin」的天數（心情只記 1–5 的整數，>= 門檻就算一天）
+      const min = challengeMoodMinOf(def);
+      const daySet = new Set(inRange.filter(c => Number(c.mood) >= min).map(c => c.date));
+      return { cur: daySet.size, goal: def.target, done: daySet.size >= def.target };
+    }
+    case 'subDays': {
+      // 期間內「勾了某子維度」的天數；沒指定子維度（舊資料）就退化成「任一子維度有勾」
+      const sk = def.subKey;
+      const daySet = new Set(inRange.filter(c => {
+        const subs = c.subs || [];
+        return sk ? subs.includes(sk) : subs.length > 0;
+      }).map(c => c.date));
+      return { cur: daySet.size, goal: def.target, done: daySet.size >= def.target };
+    }
+    case 'quadDays': {
+      // 期間內「某象限任一子維度有行動」的天數（同一天勾多個只算一天）
+      const q = (def.subKey && SUB_INDEX[def.subKey] && SUB_INDEX[def.subKey].quad) || QUAD_INDEX[def.quad];
+      const keys = q ? new Set(q.subs.map(s => s.key)) : null;
+      const daySet = new Set(inRange.filter(c => (c.subs || []).some(s => !keys || keys.has(s))).map(c => c.date));
+      return { cur: daySet.size, goal: def.target, done: daySet.size >= def.target };
+    }
+    case 'totalActions': {
+      // 期間內所有子維度勾選的總次數（一筆打卡勾了 N 個子維度就算 N 次）
+      const n = inRange.reduce((acc, c) => acc + (c.subs || []).length, 0);
+      return { cur: n, goal: def.target, done: n >= def.target };
+    }
     default:
       return { cur:0, goal:def.target || 1, done:false };
   }
@@ -327,6 +416,8 @@ function challengeStart(key){
   const def = challengeDef(key);
   if(!def) return false;
   if(def.type === 'habitDays' && !def.habitId) return false;
+  // 子維度類要有指定子維度（subDays 沒指定會退化成任一、quadDays 要靠子維度/象限）；自訂建立時已擋，這裡守舊碼/手動呼叫
+  if(CHALLENGE_SUB_TYPES.indexOf(def.type) >= 0 && !(def.subKey ? SUB_INDEX[def.subKey] : (def.type === 'quadDays' && QUAD_INDEX[def.quad]))) return false;
   const st = challengeStore();
   if(st.active) return false;
   if(challengeDoneInPeriod(key, today())) return false;
@@ -403,13 +494,18 @@ function challengeInitial(name){
 function challengeCanInvite(def){
   if(!def) return false;
   if(!def.custom) return true;
-  return def.type !== 'habitDays';
+  if(def.type === 'habitDays') return false;
+  // 子維度類綁定「某個子維度」：子維度不存在就不給邀請（否則對方碼上還原會失敗）
+  if(CHALLENGE_SUB_TYPES.indexOf(def.type) >= 0 && !def.subKey) return false;
+  return true;
 }
 // 把自訂定義壓成碼上可帶走的純資料（只留判定需要的欄位，不帶 key/xp/tier——對方原本沒有這個 key，加入時重建）
 // 欄位名故意縮短：碼本身已長，再塞完整欄位會讓 QR 難掃
 function challengeCustomPack(def){
   const d = { n: String(def.name || '').slice(0, 20), i: String(def.ico || '🎯').slice(0, 4), y: def.type, t: Number(def.target) || 1, d: Number(def.days) || 0 };
   if(def.type === 'quadSubs') d.q = def.quad;
+  if(CHALLENGE_SUB_TYPES.indexOf(def.type) >= 0 && def.subKey) d.s = def.subKey;
+  if(def.type === 'moodDays') d.m = challengeMoodMinOf(def);
   return d;
 }
 // 碼上帶來的自訂定義 → 本機 custom def（xp/tier 依同一套公式推，不信任碼上的值）
@@ -421,8 +517,19 @@ function challengeCustomUnpack(p, key){
   if(!(target >= 1 && target <= 999)) return null;
   if(!(days >= 0 && days <= 365)) return null;
   if(type === 'quadSubs' && !QUAD_INDEX[p.q]) return null;
+  // 子維度類：子維度要存在（跨裝置同一份 QUADRANTS），quad 從子維度反推；不存在就不信任整筆
+  let subKey = '';
+  if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0){
+    subKey = String(p.s || '');
+    if(!subKey || !SUB_INDEX[subKey]) return null;
+  }
   const raw = { key, ico: String(p.i || '🎯').trim().slice(0, 4) || '🎯', name: String(p.n || '').trim().slice(0, 20) || t('challenge.customTitle'), type, target, days };
   if(type === 'quadSubs') raw.quad = p.q;
+  if(subKey){
+    raw.subKey = subKey;
+    if(SUB_INDEX[subKey]) raw.quad = SUB_INDEX[subKey].quad.key;
+  }
+  if(type === 'moodDays') raw.moodMin = challengeMoodMinOf({ moodMin: p.m });
   const score = target * Math.max(1, days || 30);
   raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
   raw.tier = challengeTierFromScore(score);
@@ -822,34 +929,12 @@ function renderChallenge(){
   }
   el.innerHTML = html;
 }
-// 自訂挑戰建立表單（只在沒有進行中挑戰時顯示）
+// 今日頁的自訂挑戰入口：表單已移到獨立編輯器頁，這裡只留一個連結（避免頁面越長越亂）
 function renderCustomChallengeForm(){
-  const d = challengeDraft();
-  const typeOpts = CHALLENGE_CUSTOM_TYPES.map(tp => `<option value="${tp}"${d.type === tp ? ' selected' : ''}>${escapeHtml(t('challenge.type.' + tp))}</option>`).join('');
-  const quads = QUADRANTS.map(q => `<option value="${q.key}"${d.quad === q.key ? ' selected' : ''}>${q.icon} ${escapeHtml(t('challenge.quad.' + q.key))}</option>`).join('');
-  const habits = ((typeof db.getHabits === 'function') ? db.getHabits() : []).filter(h => h && h.active !== false);
-  const habitOpts = habits.map(h => `<option value="${escapeHtml(h.id)}"${d.habitId === h.id ? ' selected' : ''}>${escapeHtml(h.text || '')}</option>`).join('');
-  if(d.type === 'habitDays' && !d.habitId && habits.length) d.habitId = habits[0].id;
-  let html = `<div class="chal-custom-toggle"><button class="btn btn-secondary chal-btn" onclick="toggleCustomChallengeForm()">${challengeCustomOpen ? t('challenge.customCancel') : t('challenge.customAdd')}</button></div>`;
-  if(!challengeCustomOpen) return html;
-  html += `<div class="chal-custom-form">
-    <div class="chal-custom-row">
-      <input class="chal-custom-ico" type="text" maxlength="4" value="${escapeHtml(d.ico || '')}" oninput="customDraftSet('ico', this.value)" aria-label="${escapeHtml(t('challenge.customIcon'))}">
-      <input id="chalCustomName" class="chal-custom-name" type="text" maxlength="20" value="${escapeHtml(d.name || '')}" placeholder="${escapeHtml(t('challenge.customNamePh'))}" oninput="customDraftSet('name', this.value)">
-    </div>
-    <select onchange="customDraftSet('type', this.value)">${typeOpts}</select>
-    ${d.type === 'quadSubs' ? `<select onchange="customDraftSet('quad', this.value)">${quads}</select>` : ''}
-    ${d.type === 'habitDays' ? (habits.length ? `<select onchange="customDraftSet('habitId', this.value)">${habitOpts}</select>` : `<div class="chal-custom-hint">${escapeHtml(t('challenge.customNeedHabit'))}</div>`) : ''}
-    <div class="chal-custom-row">
-      <label class="chal-custom-field"><span>${escapeHtml(t('challenge.customTarget'))}</span><input type="number" min="1" max="999" value="${escapeHtml(d.target)}" oninput="customDraftSet('target', this.value)"></label>
-      <label class="chal-custom-field"><span>${escapeHtml(t('challenge.customDays'))}</span><input type="number" min="0" max="365" value="${escapeHtml(d.days)}" oninput="customDraftSet('days', this.value)"></label>
-    </div>
-    <div class="chal-custom-actions">
-      <button class="btn btn-primary" onclick="submitCustomChallenge()">${escapeHtml(t('challenge.customCreate'))}</button>
-      <button class="btn btn-secondary" onclick="toggleCustomChallengeForm()">${escapeHtml(t('challenge.customCancel'))}</button>
-    </div>
+  const n = challengeCustoms().length;
+  return `<div class="chal-custom-toggle">
+    <button class="btn btn-secondary chal-btn" onclick="openEventEditor()">${escapeHtml(t('challenge.eventEditorEntry', { n: n }))}</button>
   </div>`;
-  return html;
 }
 // 歷程牆用：舊 history 沒有 tier → 依 def 推回去（def 不在也給青銅）
 function challengeHistoryTier(h){
@@ -1346,4 +1431,447 @@ function checkChallengeLastDayNotify(){
     try { new Notification(t('challenge.lastDayTitle'), { body: msg, icon: PWA_ICON }); } catch(e){}
   }
   try { log(msg); } catch(e){}
+}
+
+// ====================================================================
+// 賽事編輯器（獨立頁面）：做自訂賽事、分享 EV1 賽事碼、匯入別人的賽事
+// 頁面是 transient tab（data-tab="events"），不進 TAB_TARGETS、不出現在底部導覽；
+// 入口在設定頁的挑戰賽卡片與今日頁挑戰區的連結，切過去時底部導覽整個收起，
+// 按「← 返回」或底部任一頁籤就回一般分頁（switchTab 會把 events 從記憶體清掉）。
+// ====================================================================
+
+// 開啟編輯器頁：預設模式 new；from 是返回時要回的頁（沒傳就用上一個實體分頁，例如從今日頁進去就回今日頁）
+function openEventEditor(from){
+  const ed = challengeEditorDraft();
+  ed.mode = 'new';
+  ed.key = null;
+  ed.draft = challengeCustomNewDraft();
+  ed.importText = '';
+  ed.importPreview = null;
+  ed.from = from || (typeof lastRealTab !== 'undefined' && lastRealTab) || 'settings';
+  switchTab('events', true);
+  renderEventEditor();
+}
+function closeEventEditor(){
+  const back = (challengeEditorDraft().from) || 'settings';
+  switchTab(back === 'events' ? 'settings' : back);
+}
+// 編輯器內：點「編輯」把既有賽事倒進草稿（保留 key，儲存時覆寫）
+function editEventChallenge(key){
+  const c = challengeCustoms().find(x => x && x.key === key);
+  if(!c) return;
+  const ed = challengeEditorDraft();
+  ed.mode = 'edit';
+  ed.key = key;
+  ed.draft = {
+    ico: c.ico || '🎯', name: c.name || '', type: c.type || 'countDays',
+    target: String(c.target || 1), days: String(c.days || 0),
+    quad: c.quad || 'body', habitId: c.habitId || '', subKey: c.subKey || '',
+    moodMin: String(c.moodMin || CHALLENGE_MOOD_MIN_DEFAULT),
+  };
+  ed.importPreview = null;
+  renderEventEditor();
+  scrollEventEditorForm();
+}
+// 編輯器內：複製一筆當新賽事（不帶 key；改完再儲存）
+function copyEventChallenge(key){
+  const c = challengeCustoms().find(x => x && x.key === key);
+  if(!c) return;
+  const ed = challengeEditorDraft();
+  ed.mode = 'new';
+  ed.key = null;
+  ed.draft = {
+    ico: c.ico || '🎯', name: (c.name || '') + ' ' + t('challenge.copySuffix'), type: c.type || 'countDays',
+    target: String(c.target || 1), days: String(c.days || 0),
+    quad: c.quad || 'body', habitId: c.habitId || '', subKey: c.subKey || '',
+    moodMin: String(c.moodMin || CHALLENGE_MOOD_MIN_DEFAULT),
+  };
+  ed.importPreview = null;
+  renderEventEditor();
+  scrollEventEditorForm();
+}
+// 切到編輯器頁時：滾到表單區（列表在上面，表單在下面；手機看得到自己在編輯哪一筆）
+function scrollEventEditorForm(){
+  setTimeout(() => {
+    try {
+      const el = document.getElementById('evForm');
+      if(el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch(e){}
+  }, 40);
+}
+
+// ---- 即時試算：改表單任一欄位就更新「分級 / XP」那條（不重繪整個表單，輸入不跳焦點） ----
+function eventDraftTrial(d){
+  const target = Math.max(1, Math.round(Number(d.target) || 1));
+  const days = Math.max(0, Math.round(Number(d.days) || 0));
+  const score = target * Math.max(1, days || 30);
+  const tier = challengeTierFromScore(score);
+  const xp = Math.max(10, Math.min(60, Math.round(score / 5)));
+  return { target, days, score, tier, xp };
+}
+function updateEventTrial(){
+  const el = document.getElementById('evTrial');
+  if(!el) return;
+  const d = challengeEditorDraft().draft;
+  const tr = eventDraftTrial(d);
+  el.innerHTML = `<span class="chal-tier chal-tier-${tr.tier}">${challengeTierSvg(tr.tier, 12)} ${t('challenge.tier.' + tr.tier)}</span>
+    <span class="ev-trial-xp">+${tr.xp} XP</span>
+    <span class="ev-trial-days">${tr.days > 0 ? escapeHtml(t('challenge.customDescDays', { days: tr.days })) : escapeHtml(t('challenge.daysInfinite'))}</span>`;
+}
+// 草稿存檔並記住「誰被改了」（文字欄位即時寫草稿，切頁回來不丟輸入）
+function eventDraftInput(field, value, showValue){
+  const ed = challengeEditorDraft();
+  ed.draft[field] = value;
+  if(showValue){
+    const el = document.getElementById('evTrial');
+    if(el) updateEventTrial();
+  }
+}
+// 下拉欄位變了：更新草稿、要換顯示的欄位就重繪，但保留輸入值（草稿就是值）
+function eventDraftSelect(field, value){
+  const ed = challengeEditorDraft();
+  ed.draft[field] = value;
+  renderEventEditor();
+}
+
+// ---- 匯入外部賽事 / 邀請碼（只收藏成自訂賽事，不開戰、不動 active） ----
+// 支援三種來源：
+//   - CH5-... 邀請碼（含自訂定義的第 5 段）→ 重用 challengeParseInvite 的 customDef
+//   - ?ch=... 或 ?ev=... 的整段連結（URLSearchParams 自己拆參數）
+//   - EV1-<b64(JSON)> 純賽事定義碼（編輯器「分享賽事」產生的）
+const CHALLENGE_INVITE_PREFIX = /^CH[1-5]-/;
+const CHALLENGE_EVENT_PREFIX = /^EV1-/;
+function b64Enc(s){ return (typeof btoa === 'function') ? btoa(encodeURIComponent(s)) : ''; }
+function b64Dec(s){
+  if(!s) return '';
+  try { return decodeURIComponent(atob(s)); } catch(e){ return ''; }
+}
+// EV1 純賽事定義碼：只帶定義、不帶 active 的 key/日期/邀請人；對方匯入只收藏
+// 欄位跟 CH5 的 customPack 同一學：n/i/y/t/d/q/s/m
+function challengeEventPack(def){
+  const d = challengeCustomPack(def);
+  return 'EV1-' + b64Enc(JSON.stringify(d));
+}
+// EV1 解包 → { ico, name, type, target, days, quad?, habitId?, subKey?, moodMin? } 或 null
+// habitDays 不帶 habitId（綁本機習慣清單）；匯入者自己選
+function challengeEventUnpack(code){
+  const raw = String(code || '').trim();
+  if(!CHALLENGE_EVENT_PREFIX.test(raw)) return null;
+  const packed = JSON.parse(b64Dec(raw.slice(4)) || 'null');
+  const def = challengeCustomUnpack(packed, 'ev_import');
+  if(!def) return null;
+  const out = { ico: def.ico, name: def.name, type: def.type, target: def.target, days: def.days };
+  if(def.type === 'quadSubs') out.quad = def.quad;
+  if(def.subKey) out.subKey = def.subKey;
+  if(def.subKey && SUB_INDEX[def.subKey]) out.quad = SUB_INDEX[def.subKey].quad.key;
+  if(def.type === 'moodDays') out.moodMin = def.moodMin;
+  return out;
+}
+// 從一段文字抽出賽事定義：
+//   EV1-...                        → 直接解 EV1
+//   ?ev=... / ?ch=...（整段連結）     → 拿參數再解
+//   CH5-...（含定義的邀請碼）        → 用 challengeParseInvite 取 customDef
+// 一律回「可放進 editors draft 的欄位」；失敗回 null
+function challengeTextToEventDef(text){
+  const raw = String(text || '').trim();
+  if(!raw) return null;
+  // 連結：先找參數，再遞迴處理（呼叫時參數已是 EV1/CH5）
+  let param = '';
+  try {
+    const usp = new URLSearchParams(raw.replace(/^[^?]*\?/, ''));
+    param = usp.get('ev') || usp.get('ch') || '';
+  } catch(e){ param = ''; }
+  if(param && /^(EV1-|CH[1-5]-)/.test(param)){
+    const out = challengeTextToEventDef(param);
+    if(out) return out;
+  }
+  if(CHALLENGE_EVENT_PREFIX.test(raw)) return challengeEventUnpack(raw);
+  if(CHALLENGE_INVITE_PREFIX.test(raw)){
+    const parsed = challengeParseInvite(raw);
+    if(!parsed || !parsed.customDef) return null;
+    const cd = parsed.customDef;
+    const out = { ico: cd.ico, name: cd.name, type: cd.type, target: cd.target, days: cd.days };
+    if(cd.type === 'quadSubs') out.quad = cd.quad;
+    if(cd.subKey) out.subKey = cd.subKey;
+    if(cd.type === 'moodDays') out.moodMin = cd.moodMin;
+    return out;
+  }
+  return null;
+}
+function eventImportInput(v){
+  const ed = challengeEditorDraft();
+  ed.importText = v;
+  ed.importPreview = null;
+  // 解析按鈕是「有文字才有」的（預覽 / 解析兩種狀態），輸入後要重繪一次才出現；
+  // 但重繪會讓 textarea 失焦 → 重繪後把焦點放回去，游標移到末尾
+  const hadPreview = !!document.querySelector('.ev-preview');
+  const btn = document.querySelector('.ev-import .ev-btn');
+  if(v && (!hadPreview || !btn)){
+    renderEventEditor();
+    const ta = document.getElementById('evImportInput');
+    if(ta){ try { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; } catch(e){} }
+  } else if(!v && btn){
+    // 清空：按鈕區塊大家一起收掉
+    renderEventEditor();
+  }
+}
+// 「解析預覽」→ 記下 preview（不寫任何資料）；使用者確認才收藏
+function eventImportPreview(){
+  const ed = challengeEditorDraft();
+  const def = challengeTextToEventDef(ed.importText);
+  if(!def){ ed.importPreview = null; log(t('challenge.importInvalid')); renderEventEditor(); return; }
+  ed.importPreview = def;
+  renderEventEditor();
+}
+// 確認收藏：同類型＋同名＋同參數的賽事不重複（回傳「已存在」提示）；否則 push 進 challenges.custom
+function eventImportCommit(){
+  const ed = challengeEditorDraft();
+  const def = ed.importPreview;
+  if(!def){ log(t('challenge.importInvalid')); return; }
+  const custom = challengeCustoms().slice();
+  const dup = custom.find(c => c && c.name === def.name && c.type === def.type && c.target === def.target && c.days === def.days);
+  if(dup){ log(t('challenge.importExists')); ed.importPreview = null; renderEventEditor(); return; }
+  const key = 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  // 用 challengeDraftToRaw 統一算 xp/tier（不信任碼上的；欄位與本地建立一致）
+  const d = Object.assign(challengeCustomNewDraft(), {
+    ico: def.ico, name: def.name, type: def.type, target: String(def.target), days: String(def.days),
+    quad: def.quad || 'body', subKey: def.subKey || '', habitId: '',
+    moodMin: String(def.moodMin || CHALLENGE_MOOD_MIN_DEFAULT),
+  });
+  custom.push(challengeDraftToRaw(d, key));
+  if(custom.length > 20) custom.splice(0, custom.length - 20);
+  const st = challengeStore();
+  st.custom = custom;
+  saveChallengeStore(st);
+  ed.importPreview = null;
+  ed.importText = '';
+  renderEventEditor();
+  try { renderChallenge(); } catch(e){}
+  log(t('challenge.imported'));
+}
+function eventImportantCancel(){
+  const ed = challengeEditorDraft();
+  ed.importPreview = null;
+  renderEventEditor();
+}
+
+// ---- 分享賽事（編輯器）：EV1 碼 + 連結；不開戰也能把賽事丟給別人 ----
+function eventShareChallenge(key){
+  const c = challengeCustoms().find(x => x && x.key === key);
+  if(!c) return;
+  // habitDays 綁本機習慣 ID，別人解不回來 → 告知不給分享
+  if(c.type === 'habitDays'){ log(t('challenge.noShareHabit')); return; }
+  const code = challengeEventPack(c);
+  const base = shareBaseUrl();
+  const url = base ? base + (base.indexOf('?') >= 0 ? '&' : '?') + 'ev=' + encodeURIComponent(code) : '';
+  // 有原生分享（手機）就直接跳出系統分享面板；否則複製並在頁面下顯示碼
+  if(navigator.share){
+    navigator.share({ title: `${c.ico || '🎯'} ${c.name || ''}`, text: `${c.name || ''}\n${code}`, url: url || undefined }).then(() => {}, () => {});
+  } else {
+    eventShareCopyText(code, url);
+  }
+  eventSharePreview = { code, url, name: c.name || '', ico: c.ico || '🎯' };
+  renderEventEditor();
+}
+// 把 EV1 碼（＋連結若有）寫進剪貼簿；沒剪貼簿也不報錯（碼就在畫面上可選取）
+function eventShareCopyText(code, url){
+  const text = url ? (url + '\n' + code) : code;
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(() => log(t('challenge.eventCopied')), () => log(t('challenge.eventCopied'))).catch(() => {});
+      return;
+    }
+  } catch(e){}
+  log(t('challenge.eventCopied'));
+}
+function eventShareCopy(){
+  if(!eventSharePreview) return;
+  eventShareCopyText(eventSharePreview.code, eventSharePreview.url || '');
+}
+let eventSharePreview = null;
+function eventShareClose(){ eventSharePreview = null; renderEventEditor(); }
+// 用同一個解法：當前頁面為基底，file:// 退回 SHARE_SITE_URL
+function shareBaseUrl(){
+  let base = '';
+  try { if(/^https?:$/.test(location.protocol)) base = location.href.split('#')[0].split('?')[0]; } catch(e){}
+  if(!base) base = (typeof SHARE_SITE_URL === 'string' && SHARE_SITE_URL) ? SHARE_SITE_URL : '';
+  return base;
+}
+
+// ---- 編輯器頁渲染 ----
+function renderEventEditor(){
+  const el = document.getElementById('eventEditorBox');
+  if(!el) return;
+  // 關掉編輯器（例如按返回）再次進來：沒有草稿物件就先建一份
+  const ed = challengeEditorDraft();
+  const d = ed.draft;
+  // 編輯中的賽事若已不存在（被刪），退回新模式，不然儲存時會找不到 key
+  if(ed.mode === 'edit' && ed.key && !challengeCustoms().some(x => x && x.key === ed.key)){
+    ed.mode = 'new'; ed.key = null; ed.draft = challengeCustomNewDraft();
+  }
+  // 與表單欄位相關的清單（下拉）
+  const typeOpts = CHALLENGE_CUSTOM_TYPES.map(tp => `<option value="${tp}"${d.type === tp ? ' selected' : ''}>${escapeHtml(t('challenge.type.' + tp))}</option>`).join('');
+  const quads = QUADRANTS.map(q => `<option value="${q.key}"${d.quad === q.key ? ' selected' : ''}>${q.icon} ${escapeHtml(t('challenge.quad.' + q.key))}</option>`).join('');
+  const habits = ((typeof db.getHabits === 'function') ? db.getHabits() : []).filter(h => h && h.active !== false);
+  if(d.type === 'habitDays' && !d.habitId && habits.length) d.habitId = habits[0].id;
+  const habitOpts = habits.map(h => `<option value="${escapeHtml(String(h.id))}"${String(d.habitId) === String(h.id) ? ' selected' : ''}>${escapeHtml(h.text || '')}</option>`).join('');
+  const subOpts = QUADRANTS.map(q => `<optgroup label="${q.icon} ${escapeHtml(t('challenge.quad.' + q.key))}">` +
+    q.subs.map(s => `<option value="${s.key}"${d.subKey === s.key ? ' selected' : ''}>${escapeHtml(t('sub.' + s.key))}</option>`).join('') + '</optgroup>').join('');
+  const moodOpts = [5,4,3,2,1].map(n => `<option value="${n}"${String(d.moodMin) === String(n) ? ' selected' : ''}>${n}${n >= 4 ? ' 😄' : n === 3 ? ' 😐' : ' 😢'} ${escapeHtml(t('challenge.moodStep.' + n))}</option>`).join('');
+  const plans = [{ n:'7', label: t('challenge.planWeek') }, { n:'14', label: t('challenge.planTwoWeeks') }, { n:'30', label: t('challenge.planMonth') }];
+  const trial = eventDraftTrial(d);
+  const customs = challengeCustoms();
+  const isEdit = ed.mode === 'edit';
+
+  // 賽事列表：每筆顯示 圖示 / 名稱 / 分級 / 條件 / 三個動作（開戰·編輯·複製）/ 分享 / 刪除
+  let listHtml = '';
+  if(customs.length){
+    listHtml = '<div class="ev-list">' + customs.map(c => {
+      const def = challengeDef(c.key) || Object.assign({ custom:true }, c);
+      const tier = challengeTier(def);
+      const active = challengeActive();
+      const isActive = active && active.defKey === c.key;
+      const canInv = challengeCanInvite(def);
+      return `<div class="ev-item${isEdit && ed.key === c.key ? ' ev-item-editing' : ''}">
+        <div class="ev-item-head">
+          <span class="chal-ico">${escapeHtml(c.ico || '🎯')}</span>
+          <span class="chal-name">${escapeHtml(challengeName(def))}</span>
+          <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span>
+          <span class="ev-item-xp">+${c.xp || 0} XP</span>
+        </div>
+        <div class="chal-item-desc">${escapeHtml(challengeDesc(def))}</div>
+        <div class="ev-item-actions">
+          ${isActive ? `<span class="chal-done">${t('challenge.inProgress')}</span>` : `<button class="btn btn-primary ev-btn" onclick="startChallenge('${c.key}')">${t('challenge.start')}</button>`}
+          <button class="btn btn-secondary ev-btn" onclick="editEventChallenge('${c.key}')">${t('challenge.edit')}</button>
+          <button class="btn btn-secondary ev-btn" onclick="copyEventChallenge('${c.key}')">${t('challenge.copy')}</button>
+          ${canInv ? `<button class="btn btn-secondary ev-btn" onclick="eventShareChallenge('${c.key}')">${t('challenge.shareEvent')}</button>` : ''}
+          <button class="chal-del" onclick="removeCustomChallenge('${c.key}')" title="${escapeHtml(t('challenge.customDelete'))}" aria-label="${escapeHtml(t('challenge.customDelete'))}">🗑</button>
+        </div>
+      </div>`;
+    }).join('') + '</div>';
+  } else {
+    listHtml = `<div class="ev-empty">${escapeHtml(t('challenge.noEvents'))}</div>`;
+  }
+
+  // 匯入框：解析預覽 → 確認收藏
+  let importPreviewHtml = '';
+  if(ed.importPreview){
+    const p = ed.importPreview;
+    // preview 欄位是「定義形狀」（type/quad/subKey/moodMin 完整）→ 先組 def 再叫 challengeDesc
+    const previewDef = Object.assign({ badge:null, custom:true, ico:p.ico, name:p.name, target:Number(p.target), days:Number(p.days), moodMin: Number(p.moodMin || CHALLENGE_MOOD_MIN_DEFAULT) }, p);
+    const pt = challengeTierFromScore(p.target * Math.max(1, p.days || 30));
+    importPreviewHtml = `<div class="ev-preview">
+      <div class="ev-preview-title">${escapeHtml(t('challenge.importPreviewTitle'))}</div>
+      <div class="ev-item-head"><span class="chal-ico">${escapeHtml(p.ico || '🎯')}</span><span class="chal-name">${escapeHtml(p.name)}</span><span class="chal-tier chal-tier-${pt}">${challengeTierSvg(pt, 12)} ${t('challenge.tier.' + pt)}</span></div>
+      <div class="chal-item-desc">${escapeHtml(challengeDesc(previewDef))}</div>
+      <div class="ev-item-actions">
+        <button class="btn btn-primary ev-btn" onclick="eventImportCommit()">${escapeHtml(t('challenge.importConfirm'))}</button>
+        <button class="btn btn-secondary ev-btn" onclick="eventImportCancel()">${escapeHtml(t('challenge.importCancel'))}</button>
+      </div>
+    </div>`;
+  } else if(ed.importText){
+    importPreviewHtml = `<div class="ev-item-actions">
+      <button class="btn btn-secondary ev-btn" onclick="eventImportPreview()">${escapeHtml(t('challenge.importParse'))}</button>
+      <button class="btn btn-secondary ev-btn" onclick="eventImportClear()">${escapeHtml(t('challenge.importClear'))}</button>
+    </div>`;
+  }
+
+  // 分享賽事（EV1）預覽：複製碼 / 複製連結
+  let shareHtml = '';
+  if(eventSharePreview){
+    const sp = eventSharePreview;
+    shareHtml = `<div class="ev-share">
+      <div class="ev-preview-title">${escapeHtml(t('challenge.shareEventTitle'))}</div>
+      <div class="chal-item-desc">${escapeHtml(t('challenge.shareEventNote', { name: sp.name }))}</div>
+      <textarea class="ev-share-code" readonly rows="2" onclick="this.select()">${escapeHtml(sp.code)}</textarea>
+      ${sp.url ? `<div class="ev-share-url"><input class="chal-invite-input" type="text" readonly value="${escapeHtml(sp.url)}" onclick="this.select()"></div>` : ''}
+      <div class="ev-item-actions">
+        <button class="btn btn-secondary ev-btn" onclick="eventShareCopy()">${escapeHtml(t('challenge.shareEventCopy'))}</button>
+        <button class="btn btn-secondary ev-btn" onclick="eventShareClose()">${escapeHtml(t('challenge.shareEventClose'))}</button>
+      </div>
+    </div>`;
+  }
+
+  // 草稿修改欄位：文字就 oninput 寫草稿＋更新試算，不重繪（不然輸入中會跳焦點）
+  // select（type / quad / habitId / subKey / moodMin）要重繪以顯示對應欄位
+  const draftType = d.type;
+  let dynamicFields = '';
+  if(draftType === 'quadSubs') dynamicFields += `<select onchange="eventDraftSelect('quad', this.value)">${quads}</select>`;
+  if(draftType === 'habitDays'){
+    dynamicFields += habits.length ? `<select onchange="eventDraftSelect('habitId', this.value)">${habitOpts}</select>`
+      : `<div class="chal-custom-hint">${escapeHtml(t('challenge.customNeedHabit'))}</div>`;
+  }
+  if(CHALLENGE_SUB_TYPES.indexOf(draftType) >= 0){
+    dynamicFields += `<label class="ev-field"><span>${escapeHtml(t('challenge.subLabel'))}</span><select onchange="eventDraftSelect('subKey', this.value)">${subOpts}</select></label>`;
+  }
+  if(draftType === 'moodDays'){
+    dynamicFields += `<label class="ev-field"><span>${escapeHtml(t('challenge.moodMinLabelShort'))}</span><select onchange="eventDraftSelect('moodMin', this.value)">${moodOpts}</select></label>`;
+  }
+
+  el.innerHTML = `
+    <div class="ev-top">
+      <div class="ev-top-text">
+        <div class="ev-title">${escapeHtml(t('challenge.editorTitle'))}</div>
+        <div class="ev-note">${escapeHtml(t('challenge.editorNote'))}</div>
+      </div>
+    </div>
+    <div class="ev-list-title">${escapeHtml(t('challenge.myEvents', { n: customs.length }))}</div>
+    ${listHtml}
+    <div class="ev-form" id="evForm">
+      <div class="ev-form-title">${escapeHtml(isEdit ? t('challenge.editTitle') : t('challenge.newTitle'))}</div>
+      <div class="chal-custom-row">
+        <input class="chal-custom-ico" type="text" maxlength="4" value="${escapeHtml(d.ico || '🎯')}" oninput="eventDraftInput('ico', this.value)" aria-label="${escapeHtml(t('challenge.customIcon'))}">
+        <input class="chal-custom-name" type="text" maxlength="20" value="${escapeHtml(d.name || '')}" placeholder="${escapeHtml(t('challenge.customNamePh'))}" oninput="eventDraftInput('name', this.value)">
+      </div>
+      <select aria-label="${escapeHtml(t('challenge.typeLabel'))}" onchange="eventDraftSelect('type', this.value)">${typeOpts}</select>
+      ${dynamicFields}
+      <div class="chal-custom-row">
+        <label class="chal-custom-field"><span>${escapeHtml(t('challenge.customTarget'))}</span><input type="number" min="1" max="999" value="${escapeHtml(String(d.target))}" oninput="eventDraftInput('target', this.value, true)"></label>
+        <label class="chal-custom-field"><span>${escapeHtml(t('challenge.customDays'))}</span><input type="number" min="0" max="365" value="${escapeHtml(String(d.days))}" oninput="eventDraftInput('days', this.value, true)"></label>
+      </div>
+      <div class="ev-plans">${plans.map(p => `<button type="button" class="ev-plan-btn" onclick="eventPlanDays('${p.n}')">${escapeHtml(p.label)}</button>`).join('')}</div>
+      <div class="ev-trial" id="evTrial"><span class="chal-tier chal-tier-${trial.tier}">${challengeTierSvg(trial.tier, 12)} ${t('challenge.tier.' + trial.tier)}</span>
+        <span class="ev-trial-xp">+${trial.xp} XP</span>
+        <span class="ev-trial-days">${trial.days > 0 ? escapeHtml(t('challenge.customDescDays', { days: trial.days })) : escapeHtml(t('challenge.daysInfinite'))}</span></div>
+      <div class="chal-custom-actions">
+        ${isEdit ? `<button class="btn btn-primary" onclick="saveEventEditorEdit()">${escapeHtml(t('challenge.saveEdit'))}</button>`
+          : `<button class="btn btn-primary" onclick="submitCustomChallenge()">${escapeHtml(t('challenge.customCreate'))}</button>`}
+        ${isEdit ? `<button class="btn btn-secondary" onclick="eventNewDraft()">${escapeHtml(t('challenge.newTitle'))}</button>` : ''}
+      </div>
+    </div>
+    ${shareHtml}
+    <div class="ev-import">
+      <div class="ev-list-title">${escapeHtml(t('challenge.importTitle'))}</div>
+      <div class="ev-note">${escapeHtml(t('challenge.importNote'))}</div>
+      <textarea id="evImportInput" class="ev-import-input" rows="2" placeholder="${escapeHtml(t('challenge.importPh'))}" oninput="eventImportInput(this.value)">${escapeHtml(ed.importText || '')}</textarea>
+      ${importPreviewHtml}
+    </div>`;
+}
+// 編輯器：「新賽事」重置草稿（從編輯模式回來）
+function eventNewDraft(){
+  const ed = challengeEditorDraft();
+  ed.mode = 'new';
+  ed.key = null;
+  ed.draft = challengeCustomNewDraft();
+  ed.importPreview = null;
+  renderEventEditor();
+  scrollEventEditorForm();
+}
+// 編輯器：快速選期間（7 / 14 / 30 天）
+function eventPlanDays(n){
+  const ed = challengeEditorDraft();
+  ed.draft.days = String(n);
+  renderEventEditor();
+  scrollEventEditorForm();
+}
+// 編輯器：匯入取消 / 清空
+function eventImportCancel(){
+  challengeEditorDraft().importPreview = null;
+  renderEventEditor();
+}
+function eventImportClear(){
+  const ed = challengeEditorDraft();
+  ed.importText = '';
+  ed.importPreview = null;
+  renderEventEditor();
 }

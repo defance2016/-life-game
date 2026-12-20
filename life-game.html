@@ -29,6 +29,14 @@
   <div class="sub" data-i18n="app.tagline">提升你的人生 · 全目標領航</div>
 
   <main class="app-grid">
+    <!-- 賽事編輯器（瞬間分頁：不在底部導覽，從設定頁／今日頁的入口進來；data-tab="events"） -->
+    <div class="card ev-page" data-tab="events">
+      <div class="ev-head">
+        <button class="btn btn-secondary ev-back" onclick="closeEventEditor()" data-i18n="challenge.back">← 返回</button>
+      </div>
+      <div id="eventEditorBox"></div>
+    </div>
+
     <!-- 個人資料 -->
     <div class="card" data-tab="today">
       <div class="section-title"><span data-i18n="sec.profile">我的資料</span>
@@ -370,6 +378,7 @@
         <input type="text" id="challengeNameInput" maxlength="30" onchange="setChallengeName(this.value)" data-i18n-ph="challenge.namePh">
       </div>
       <div class="settings-note" data-i18n="challenge.switchNote">關閉後今日頁不顯示挑戰賽；比賽名稱只影響進行中的挑戰。</div>
+      <button class="btn btn-secondary ev-open-btn" onclick="openEventEditor()" data-i18n="challenge.eventEditorEntryShort">📋 自訂賽事編輯器</button>
     </div>
 
     <!-- 分享設定 -->
@@ -424,7 +433,7 @@
     </div>
 
     <!-- 版本資訊（V3.1）：對外版本號與 SW 快取版號對齊 -->
-    <div class="app-version" id="appVersion">v2.59</div>
+    <div class="app-version" id="appVersion">v2.61</div>
   </main>
 
   <!-- 底部导航：卡片分组切换 -->

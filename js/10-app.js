@@ -18,9 +18,14 @@ function toggleSec(id){
 // ============ 底部導航：卡片分頁切換 ============
 const TAB_KEY = 'life-game-v2:tab';
 const TAB_TARGETS = ['today','review','log','growth','settings'];
-const TAB_LABELS = { today:'tab.today', review:'tab.review', log:'tab.log', growth:'tab.growth', settings:'tab.settings' };
+// 瞬間分頁（transient tab）：不出現在底部導覽、不存進 localStorage/hash；
+// 從設定頁或今日頁的入口切過去，底部導覽在該頁收起，按返回或任一實體分頁就離開。
+const TAB_TRANSIENT = ['events'];
+const TAB_LABELS = { today:'tab.today', review:'tab.review', log:'tab.log', growth:'tab.growth', settings:'tab.settings', events:'tab.events' };
 // 分頁切換僅是客戶端內叻，用 history 記錄以便「上一頁」回到上一個分頁
 let tabPushed = false;
+// 最後一個「實體」分頁：瞬間分頁（events）返回時要回到這裡，不能寫進 localStorage/hash
+let lastRealTab = 'today';
 function tabFromLocation(){
   const m = (location.hash || '').match(/tab=([a-z]+)/);
   return m && TAB_TARGETS.includes(m[1]) ? m[1] : null;
@@ -30,10 +35,14 @@ function activateCardTab(card){
   switchTab(card.dataset.tab, true);
 }
 function switchTab(tab, keepScroll){
-  if(!TAB_TARGETS.includes(tab)) tab = 'today';
+  // 只有實體分頁進 TAB_TARGETS；瞬間分頁（events）要明確認得，才不會被退回 today
+  const isTransient = TAB_TRANSIENT.includes(tab);
+  if(!TAB_TARGETS.includes(tab) && !isTransient) tab = 'today';
   document.querySelectorAll('main.app-grid > .card[data-tab]').forEach(c => {
     c.classList.toggle('tab-active', c.dataset.tab === tab);
   });
+  // 瞬間分頁：底部導覽整個收起（不標 active、不讓手機擠第 6 顆），並讓頁面底部留白跟一般分頁一致
+  document.body.classList.toggle('tab-transient', isTransient);
   // 分頁用原生 tablist 語義：當前鍵高亮 + aria-selected
   document.querySelectorAll('.tabbar-btn').forEach(b => {
     const on = b.dataset.target === tab;
@@ -43,12 +52,15 @@ function switchTab(tab, keepScroll){
   });
   const tabsEl = document.querySelector('main.app-grid');
   if(tabsEl) tabsEl.setAttribute('aria-label', t(TAB_LABELS[tab] || 'tab.today'));
-  try { localStorage.setItem(TAB_KEY, tab); } catch(_){}
-  // 網址 hash 同步（不堆疊歷史）
-  try {
-    const next = location.pathname + location.search + '#tab=' + tab;
-    (history.replaceState || (()=>{}))(null, '', next);
-  } catch(_){}
+  // 瞬間分頁不寫 localStorage（下次開頁不應該直接落在編輯器頁）；同時記住上一個實體分頁供返回用
+  if(!isTransient){ lastRealTab = tab; try { localStorage.setItem(TAB_KEY, tab); } catch(_){} }
+  // 網址 hash 同步（不堆疊歷史）；瞬間分頁不寫 hash，按上一頁不會回到編輯器
+  if(!isTransient){
+    try {
+      const next = location.pathname + location.search + '#tab=' + tab;
+      (history.replaceState || (()=>{}))(null, '', next);
+    } catch(_){}
+  }
   // 切換後雷達/趨勢圖若在隱藏 tab 曾建於 0 尺寸，重繪一次
   if(tab === 'today' || tab === 'review'){
     setTimeout(() => { try { renderRadar(); renderTrend(); } catch(_){}
