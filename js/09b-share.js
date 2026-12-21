@@ -41,6 +41,194 @@ function sharePaletteFor(def, dark){
   return (def && def.theme) ? sharePaletteForTheme(def.theme, dark) : sharePalette(dark);
 }
 
+// ============ 節慶主題分享圖（主題版型 + 裝飾 + kicker） ============
+// 三張挑戰分享圖都是 1080 寬的 canvas；共用同一套裝飾畫法與版型參數，主題只要加一筆 table
+// 就能自己決定：kicker 文案、角落裝飾、版型（裝飾放哪、標題對齊、有沒有頂部彩帶）。
+// 裝飾只畫在「卡面內緣、QR 與文字框之外」：左上角（kicker 上方 60px）與右下角（QR 右側），
+// 中間內容區一律留白，避免蓋到標題、進度條、玩家列與 QR。
+const SHARE_THEME_STYLE = {
+  xmas:     { kicker:'challenge.kicker.xmas',     layout:'snow',      decor:'snow' },
+  newyear:  { kicker:'challenge.kicker.newyear',  layout:'ribbon',    decor:'firework' },
+  cny:      { kicker:'challenge.kicker.cny',      layout:'ribbon',    decor:'lantern' },
+  valentine:{ kicker:'challenge.kicker.valentine',layout:'center',    decor:'hearts' },
+  midautumn:{ kicker:'challenge.kicker.midautumn',layout:'moon',      decor:'moon' },
+  halloween:{ kicker:'challenge.kicker.halloween',layout:'ribbon',    decor:'pumpkin' },
+  birthday: { kicker:'challenge.kicker.birthday', layout:'confetti',  decor:'balloons' },
+  national: { kicker:'challenge.kicker.national', layout:'ribbon',    decor:'stars' },
+};
+// 主題分享圖的版型描述：沒有主題就回 null（走原本的一般版型）
+function shareThemeStyle(themeKey){
+  return (themeKey && SHARE_THEME_STYLE[themeKey]) ? SHARE_THEME_STYLE[themeKey] : null;
+}
+// 分享圖的 kicker key：主題有專屬文案就用（沒翻譯就退回一般 kicker，不顯示 key）
+// 回傳的是 i18n key，由呼叫端自己包 t(...)，跟其他 t('challenge.xxx') 寫法一致。
+function shareThemeKickerKey(baseKey, themeKey){
+  const st = shareThemeStyle(themeKey);
+  if(!st) return baseKey;
+  const k = t(st.kicker);
+  return (k && k !== st.kicker) ? st.kicker : baseKey;
+}
+// 標題行：主題 emoji 放前面（若使用者填的 ico 已是主題 emoji 就不重複）
+function shareThemeTitle(def, title){
+  const th = (def && def.theme && typeof CHALLENGE_THEME_MAP === 'object' && CHALLENGE_THEME_MAP) ? CHALLENGE_THEME_MAP[def.theme] : null;
+  const ico = String((def && def.ico) || '').trim();
+  const tico = (th && th.emoji) || '';
+  if(!tico) return ico ? `${ico} ${title}` : title;
+  return ico ? `${tico} ${ico === tico ? '' : ico + ' '}${title}`.replace(/\s+/g, ' ') : `${tico} ${title}`;
+}
+// 分享圖裝飾：依主題在 canvas 角落畫小圖形（純 arc/line/path，不用外部圖片）
+// 坐标系是整張圖 (0..W, 0..H)；只畫「角」：左上/右上/右下（QR 左側或上方）、左下，不進內容區
+function drawShareDeco(g, themeKey, W, H, pad, pal, dark, layout, dock){
+  const st = shareThemeStyle(themeKey);
+  if(!st) return;
+  // 版型：內文從 innerX = pad + 56 起。裝飾只畫在「內側 56px 帶」上（pad ~ pad+56），
+  // 所以左上/左下擺 x = pad+28 附近、半徑 ≤ 30，不會摸到任何文字。
+  const litX = pad + 22;        // 左側裝飾中心 x
+  const botY = H - pad - 40;    // 底部裝飾 y
+  // 頂部裝飾基準 y：ribbon 版型的彩帶高 56px，裝飾要往下讓到彩帶下方
+  const topY = (layout === 'ribbon') ? (pad + 56 + 46) : (pad + 62);
+  const rgb = shareHexToRgb(pal.accent) || [15,118,110];
+  const alpha = dark ? 0.42 : 0.30;
+  const soft = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+  const fill = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha * 0.35})`;
+  const rnd = (seed) => { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const star = (cx, cy, r, a) => { g.beginPath(); for(let i = 0; i < a * 2; i++){ const rr = i % 2 ? r * 0.45 : r; const ang = -Math.PI / 2 + i * Math.PI / a; g.lineTo(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr); } g.closePath(); g.fill(); };
+  g.save();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  switch(st.decor){
+    case 'snow': {
+      // 雪花：上方兩角各 1 顆、右下 QR 旁 2 顆；六角主幹 + 分叉
+      g.strokeStyle = soft; g.fillStyle = soft;
+      const flake = (cx, cy, r) => {
+        g.lineWidth = Math.max(3, r * 0.09);
+        for(let i = 0; i < 6; i++){
+          const a = i * Math.PI / 3;
+          g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.stroke();
+          for(const s of [-1, 1]){
+            const bx = cx + Math.cos(a) * r * 0.62, by = cy + Math.sin(a) * r * 0.62;
+            const ba = a + s * 0.65;
+            g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(ba) * r * 0.32, by + Math.sin(ba) * r * 0.32); g.stroke();
+          }
+        }
+      };
+      // 左下角當底部裝飾（避開右邊 QR）
+      flake(litX + 6, topY - 6, 26);
+      flake(W - pad - 30, pad + 32, 22);
+      flake(litX, botY - 4, 24);
+      flake(W - pad - 32, topY + 120, 14);
+      for(let i = 0; i < 16; i++){ g.beginPath(); g.arc(pad + 70 + rnd(i) * (W - pad * 2 - 140), pad + 30 + rnd(i + 50) * 260, 2.5 + rnd(i + 9) * 2.5, 0, Math.PI * 2); g.fill(); }
+      break;
+    }
+    case 'firework': {
+      // 煙火：以兩角為中心畫放射狀短線 + 端點小圓
+      g.strokeStyle = soft; g.fillStyle = soft;
+      const burst = (cx, cy, r, n, seed) => {
+        g.lineWidth = 4;
+        for(let i = 0; i < n; i++){
+          const a = (i / n) * Math.PI * 2 + rnd(seed) * 0.4;
+          const l = r * (0.55 + rnd(seed + i) * 0.45);
+          g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 0.22, cy + Math.sin(a) * r * 0.22); g.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); g.stroke();
+          g.beginPath(); g.arc(cx + Math.cos(a) * l, cy + Math.sin(a) * l, 4, 0, Math.PI * 2); g.fill();
+        }
+      };
+      burst(litX + 14, topY - 10, 30, 12, 3);
+      burst(W - pad - 30, pad + 30, 22, 10, 7);
+      burst(litX + 6, botY - 6, 28, 12, 11);
+      break;
+    }
+    case 'lantern': {
+      // 燈籠：紅燈籠（矩形身 + 上下蓋 + 吊線 + 流蘇）
+      g.strokeStyle = soft; g.fillStyle = fill;
+      const lantern = (cx, cy, w) => {
+        const h = w * 1.2;
+        g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy - h * 0.85); g.lineTo(cx, cy - h * 0.6); g.stroke();
+        g.fillStyle = soft; roundRect(g, cx - w * 0.32, cy - h * 0.6, w * 0.64, h * 0.16, 4); g.fill();
+        g.fillStyle = fill; g.beginPath(); g.ellipse(cx, cy, w * 0.5, h * 0.48, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = soft; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, w * 0.5, h * 0.48, 0, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(cx, cy - h * 0.48); g.lineTo(cx, cy + h * 0.48); g.stroke();
+        g.fillStyle = soft; roundRect(g, cx - w * 0.28, cy + h * 0.48, w * 0.56, h * 0.12, 4); g.fill();
+        g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy + h * 0.6); g.lineTo(cx, cy + h * 0.92); g.stroke();
+      };
+      lantern(litX + 14, topY + 2, 30);
+      lantern(W - pad - 30, pad + 34, 26);
+      lantern(litX + 6, botY - 16, 26);
+      break;
+    }
+    case 'hearts': {
+      g.fillStyle = fill; g.strokeStyle = soft; g.lineWidth = 4;
+      const heart = (cx, cy, s) => {
+        g.beginPath();
+        g.moveTo(cx, cy + s * 0.5);
+        g.bezierCurveTo(cx - s * 0.9, cy - s * 0.1, cx - s * 0.35, cy - s * 0.75, cx, cy - s * 0.28);
+        g.bezierCurveTo(cx + s * 0.35, cy - s * 0.75, cx + s * 0.9, cy - s * 0.1, cx, cy + s * 0.5);
+        g.closePath(); g.fill(); g.stroke();
+      };
+      heart(litX + 16, topY - 2, 24); heart(W - pad - 30, pad + 30, 18); heart(litX + 8, botY - 10, 20);
+      heart(litX + 44, topY - 24, 10); heart(W - pad - 52, pad + 50, 10);
+      break;
+    }
+    case 'moon': {
+      // 滿月 + 星星
+      g.fillStyle = fill; g.beginPath(); g.arc(litX + 10, topY + 4, 28, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = soft; g.lineWidth = 4; g.beginPath(); g.arc(litX + 10, topY + 4, 28, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = soft;
+      star(litX + 50, topY - 16, 8, 5); star(W - pad - 28, pad + 32, 13, 5); star(litX + 12, botY - 26, 9, 5); star(litX, botY - 4, 13, 5);
+      break;
+    }
+    case 'pumpkin': {
+      // 南瓜：橘色圓 + 蒂 + 兩個三角眼 + 笑嘴（線條畫，避免多色）
+      g.fillStyle = fill; g.strokeStyle = soft; g.lineWidth = 4;
+      const pump = (cx, cy, r) => {
+        g.beginPath(); g.ellipse(cx, cy, r * 1.15, r, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(cx, cy - r); g.lineTo(cx + r * 0.14, cy - r * 1.34); g.stroke();
+        g.beginPath(); g.moveTo(cx - r * 0.42, cy - r * 0.12); g.lineTo(cx - r * 0.18, cy - r * 0.12); g.lineTo(cx - r * 0.30, cy - r * 0.36); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(cx + r * 0.42, cy - r * 0.12); g.lineTo(cx + r * 0.18, cy - r * 0.12); g.lineTo(cx + r * 0.30, cy - r * 0.36); g.closePath(); g.fill();
+        g.beginPath(); g.arc(cx, cy + r * 0.08, r * 0.5, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+      };
+      pump(litX + 14, topY + 4, 26); pump(litX + 8, botY - 22, 20);
+      break;
+    }
+    case 'balloons': {
+      // 氣球：橢圓 + 打結 + 線
+      g.fillStyle = fill; g.strokeStyle = soft; g.lineWidth = 3;
+      const balloon = (cx, cy, r) => {
+        g.beginPath(); g.ellipse(cx, cy, r * 0.82, r, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(cx, cy + r); g.lineTo(cx - r * 0.16, cy + r * 1.18); g.lineTo(cx + r * 0.16, cy + r * 1.18); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(cx, cy + r * 1.18); g.quadraticCurveTo(cx + r * 0.3, cy + r * 1.6, cx, cy + r * 2); g.stroke();
+      };
+      balloon(litX + 12, topY - 2, 22); balloon(litX + 46, topY - 14, 16); balloon(litX + 6, botY - 32, 18);
+      break;
+    }
+    case 'stars': {
+      g.fillStyle = soft;
+      star(litX + 14, topY - 2, 20, 5); star(litX + 50, topY + 22, 10, 5); star(W - pad - 26, pad + 32, 15, 5); star(litX + 6, botY - 24, 15, 5); star(litX + 38, botY + 4, 8, 5);
+      break;
+    }
+  }
+  g.restore();
+}
+// 分享圖頂部主題彩帶（ribbon 版型用）：卡面上緣一小段主題色，上面寫「主題 emoji + 主題名」
+// 呼叫放在卡面底色之後、內容之前；回傳是否畫了（讓內容自己決定要不要往下讓）
+function drawShareRibbon(g, themeKey, W, pad, pal, dark, family, label){
+  const st = shareThemeStyle(themeKey);
+  if(!st || !label) return false;
+  const h = 56, r = 40;
+  const x = pad, y = pad, w = W - pad * 2;
+  g.save();
+  // 只填「卡面上緣」：上兩個角圓角、下緣切平
+  g.fillStyle = pal.accent;
+  g.beginPath();
+  g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r);
+  g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
+  g.closePath(); g.fill();
+  g.fillStyle = dark ? '#0f172a' : '#ffffff';
+  g.font = `800 28px ${family}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(label, W / 2, y + h / 2 + 2);
+  g.restore();
+  return true;
+}
+
 // ============ 分享成圖片 ============
 // 分享圖角落的 QR 連到這個網站；放成全域常數，方便日後網址變更只改一處。
 const SHARE_SITE_URL = 'https://defance2016.github.io/-life-game/life-game.html';
@@ -74,6 +262,44 @@ function drawShareQr(g, rightX, bottomY, size, fg, bg, muted){
   g.textAlign = 'left';
   g.textBaseline = 'alphabetic';
 }
+// 畫挑戰分享圖的外框（背景 + 卡面 + 裝飾）；回傳 { pad, innerX, innerW, innerRight, y } 供後續內容排版
+// 三張圖共用：一般（無主題）完全照旧（y = pad + 86），不會改變既有版型；有主題就擠出頂部裝飾帶與彩帶，不蓋文字。
+// dock：底部要預留的高度（QR + 頁腳）；只有有主題時才把底部裝飾往上移到 dock 之上。
+function shareThemeFrame(g, themeKey, W, H, pal, dark, family, dock){
+  const { bg, cardBg, accent } = pal;
+  const pad = 64, innerX = pad + 56, innerW = W - innerX * 2, innerRight = W - innerX;
+  const st = shareThemeStyle(themeKey);
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // 有主題時在背景（卡面外圈）也撒一層淡主題色圓晕，讓圖在動態牆上更像「節慶卡片」
+  if(st){
+    const rgb = shareHexToRgb(accent) || [15,118,110];
+    const soft = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${dark ? 0.16 : 0.12})`;
+    g.fillStyle = soft;
+    g.beginPath(); g.arc(W - pad * 0.6, pad * 0.6, 220, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(pad * 0.4, H - pad * 0.5, 180, 0, Math.PI * 2); g.fill();
+  }
+  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad * 2, H - pad * 2, 40); g.fill();
+  if(st) drawShareDeco(g, themeKey, W, H, pad, pal, dark, st.layout, dock);
+  let top = pad + 86;
+  if(st && st.layout === 'ribbon'){
+    const th = (typeof CHALLENGE_THEME_MAP === 'object' && CHALLENGE_THEME_MAP && CHALLENGE_THEME_MAP[themeKey]) || null;
+    const label = th ? `${th.emoji} ${t('challenge.theme.' + themeKey)}` : '';
+    // 彩帶高 56px，內容起點改成 pad + 56 + 74（kicker 與彩帶下邊留 18px）
+    if(drawShareRibbon(g, themeKey, W, pad, pal, dark, family, label)) top = pad + 56 + 74;
+  } else if(st){
+    // center / 其他主題：往下讓出裝飾帶（kicker 不會撞左上角的雪花/燈籠/月黑）；裝飾頂約到 pad+120
+    top = pad + 132;
+  }
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  return { pad, innerX, innerW, innerRight, y: top };
+}
+// 主題專屬的「版型」差異：center 版型把 kicker 置中（其餘照左對齊）；回傳 x 與 textAlign
+function shareThemeKickerPos(themeKey, innerX, innerW, innerRight){
+  const st = shareThemeStyle(themeKey);
+  if(st && st.layout === 'center') return { x: innerX + innerW / 2, align: 'center' };
+  return { x: innerX, align: 'left' };
+}
+
 // 用 canvas 繪製一張可分享的方形卡片：標題 + 願景 + 雷達 + 四象限分數 + 瓶頸提示
 // 版面採「先量算、後繪製」：先得到願景行數等可變量，推導所有 y 座標與畫布高度，
 // 確保任何情境（無願景／長願景／英文介面）都不會讓雷達、徽章、卡片、文字互相重疊。

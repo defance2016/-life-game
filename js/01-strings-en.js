@@ -605,6 +605,15 @@ const EN = {
         'challenge.theme.halloween': 'Halloween',
         'challenge.theme.birthday': 'Birthday',
         'challenge.theme.national': 'National Day',
+        // Festival-theme kicker copy for the share images; falls back to the plain kicker if missing
+        'challenge.kicker.xmas': '🎄 Festive season',
+        'challenge.kicker.newyear': '🎆 New year, new you',
+        'challenge.kicker.cny': '🧧 Lunar New Year',
+        'challenge.kicker.valentine': '💝 Valentine\'s special',
+        'challenge.kicker.midautumn': '🌕 Mid-Autumn reunion',
+        'challenge.kicker.halloween': '🎃 Halloween special',
+        'challenge.kicker.birthday': '🎂 Birthday special',
+        'challenge.kicker.national': '🎌 National Day',
         'tab.events': 'Event Editor',
         // Custom challenge rule types
         'challenge.type.streakInRange': 'Streak N days in a row',

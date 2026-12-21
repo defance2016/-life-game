@@ -1063,6 +1063,20 @@ function shareChallengeInvite(){
   } catch(e){}
   try { challengeShareImage(); } catch(e){ console.error('[challenge share]', e); }
 }
+// 分享圖 QR 繪製（三張圖共用）：先試「帶邀請參數的網址」（掃碼直接加入）；
+// 碼太長（自訂賽事 CH5 把定義編進去，超過 QR 上限會回 null）就退回首頁網址，不留白框。
+// 回傳 true 表示有畫出 QR（呼叫端才寫「掃碼…」小字）。
+function drawChallengeQr(g, url, x, y, size, fg, bg, muted, labelRightX, labelY, family){
+  if(typeof window.qrDraw !== 'function') return false;
+  let ok = !!(url && qrDraw(g, url, x, y, size, fg, bg));
+  if(!ok && url !== SHARE_SITE_URL) ok = qrDraw(g, SHARE_SITE_URL, x, y, size, fg, bg);
+  if(!ok) return false;
+  g.fillStyle = muted; g.font = `600 22px ${family}`;
+  g.textAlign = 'right'; g.textBaseline = 'bottom';
+  g.fillText(t('challenge.inviteScan'), labelRightX, labelY);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  return true;
+}
 // 邀請分享圖：挑戰名 + 條件 + 期間 + 邀請碼 + QR（QR 帶 ?ch=，掃了直接加入）
 function challengeShareImage(){
   const a = challengeActive();
@@ -1075,21 +1089,28 @@ function challengeShareImage(){
   const rosterRows = roster.rows.slice(0, 8);
   const W = 1080;
   const dark = isDark();
-  const { bg, cardBg, fg, muted, accent, accentFill, divider } = sharePaletteFor(def, dark);
+  const pal = sharePaletteFor(def, dark);
+  const { bg, cardBg, fg, muted, accent, accentFill, divider } = pal;
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
   const pad = 64, innerX = pad + 56, innerW = W - innerX * 2;
   const H = 1180 + (rosterRows.length > 1 ? 96 : 0);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
-  g.textAlign = 'left';
-  let y = pad + 90;
+  const fr = shareThemeFrame(g, def.theme, W, H, pal, dark, family, 252);
+  let y = fr.y;
+  // kicker：有主題時用主題文案（例如「🎄 聖誕限定 · 邀請你一起挑戰」）；
+  // center 版型（情人節）置中，其餘照舊左對齊（不影響一般版型）
+  const kPos = shareThemeKickerPos(def.theme, innerX, innerW, W - innerX);
+  g.textAlign = kPos.align;
   g.fillStyle = accent; g.font = `700 30px ${family}`;
-  g.fillText(t('challenge.inviteKicker'), innerX, y);
+  g.fillText(t(shareThemeKickerKey('challenge.inviteKicker', def.theme)), kPos.x, y);
+  g.textAlign = 'left';
+  // center 版型把 kicker 置中、標題置中；其餘內文（多行 desc / 期間 / 進度）保持左對齊，
+  // 因為 wrapText 是多行靠左繪製，硬置中反而會錯位。
   y += 70;
-  g.fillStyle = fg; g.font = `800 56px ${family}`;
-  g.fillText(`${def.ico} ${challengeDisplayName(def)}`, innerX, y);
+  g.textAlign = kPos.align; g.fillStyle = fg; g.font = `800 56px ${family}`;
+  g.fillText(shareThemeTitle(def, challengeDisplayName(def)), kPos.x, y);
+  g.textAlign = 'left';
   y += 64;
   g.fillStyle = muted; g.font = `400 30px ${family}`;
   wrapText(g, challengeDesc(def), innerX, y, innerW, 42, 2, false);
@@ -1138,15 +1159,8 @@ function challengeShareImage(){
   // （inviteUrl 在上面已算好）
   if(typeof window.qrDraw === 'function'){
     const size = 156, qrX = W - pad - 44 - size, qrY = H - pad - 40 - size;
-    if(qrDraw(g, inviteUrl || SHARE_SITE_URL, qrX, qrY, size, fg, cardBg)){
-      g.fillStyle = muted;
-      g.font = `600 22px ${family}`;
-      g.textAlign = 'right';
-      g.textBaseline = 'bottom';
-      g.fillText(t('challenge.inviteScan'), W - pad - 44, qrY - 10);
-      g.textAlign = 'left';
-      g.textBaseline = 'alphabetic';
-    }
+    g.fillStyle = muted;
+    drawChallengeQr(g, inviteUrl, qrX, qrY, size, fg, cardBg, muted, W - pad - 44, qrY - 10, family);
   }
   showSharePreview(c.toDataURL('image/png'));
 }
@@ -1165,21 +1179,23 @@ function shareChallengeProgress(){
   const rosterH = rosterRows.length ? (rosterRows.length * 62 + (rosterMore ? 34 : 0) + 44) : 0;
   const W = 1080, H = 1220 + rosterH;
   const dark = isDark();
-  const { bg, cardBg, fg, muted, accent, accentFill, divider, track } = sharePaletteFor(def, dark);
+  const pal = sharePaletteFor(def, dark);
+  const { bg, cardBg, fg, muted, accent, accentFill, divider, track } = pal;
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
   const pad = 64, innerX = pad + 56, innerW = W - innerX * 2, innerRight = W - innerX;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
-  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  let y = pad + 86;
-  // kicker + 品牌
+  const fr = shareThemeFrame(g, def.theme, W, H, pal, dark, family, 258);
+  let y = fr.y;
+  // kicker + 品牌：有主題時用主題文案；center 版型（情人節）置中
+  const kPos = shareThemeKickerPos(def.theme, innerX, innerW, innerRight);
+  g.textAlign = kPos.align;
   g.fillStyle = accent; g.font = `700 28px ${family}`;
-  g.fillText(t('challenge.progressKicker'), innerX, y);
+  g.fillText(t(shareThemeKickerKey('challenge.progressKicker', def.theme)), kPos.x, y);
+  g.textAlign = 'left';
   y += 74;
   // 比賽名（有自訂用自訂名，太長先縮字級，仍超寬就截掉加⋯）
-  const title = `${def.ico} ${challengeDisplayName(def)}`;
+  const title = shareThemeTitle(def, challengeDisplayName(def));
   let tSize = 58;
   g.font = `800 ${tSize}px ${family}`;
   while(tSize > 34 && g.measureText(title).width > innerW){ tSize -= 4; g.font = `800 ${tSize}px ${family}`; }
@@ -1352,12 +1368,8 @@ function shareChallengeProgress(){
   wrapText(g, shareNote, innerX, y + 70, innerW - 200, 34, 2, false);
   if(typeof window.qrDraw === 'function'){
     const qrSize = 160, qrX = innerRight - qrSize, qrY = H - pad - 48 - qrSize;
-    if(qrDraw(g, inviteUrl || SHARE_SITE_URL, qrX, qrY, qrSize, fg, cardBg)){
-      g.fillStyle = muted; g.font = `600 22px ${family}`;
-      g.textAlign = 'right'; g.textBaseline = 'bottom';
-      g.fillText(t('challenge.inviteScan'), innerRight, qrY - 10);
-      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    }
+    g.fillStyle = muted;
+    drawChallengeQr(g, inviteUrl, qrX, qrY, qrSize, fg, cardBg, muted, innerRight, qrY - 10, family);
   }
   showSharePreview(c.toDataURL('image/png'));
 }
@@ -1428,17 +1440,19 @@ function shareChallengeDoneImage(){
   const title = String(row.name || '').trim() || challengeName(def);
   const W = 1080, H = 820;
   const dark = isDark();
-  const { bg, cardBg, fg, muted, accent, divider } = sharePaletteFor(def, dark);
+  const pal = sharePaletteFor(def, dark);
+  const { bg, cardBg, fg, muted, accent, divider } = pal;
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
   const pad = 64, innerX = pad + 56, innerW = W - innerX * 2, innerRight = W - innerX;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.fillStyle = cardBg; roundRect(g, pad, pad, W - pad*2, H - pad*2, 40); g.fill();
-  g.textAlign = 'left';
-  let y = pad + 86;
+  const fr = shareThemeFrame(g, def.theme, W, H, pal, dark, family, 248);
+  let y = fr.y;
+  const kPos = shareThemeKickerPos(def.theme, innerX, innerW, innerRight);
+  g.textAlign = kPos.align;
   g.fillStyle = accent; g.font = `700 28px ${family}`;
-  g.fillText(t('challenge.doneKicker'), innerX, y);
+  g.fillText(t(shareThemeKickerKey('challenge.doneKicker', def.theme)), kPos.x, y);
+  g.textAlign = 'left';
   // 難度分級徽章：右上角逐色標
   const dTier = challengeHistoryTier(row);
   g.textAlign = 'right'; g.fillStyle = CHALLENGE_TIER_COLORS[dTier] || accent; g.font = `700 30px ${family}`;
@@ -1446,7 +1460,7 @@ function shareChallengeDoneImage(){
   g.textAlign = 'left';
   y += 80;
   g.fillStyle = fg; g.font = `800 64px ${family}`;
-  g.fillText(`${def.ico} ${title}`, innerX, y);
+  g.fillText(shareThemeTitle(def, title), innerX, y);
   y += 74;
   g.fillStyle = muted; g.font = `500 30px ${family}`;
   g.fillText(t('challenge.invitePeriod', { from: row.startDate || '', to: row.endDate || today() }), innerX, y);
@@ -1464,12 +1478,8 @@ function shareChallengeDoneImage(){
   // 角落 QR：掃了直接打開 app（沒帶 ?ch=，因為挑戰已結束）
   if(typeof window.qrDraw === 'function'){
     const qrSize = 150, qrX = innerRight - qrSize, qrY = H - pad - 48 - qrSize;
-    if(qrDraw(g, SHARE_SITE_URL, qrX, qrY, qrSize, fg, cardBg)){
-      g.fillStyle = muted; g.font = `600 22px ${family}`;
-      g.textAlign = 'right'; g.textBaseline = 'bottom';
-      g.fillText(t('challenge.inviteScan'), innerRight, qrY - 10);
-      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    }
+    g.fillStyle = muted;
+    drawChallengeQr(g, SHARE_SITE_URL, qrX, qrY, qrSize, fg, cardBg, muted, innerRight, qrY - 10, family);
   }
   showSharePreview(c.toDataURL('image/png'));
 }

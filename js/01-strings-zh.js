@@ -617,6 +617,15 @@ const ZH = {
         'challenge.theme.halloween': '萬聖節',
         'challenge.theme.birthday': '生日',
         'challenge.theme.national': '國慶',
+        // 節慶主題分享圖的 kicker 文案（三張圖各自一套）；沒翻到就退回一般 kicker
+        'challenge.kicker.xmas': '🎄 聖誕限定',
+        'challenge.kicker.newyear': '🎆 新年新開始',
+        'challenge.kicker.cny': '🧧 新春報喜',
+        'challenge.kicker.valentine': '💝 情人節限定',
+        'challenge.kicker.midautumn': '🌕 中秋團圓',
+        'challenge.kicker.halloween': '🎃 萬聖節限定',
+        'challenge.kicker.birthday': '🎂 生日限定',
+        'challenge.kicker.national': '🎌 國慶限定',
         'tab.events': '賽事編輯器',
         // 自訂挑戰可選的判定方式
         'challenge.type.streakInRange': '連續打卡 N 天',
