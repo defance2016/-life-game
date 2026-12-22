@@ -546,6 +546,10 @@
   body.tab-transient .tabbar { display:none; }
   body.tab-transient { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   .ev-page { max-width: 760px; margin-inline: auto; }
+  /* 獨立 event-editor.html 沒有 data-tab="events"，桌面雙欄 grid 會把卡片當一般卡排進半欄→被壓成豎條 */
+  @media (min-width: 760px) {
+    .ev-page-standalone { grid-column: 1 / -1; width: 100%; }
+  }
   .ev-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
   .ev-back { width:auto; margin-top:0; padding:6px 12px; font-size:13px; }
   .ev-head-title { font-size:16px; font-weight:700; }
