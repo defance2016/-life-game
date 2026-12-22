@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="生命遊戲 v2">
+<title>賽事編輯器 v2</title>
+<meta name="description" content="自訂挑戰賽事編輯器：建立、編輯、分享賽事碼，或匯入別人分享的賽事。">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="images/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <h1><span data-i18n="app.h1">人生升級手冊</span></h1>
+  <div class="sub" data-i18n="app.tagline">提升你的人生 · 全目標領航</div>
+
+  <!-- 獨立賽事編輯器頁：與主站同源共用 localStorage（life-game-v2:*），不載 10-app.js -->
+  <main class="app-grid">
+    <div class="card ev-page ev-page-standalone">
+      <div class="ev-head">
+        <a class="btn btn-secondary ev-back" href="life-game.html" data-i18n="challenge.back">← 返回</a>
+      </div>
+      <div id="eventEditorBox"></div>
+    </div>
+  </main>
+
+  <div class="log" id="log"></div>
+
+<!-- 只載編輯器需要的經典 script（省略 10-app.js 的分頁/引導/圖表初始化）；順序不可調換 -->
+<script src="js/00-globals.js" defer></script>
+<script src="js/00c-icons.js" defer></script>
+<script src="js/01-strings.js" defer></script>
+<script src="js/01-strings-zh.js" defer></script>
+<script src="js/01-strings-en.js" defer></script>
+<script src="js/02-data.js" defer></script>
+<script src="js/03-model.js" defer></script>
+<script src="js/04-badges.js" defer></script>
+<script src="js/09f-detail.js" defer></script>
+<script src="js/11-challenge.js" defer></script>
+<script src="js/12-event-editor.js" defer></script>
+</body>
+</html>

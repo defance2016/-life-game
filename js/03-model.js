@@ -36,7 +36,8 @@ if (key === SCHEMA_KEY) { this.rawSet(SCHEMA_KEY, String(val)); return; }
 this.rawSet(key, JSON.stringify(val));
 this.invalidateCache();
 // 資料真的有變動 → 排程一次自動備份（不會備份版本號變更）
-scheduleAutoBackup();
+// 獨立編輯器頁（event-editor.html）不載 09c-backup.js，沒有自動備份；有才排程
+if(typeof scheduleAutoBackup === 'function') scheduleAutoBackup();
 this.emit(key);
 // 容量提示隨資料寫入即時更新（函式宣告提升，09c-backup.js 已定義）
 try { renderStorageUsage(); } catch(_){}
@@ -44,7 +45,7 @@ try { renderStorageUsage(); } catch(_){}
     catch(e){
 // 容量爆滿或私覽模式：提示使用者並保留記憶體中的結果不丟資料
 console.warn(t('log.saveFailed'), key, e);
-log(t('log.saveFailed'));
+try { if(typeof log === 'function') log(t('log.saveFailed')); } catch(_){}
 throw e;
     }
   },
@@ -202,7 +203,7 @@ if(all.length - runStart > 20) all.splice(runStart, all.length - runStart - 20);
     next[SCHEMA_KEY] = SCHEMA_VERSION;
     this.DATA_KEYS.forEach(k => { if (next[k] !== undefined) this.set(k, next[k]); });
     this.set(SCHEMA_KEY, SCHEMA_VERSION);
-    scheduleAutoBackup();
+    if(typeof scheduleAutoBackup === 'function') scheduleAutoBackup();
   },
   // ---- 從 v1 無前綴資料搬移 ----
   // 只「讀取」舊 key 並複製進本版命名空間；不改動舊 key，v1 可繼續使用。

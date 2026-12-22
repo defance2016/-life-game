@@ -1,6 +1,24 @@
 /* 12-event-editor — 自訂賽事編輯器（從 11-challenge.js 拆出）
  * 編輯器草稿狀態、草稿驗證轉換、獨立編輯器頁渲染、EV1 賽事碼分享與匯入。
- * 與其他 js/*.js 共用全域作用域，載入順序必須在 11-challenge.js 之後（依賴其挑戰定義、主題、判定常數）。 */
+ * 與其他 js/*.js 共用全域作用域，載入順序必須在 11-challenge.js 之後（依賴其挑戰定義、主題、判定常數）。
+ * 兩頁都會載入本檔：life-game.html（主站）與 event-editor.html（獨立頁）。
+ * 獨立頁不載 10-app.js，所以沒有 switchTab / log；本檔在兩處自行判斷。 */
+
+// 獨立頁（event-editor.html）沒有 10-app.js 的訊息列；主站的 log() 也因 window.log 是內建
+// 無法被 function 宣告覆蓋，所以 12 檔統一路走 eventLog（缺 #log 也不報錯）。
+function eventLog(msg){
+  const l = document.getElementById('log');
+  if(!l || !msg) return;
+  l.textContent = msg;
+  clearTimeout(eventLog._t);
+  eventLog._t = setTimeout(() => { l.textContent = ''; }, 2400);
+}
+// 11-challenge.js 的訊息（store 存檔、邀請、開戰…）也會在獨立頁觸發；它內部用 log()，
+// 獨立頁沒有 10-app 的 log。把 eventLog 掛到 window.log 讓它兩頁都能寫進 #log（主站 #log 同一顆）。
+// （typeof log 在主站是 'function'，獨立頁是 'object'（document.log）→ 用 Object 判定）
+if(typeof log !== 'function'){
+  try { window.log = eventLog; } catch(e){}
+}
 
 // ---- 自訂賽事編輯器（獨立頁面）：狀態放記憶體，不寫進 challenges 儲存 ----
 // mode：'new'（建立）/ 'edit'（編輯既有）/ 'copy'（複製一筆既有當新賽事）
@@ -72,7 +90,7 @@ function customDraftSet(field, value){
 function submitCustomChallenge(){
   const ed = challengeEditorDraft();
   const err = challengeDraftError(ed.draft);
-  if(err){ log(t(err)); return; }
+  if(err){ eventLog(t(err)); return; }
   const st = challengeStore();
   const custom = challengeCustoms().slice();
   // key 用底線不用連字號：CH 邀請碼以 '-' 分段，自訂 key 含 '-' 會把碼拆壞
@@ -84,18 +102,18 @@ function submitCustomChallenge(){
   challengeEditor = null;
   renderEventEditor();
   try { renderChallenge(); } catch(e){}
-  log(t('challenge.customSaved'));
+  eventLog(t('challenge.customSaved'));
 }
 // 編輯既有自訂賽事：key 不變，active 上的 defKey 仍然指得到（進行中時改條件會重算進度，這是預期行為）
 function saveEventEditorEdit(){
   const ed = challengeEditorDraft();
   if(ed.mode !== 'edit' || !ed.key) return;
   const err = challengeDraftError(ed.draft);
-  if(err){ log(t(err)); return; }
+  if(err){ eventLog(t(err)); return; }
   const st = challengeStore();
   const custom = challengeCustoms().slice();
   const i = custom.findIndex(x => x && x.key === ed.key);
-  if(i < 0){ log(t('challenge.customInvalid')); return; }
+  if(i < 0){ eventLog(t('challenge.customInvalid')); return; }
   // 保留原本 key；舊版對應欄位清掉，避免 type 改成 habitDays 後殘留 subKey 等
   custom[i] = challengeDraftToRaw(ed.draft, ed.key);
   st.custom = custom;
@@ -103,7 +121,7 @@ function saveEventEditorEdit(){
   challengeEditor = null;
   renderEventEditor();
   try { renderChallenge(); } catch(e){}
-  log(t('challenge.customUpdated'));
+  eventLog(t('challenge.customUpdated'));
 }
 function removeCustomChallenge(key){
   const st = challengeStore();
@@ -119,14 +137,14 @@ function removeCustomChallenge(key){
   renderEventEditor();
   try { renderChallenge(); } catch(e){}
   try { renderChallengeSwitch(); } catch(e){}
-  log(t('challenge.customDeleted'));
+  eventLog(t('challenge.customDeleted'));
 }
 
 // ====================================================================
 // 賽事編輯器（獨立頁面）：做自訂賽事、分享 EV1 賽事碼、匯入別人的賽事
-// 頁面是 transient tab（data-tab="events"），不進 TAB_TARGETS、不出現在底部導覽；
 // 入口在設定頁的挑戰賽卡片與今日頁挑戰區的連結，切過去時底部導覽整個收起，
 // 按「← 返回」或底部任一頁籤就回一般分頁（switchTab 會把 events 從記憶體清掉）。
+// A 階段：主站改為開 event-editor.html 獨立頁，openEventEditor 僅保留相容。
 // ====================================================================
 
 // 開啟編輯器頁：預設模式 new；from 是返回時要回的頁（沒傳就用上一個實體分頁，例如從今日頁進去就回今日頁）
@@ -138,11 +156,13 @@ function openEventEditor(from){
   ed.importText = '';
   ed.importPreview = null;
   ed.from = from || (typeof lastRealTab !== 'undefined' && lastRealTab) || 'settings';
-  switchTab('events', true);
+  // 主站（有 10-app 的分頁系統）才切瞬時分頁；獨立頁就只有自己的內容，直接重繪
+  if(typeof switchTab === 'function') switchTab('events', true);
   renderEventEditor();
 }
 function closeEventEditor(){
   const back = (challengeEditorDraft().from) || 'settings';
+  if(typeof switchTab !== 'function'){ location.href = 'life-game.html'; return; }
   switchTab(back === 'events' ? 'settings' : back);
 }
 // 編輯器內：點「編輯」把既有賽事倒進草稿（保留 key，儲存時覆寫）
@@ -329,7 +349,7 @@ function eventImportInput(v){
 function eventImportPreview(){
   const ed = challengeEditorDraft();
   const def = challengeTextToEventDef(ed.importText);
-  if(!def){ ed.importPreview = null; log(t('challenge.importInvalid')); renderEventEditor(); return; }
+  if(!def){ ed.importPreview = null; eventLog(t('challenge.importInvalid')); renderEventEditor(); return; }
   ed.importPreview = def;
   renderEventEditor();
 }
@@ -337,10 +357,10 @@ function eventImportPreview(){
 function eventImportCommit(){
   const ed = challengeEditorDraft();
   const def = ed.importPreview;
-  if(!def){ log(t('challenge.importInvalid')); return; }
+  if(!def){ eventLog(t('challenge.importInvalid')); return; }
   const custom = challengeCustoms().slice();
   const dup = custom.find(c => c && c.name === def.name && c.type === def.type && c.target === def.target && c.days === def.days);
-  if(dup){ log(t('challenge.importExists')); ed.importPreview = null; renderEventEditor(); return; }
+  if(dup){ eventLog(t('challenge.importExists')); ed.importPreview = null; renderEventEditor(); return; }
   const key = 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
   // 用 challengeDraftToRaw 統一算 xp/tier（不信任碼上的；欄位與本地建立一致）
   const d = Object.assign(challengeCustomNewDraft(), {
@@ -358,7 +378,7 @@ function eventImportCommit(){
   ed.importText = '';
   renderEventEditor();
   try { renderChallenge(); } catch(e){}
-  log(t('challenge.imported'));
+  eventLog(t('challenge.imported'));
 }
 function eventImportantCancel(){
   const ed = challengeEditorDraft();
@@ -371,7 +391,7 @@ function eventShareChallenge(key){
   const c = challengeCustoms().find(x => x && x.key === key);
   if(!c) return;
   // habitDays 綁本機習慣 ID，別人解不回來 → 告知不給分享
-  if(c.type === 'habitDays'){ log(t('challenge.noShareHabit')); return; }
+  if(c.type === 'habitDays'){ eventLog(t('challenge.noShareHabit')); return; }
   const code = challengeEventPack(c);
   const base = shareBaseUrl();
   const url = base ? base + (base.indexOf('?') >= 0 ? '&' : '?') + 'ev=' + encodeURIComponent(code) : '';
@@ -389,11 +409,11 @@ function eventShareCopyText(code, url){
   const text = url ? (url + '\n' + code) : code;
   try {
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(() => log(t('challenge.eventCopied')), () => log(t('challenge.eventCopied'))).catch(() => {});
+      navigator.clipboard.writeText(text).then(() => eventLog(t('challenge.eventCopied')), () => eventLog(t('challenge.eventCopied'))).catch(() => {});
       return;
     }
   } catch(e){}
-  log(t('challenge.eventCopied'));
+  eventLog(t('challenge.eventCopied'));
 }
 function eventShareCopy(){
   if(!eventSharePreview) return;
@@ -609,4 +629,33 @@ function eventImportClear(){
   ed.importText = '';
   ed.importPreview = null;
   renderEventEditor();
+}
+
+// 獨立頁（event-editor.html）：沒有 10-app.js 的 boot，自己套 i18n、渲染編輯器、接上鍵盤操作
+// 判斷方式：沒有 switchTab（10-app 才定義）但有 #eventEditorBox。
+if(typeof switchTab !== 'function' && document.getElementById('eventEditorBox')){
+  applyI18n();
+  // 分享連結 /event-editor.html?ev=…：先把碼填進匯入框並預覽（別人點連結就能直接收藏）
+  try {
+    const raw = (new URLSearchParams(location.search)).get('ev') || '';
+    if(raw){
+      const ed = challengeEditorDraft();
+      ed.importText = raw;
+      const def = challengeTextToEventDef(raw);
+      if(def){
+        ed.importPreview = def;
+        // 解析完就把 ?ev= 拿掉，重整不會再覆蓋已編輯的匯入框
+        try { history.replaceState(null, '', location.pathname); } catch(_){}
+      }
+    }
+  } catch(e){}
+  renderEventEditor();
+  // 鍵盤 Enter/Space 觸發按鈕型 span：沿用主站的 a11y 做法，但獨立頁沒有 initA11y
+  document.addEventListener('keydown', (e) => {
+    if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    const el = e.target.closest && e.target.closest('[data-a11y]');
+    if(!el) return;
+    e.preventDefault();
+    el.click();
+  });
 }

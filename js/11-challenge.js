@@ -875,7 +875,7 @@ function renderChallenge(){
 function renderCustomChallengeForm(){
   const n = challengeCustoms().length;
   return `<div class="chal-custom-toggle">
-    <button class="btn btn-secondary chal-btn" onclick="openEventEditor()">${escapeHtml(t('challenge.eventEditorEntry', { n: n }))}</button>
+    <button class="btn btn-secondary chal-btn" onclick="location.href='event-editor.html'">${escapeHtml(t('challenge.eventEditorEntry', { n: n }))}</button>
   </div>`;
 }
 // 歷程牆用：舊 history 沒有 tier → 依 def 推回去（def 不在也給青銅）
@@ -900,21 +900,21 @@ function showChallengeHistoryDetail(i){
     <span class="chal-tier chal-tier-${tier}">${challengeTierSvg(tier, 12)} ${t('challenge.tier.' + tier)}</span><br>
     ${from} ~ ${to} · ${done ? t('challenge.wallDone') : t('challenge.wallFail')}${h.rewardXP ? ' · +' + h.rewardXP + ' XP' : ''}`;
 }
-// 行內 onclick 用（全域）
+// 行內 onclick 用（全域）；獨立編輯器頁沒有 10-app 的 log，改走 eventLog（缺 #log 也不報錯）
 function startChallenge(key){
-  if(!challengeStart(key)){ log(t('challenge.busy')); return; }
+  if(!challengeStart(key)){ eventLog(t('challenge.busy')); return; }
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
-  log(t('challenge.started'));
+  eventLog(t('challenge.started'));
 }
 function joinSeasonChallenge(){
-  if(!challengeJoinSeason()){ log(t('challenge.busy')); return; }
+  if(!challengeJoinSeason()){ eventLog(t('challenge.busy')); return; }
   try { renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } catch(e){}
-  log(t('challenge.started'));
+  eventLog(t('challenge.started'));
 }
 function abortChallenge(){
   challengeAbort();
   try { renderChallenge(); renderChallengeSwitch(); } catch(e){}
-  log(t('challenge.aborted'));
+  eventLog(t('challenge.aborted'));
 }
 // 邀請好友：優先原生分享（方案 4：手機 LINE/WhatsApp 點連結即加入）；
 // 不行就複製邀請連結並生成邀請分享圖。
