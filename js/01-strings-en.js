@@ -629,6 +629,25 @@ const EN = {
         'challenge.wallSummary': 'Completed {n} · 🥇 {g} 🥈 {s} 🥉 {b}',
         'challenge.wallDone': 'Completed',
         'challenge.wallFail': 'Missed',
+        // Share-image preview (editor page)
+        'challenge.previewTitle': '🖼 Share image preview',
+        'challenge.previewNote': 'Generates an invite share image from the event definition; edit the text below and it redraws instantly.',
+        'challenge.previewPickLabel': 'Preview which event?',
+        'challenge.previewPickDraft': 'Current draft (event being edited)',
+        'challenge.previewPickEmpty': 'No saved events yet — create one or preview the draft.',
+        'challenge.previewKicker': 'Top kicker',
+        'challenge.previewKickerPh': 'e.g. 🎄 Christmas special',
+        'challenge.previewTitleLabel': 'Title (event name)',
+        'challenge.previewTitlePh': 'Empty = use event name',
+        'challenge.previewDesc': 'Subtitle (conditions)',
+        'challenge.previewDescPh': 'Empty = auto condition text',
+        'challenge.previewThemeLabel': 'Theme',
+        'challenge.previewRender': '🔄 Redraw preview',
+        'challenge.previewDownload': '⬇️ Download this image',
+        'challenge.previewReset': 'Reset text',
+        'challenge.previewLoading': 'Generating preview…',
+        'challenge.previewInviteNote': 'Invite link appears here once the challenge starts (QR scans join directly)',
+        'challenge.previewNeedDef': 'Enter an event name first',
 };
 
 // 字典檔自己掛進容器（排在本檔之後執行，I18N 已宣告）；容器不依賴任何 host 排程 API

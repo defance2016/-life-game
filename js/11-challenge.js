@@ -959,14 +959,21 @@ function drawChallengeQr(g, url, x, y, size, fg, bg, muted, labelRightX, labelY,
   return true;
 }
 // 邀請分享圖：挑戰名 + 條件 + 期間 + 邀請碼 + QR（QR 帶 ?ch=，掃了直接加入）
-function challengeShareImage(){
-  const a = challengeActive();
-  const def = a && challengeDef(a.defKey);
+// opts 供賽事編輯器「分享圖預覽」使用：可帶入未開戰的 def（opt.def）、假想期間（opt.startDate/endDate）、
+// 假想進度（opt.progress）與預覽圖可編輯欄位（opt.preview = { kicker, title, desc, theme }）；
+// 不傳 opts 時完全照舊走 challengeActive()。
+function challengeShareImage(opts){
+  opts = opts || {};
+  const preview = opts.preview || null;
+  const a = opts.def ? { defKey: opts.def.key, startDate: opts.startDate || today(), endDate: opts.endDate || '' } : challengeActive();
+  const def = opts.def ? Object.assign({}, opts.def) : (a && challengeDef(a.defKey));
   if(!def) return;
-  const inviteUrl = challengeInviteUrl();
-  const pr = challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
+  // 預覽圖可切主題（不改動草稿本身）
+  if(preview && Object.prototype.hasOwnProperty.call(preview, 'theme')) def.theme = preview.theme || '';
+  const inviteUrl = opts.def ? '' : challengeInviteUrl();
+  const pr = opts.progress || challengeProgress(def, a.startDate, a.endDate || today(), db.exportAll());
   // 已加入的玩家頭像列（自己 + 主辦 + 好友）：讓收圖的人看到「已經有誰在一起打」
-  const roster = challengePeerRows();
+  const roster = opts.def ? { rows: [], partyN: 1 } : challengePeerRows();
   const rosterRows = roster.rows.slice(0, 8);
   const W = 1080;
   const dark = isDark();
@@ -984,23 +991,28 @@ function challengeShareImage(){
   const kPos = shareThemeKickerPos(def.theme, innerX, innerW, W - innerX);
   g.textAlign = kPos.align;
   g.fillStyle = accent; g.font = `700 30px ${family}`;
-  g.fillText(t(shareThemeKickerKey('challenge.inviteKicker', def.theme)), kPos.x, y);
+  g.fillText((preview && preview.kicker) ? preview.kicker : t(shareThemeKickerKey('challenge.inviteKicker', def.theme)), kPos.x, y);
   g.textAlign = 'left';
   // center 版型把 kicker 置中、標題置中；其餘內文（多行 desc / 期間 / 進度）保持左對齊，
   // 因為 wrapText 是多行靠左繪製，硬置中反而會錯位。
   y += 70;
   g.textAlign = kPos.align; g.fillStyle = fg; g.font = `800 56px ${family}`;
-  g.fillText(shareThemeTitle(def, challengeDisplayName(def)), kPos.x, y);
+  const preTitle = (preview && preview.title) ? preview.title : '';
+  g.fillText(preTitle ? preTitle : shareThemeTitle(def, challengeDisplayName(def)), kPos.x, y);
   g.textAlign = 'left';
   y += 64;
   g.fillStyle = muted; g.font = `400 30px ${family}`;
-  wrapText(g, challengeDesc(def), innerX, y, innerW, 42, 2, false);
+  wrapText(g, (preview && preview.desc) ? preview.desc : challengeDesc(def), innerX, y, innerW, 42, 2, false);
   y += 96;
   g.fillStyle = fg; g.font = `700 34px ${family}`;
   g.fillText(t('challenge.invitePeriod', { from: a.startDate, to: a.endDate || '∞' }), innerX, y);
   y += 56;
   g.fillStyle = accent; g.font = `700 34px ${family}`;
-  g.fillText(t('challenge.inviteProgressLine', { cur: pr.cur, goal: pr.goal }), innerX, y);
+  if(opts.def){
+    g.fillText(t('challenge.inviteProgressLine', { cur: 0, goal: pr.goal }), innerX, y);
+  } else {
+    g.fillText(t('challenge.inviteProgressLine', { cur: pr.cur, goal: pr.goal }), innerX, y);
+  }
   y += 56;
   if(rosterRows.length > 1){
     // 圓點頭像列：最多 8 個，重疊 10px 像團體照；後面接人數文字
@@ -1032,7 +1044,7 @@ function challengeShareImage(){
   g.fillText(t('challenge.inviteScanHint'), innerX, y);
   y += 48;
   g.fillStyle = muted; g.font = `400 24px ${family}`;
-  wrapText(g, inviteUrl || '', innerX, y, innerW - 200, 36, 2, false);
+  wrapText(g, opts.def ? t('challenge.previewInviteNote') : (inviteUrl || ''), innerX, y, innerW - 200, 36, 2, false);
   y += 80;
   g.fillStyle = muted; g.font = `400 24px ${family}`;
   g.fillText(t('challenge.inviteHowTo'), innerX, y);
@@ -1041,8 +1053,11 @@ function challengeShareImage(){
   if(typeof window.qrDraw === 'function'){
     const size = 156, qrX = W - pad - 44 - size, qrY = H - pad - 40 - size;
     g.fillStyle = muted;
-    drawChallengeQr(g, inviteUrl, qrX, qrY, size, fg, cardBg, muted, W - pad - 44, qrY - 10, family);
+    // 預覽模式沒有真實邀請連結 → QR 用網站首頁（與一般分享圖的退路一致）
+    drawChallengeQr(g, inviteUrl || SHARE_SITE_URL, qrX, qrY, size, fg, cardBg, muted, W - pad - 44, qrY - 10, family);
   }
+  // 預覽模式（opts.def）：只回傳 dataUrl，不開 shareMask 彈層；由編輯器自行畫在預覽區
+  if(opts.def) return c.toDataURL('image/png');
   showSharePreview(c.toDataURL('image/png'));
 }
 // 賽程進度分享圖：比賽名、進度條、期間、每日打卡軌跡（像 GitHub 的方塊）、QR（帶邀請連結）

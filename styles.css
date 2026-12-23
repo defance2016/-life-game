@@ -565,6 +565,18 @@
   .ev-item-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; }
   .ev-btn { width:auto; margin-top:0; padding:6px 10px; font-size:12px; }
   .ev-empty { font-size:12px; color:#9ca3af; padding:8px 0; }
+  /* 分享圖預覽：面板與預覽圖；縮小圖示要有邊框看得到白底 */
+  .ev-preview-block { margin-top:8px; }
+  .ev-preview-panel { display:flex; flex-direction:column; gap:8px; border:1px dashed #cbd5e1; border-radius:10px; padding:10px; margin-top:8px; }
+  .ev-preview-panel input, .ev-preview-panel select { width:100%; min-width:0; box-sizing:border-box; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#ffffff; color:#111827; font-family:inherit; }
+  .ev-preview-fields { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; }
+  .ev-preview-stage { display:flex; justify-content:center; background:#f1f5f9; border-radius:10px; padding:10px; min-height:80px; }
+  .ev-preview-img { display:none; max-width:100%; height:auto; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.15); }
+  .ev-preview-img.ev-preview-show { display:block; }
+  @media (prefers-color-scheme: dark) {
+    .ev-preview-panel input, .ev-preview-panel select { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+    .ev-preview-stage { background:#0f172a; }
+  }
   .ev-form, .ev-import, .ev-share, .ev-preview { display:flex; flex-direction:column; gap:8px; border:1px dashed #cbd5e1; border-radius:10px; padding:10px; margin-top:8px; }
   .ev-form-title, .ev-preview-title { font-size:13px; font-weight:700; color:#374151; }
   .ev-form input, .ev-form select, .ev-import-input, .ev-share-code { width:100%; min-width:0; box-sizing:border-box; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#ffffff; color:#111827; font-family:inherit; }

@@ -19,6 +19,10 @@ function eventLog(msg){
 if(typeof log !== 'function'){
   try { window.log = eventLog; } catch(e){}
 }
+// isDark 定義在 05-charts.js（獨立頁不載圖表）→ 補一份同定義，讓 09b-share 的配色函式能用
+if(typeof isDark !== 'function'){
+  window.isDark = function(){ return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); };
+}
 
 // ---- 自訂賽事編輯器（獨立頁面）：狀態放記憶體，不寫進 challenges 儲存 ----
 // mode：'new'（建立）/ 'edit'（編輯既有）/ 'copy'（複製一筆既有當新賽事）
@@ -241,6 +245,8 @@ function eventDraftInput(field, value, showValue){
     const el = document.getElementById('evTrial');
     if(el) updateEventTrial();
   }
+  // 預覽草稿時，改名字/圖示/目標/天數/主題等也要順手重繪預覽圖（不然要手按重繪）
+  if(eventPreview.pick === 'draft') eventPreviewDraw();
 }
 // 下拉欄位變了：更新草稿、要換顯示的欄位就重繪，但保留輸入值（草稿就是值）
 function eventDraftSelect(field, value){
@@ -429,6 +435,117 @@ function shareBaseUrl(){
   return base;
 }
 
+// ---- 分享圖預覽（本頁用同一套 canvas 繪圖：challengeShareImage 傳 def + preview 選項）----
+// 狀態放記憶體：選哪一場（"draft" 或既有 key）、可編輯文字（kicker/title/desc）與主題；
+// 每次輸入只重繒預覽區的 <img>，不整頁重繪（不然表單會失焦）。
+let eventPreview = { pick: 'draft', kicker: '', title: '', desc: '', theme: null };
+// 預覽用「這場」的 def：draft → 用目前草稿（未填名不給）；key → 用清單裡存的 def
+function eventPreviewDef(){
+  const key = eventPreview.pick;
+  if(key === 'draft'){
+    const d = challengeEditorDraft().draft;
+    if(!String(d.name || '').trim()) return null;
+    const raw = challengeDraftToRaw(d, 'ev_preview');
+    return Object.assign({ badge:null, custom:true }, raw);
+  }
+  const c = challengeCustoms().find(x => x && x.key === key);
+  if(!c) return null;
+  return challengeDef(c.key) || Object.assign({ badge:null, custom:true }, c);
+}
+function eventPreviewPick(v){
+  eventPreview.pick = v;
+  // 換場：文字還原成該場預設（不然上一場改的字會殘留）
+  eventPreview.kicker = ''; eventPreview.title = ''; eventPreview.desc = ''; eventPreview.theme = null;
+  renderEventEditor();
+}
+function eventPreviewEdit(field, v){
+  eventPreview[field] = v;
+  // 即時重繒（只換 img.src，不動 DOM 結構）
+  eventPreviewDraw();
+}
+function eventPreviewTheme(v){
+  eventPreview.theme = v;
+  eventPreviewDraw();
+}
+// 重繒預覽圖：canvas 繪完塞進 #evPreviewImg；沒有 qrDraw/shareThemeFrame 也要 gracefully 退回不畫
+function eventPreviewDraw(){
+  const img = document.getElementById('evPreviewImg');
+  const def = eventPreviewDef();
+  // 預覽按鈕 disabled 狀態跟著 reb（草稿首次填名時不用整頁重繪就能點）
+  document.querySelectorAll('.ev-preview-panel .ev-preview-draw-btn').forEach(b => { b.disabled = !def; });
+  if(!img) return;
+  if(!def || typeof challengeShareImage !== 'function'){
+    img.removeAttribute('src');
+    img.classList.remove('ev-preview-show');
+    return;
+  }
+  // 假想期間：用今天開始＋賽事天數（讓圖上「期間」有合理值）
+  const startDate = today();
+  const endDate = def.days > 0 ? challengeAddDays(startDate, def.days) : '';
+  const opts = {
+    def: Object.assign({}, def, { key: def.key || 'ev_preview' }),
+    startDate, endDate,
+    progress: { cur: 0, goal: Math.max(1, Number(def.target) || 1), done: false },
+    preview: { kicker: eventPreview.kicker, title: eventPreview.title, desc: eventPreview.desc },
+  };
+  // theme 要能預覽「選了但還沒存」的草稿主題：預覽面板的主題選單才是三組（草稿不一定有）
+  opts.preview.theme = (eventPreview.theme === null) ? (def.theme || '') : eventPreview.theme;
+  try {
+    const url = challengeShareImage(opts);
+    if(url){ img.src = url; img.classList.add('ev-preview-show'); }
+  } catch(e){ console.error('[event preview]', e); }
+}
+// 預覽區面板 html：選場（草稿＋清單）＋三個文字欄＋主題選單＋重繒/下載按鈕
+function eventPreviewPanelHtml(){
+  const def = eventPreviewDef();
+  const customs = challengeCustoms();
+  const draftName = String(challengeEditorDraft().draft.name || '').trim();
+  const draftLabel = t('challenge.previewPickDraft') + (draftName ? '：' + draftName : '');
+  const pickOpts = [`<option value="draft"${eventPreview.pick === 'draft' ? ' selected' : ''}>${escapeHtml(draftLabel)}</option>`]
+    .concat(customs.map(c => `<option value="${escapeHtml(String(c.key))}"${eventPreview.pick === c.key ? ' selected' : ''}>${escapeHtml((c.ico || '🎯') + ' ' + (c.name || ''))}</option>`)).join('');
+  const themeVal = (eventPreview.theme === null) ? ((def && def.theme) || '') : eventPreview.theme;
+  const themeOpts = [`<option value=""${!themeVal ? ' selected' : ''}>${escapeHtml(t('challenge.themeNone'))}</option>`]
+    .concat(CHALLENGE_THEMES.filter(th => th.key).map(th => `<option value="${th.key}"${themeVal === th.key ? ' selected' : ''}>${th.emoji} ${escapeHtml(t('challenge.theme.' + th.key))}</option>`)).join('');
+  const noDef = !def;
+  return `<div class="ev-preview-panel">
+    <label class="ev-field"><span>${escapeHtml(t('challenge.previewPickLabel'))}</span>
+      <select id="evPreviewPick" onchange="eventPreviewPick(this.value)">${pickOpts}</select></label>
+    <div class="ev-preview-fields">
+      <label class="ev-field"><span>${escapeHtml(t('challenge.previewKicker'))}</span>
+        <input type="text" maxlength="40" value="${escapeHtml(eventPreview.kicker)}" placeholder="${escapeHtml(t('challenge.previewKickerPh'))}" oninput="eventPreviewEdit('kicker', this.value)"></label>
+      <label class="ev-field"><span>${escapeHtml(t('challenge.previewTitleLabel'))}</span>
+        <input type="text" maxlength="40" value="${escapeHtml(eventPreview.title)}" placeholder="${escapeHtml(t('challenge.previewTitlePh'))}" oninput="eventPreviewEdit('title', this.value)"></label>
+      <label class="ev-field"><span>${escapeHtml(t('challenge.previewDesc'))}</span>
+        <input type="text" maxlength="80" value="${escapeHtml(eventPreview.desc)}" placeholder="${escapeHtml(t('challenge.previewDescPh'))}" oninput="eventPreviewEdit('desc', this.value)"></label>
+      <label class="ev-field"><span>${escapeHtml(t('challenge.previewThemeLabel'))}</span>
+        <select id="evPreviewThemeSel" onchange="eventPreviewTheme(this.value)">${themeOpts}</select></label>
+    </div>
+    <div class="ev-preview-stage">
+      <img id="evPreviewImg" class="ev-preview-img" alt="${escapeHtml(t('challenge.previewTitle'))}">
+    </div>
+    ${noDef ? `<div class="chal-custom-hint">${escapeHtml(t('challenge.previewNeedDef'))}</div>` : ''}
+    <div class="ev-item-actions">
+      <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewDraw()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewRender'))}</button>
+      <button type="button" class="btn btn-primary ev-btn ev-preview-draw-btn" onclick="eventPreviewDownload()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewDownload'))}</button>
+      <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewReset()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewReset'))}</button>
+    </div>
+  </div>`;
+}
+// 還原成預設文字（kicker/title/desc 用該場 def 自己算，主題回到 def.theme）
+function eventPreviewReset(){
+  eventPreview.kicker = ''; eventPreview.title = ''; eventPreview.desc = ''; eventPreview.theme = null;
+  renderEventEditor();
+}
+// 下載預覽圖（用同一張 <img src> 的 dataUrl）
+function eventPreviewDownload(){
+  const img = document.getElementById('evPreviewImg');
+  if(!img || !img.src || img.src.indexOf('data:') !== 0) return;
+  const a = document.createElement('a');
+  a.href = img.src;
+  a.download = t('share.filename', { date: today() });
+  a.click();
+}
+
 // ---- 編輯器頁渲染 ----
 function renderEventEditor(){
   const el = document.getElementById('eventEditorBox');
@@ -595,12 +712,19 @@ function renderEventEditor(){
       </div>
     </div>
     ${shareHtml}
+    <div class="ev-preview-block">
+      <div class="ev-list-title">${escapeHtml(t('challenge.previewTitle'))}</div>
+      <div class="ev-note">${escapeHtml(t('challenge.previewNote'))}</div>
+      ${eventPreviewPanelHtml()}
+    </div>
     <div class="ev-import">
       <div class="ev-list-title">${escapeHtml(t('challenge.importTitle'))}</div>
       <div class="ev-note">${escapeHtml(t('challenge.importNote'))}</div>
       <textarea id="evImportInput" class="ev-import-input" rows="2" placeholder="${escapeHtml(t('challenge.importPh'))}" oninput="eventImportInput(this.value)">${escapeHtml(ed.importText || '')}</textarea>
       ${importPreviewHtml}
     </div>`;
+  // 預覽圖要等 DOM 插進去才能塞 src（canvas 繪圖在 eventPreviewDraw）
+  eventPreviewDraw();
 }
 // 編輯器：「新賽事」重置草稿（從編輯模式回來）
 function eventNewDraft(){
