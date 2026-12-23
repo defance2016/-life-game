@@ -1,7 +1,7 @@
 // 生命遊戲框架 v2 — Service Worker（離線快取）
 // 注意：CACHE 名稱需與 v1（life-game-v1）不同，否則同源下兩個版本會互相覆蓋快取。
-// 只快取同源頁面；Chart.js CDN 用 cache-first 暫存。
-const CACHE = 'life-game-v2.75';
+// 只快取同源頁面（跨域請求直接放給瀏覽器，見 fetch handler）。
+const CACHE = 'life-game-v2.76';
 const CORE = [
   './life-game.html',
   // 賽事編輯器獨立頁（設定頁與今日頁的入口都連到這裡；不載 10-app.js）
@@ -45,6 +45,7 @@ const CORE = [
   './js/09f-detail.js',
   './js/11-challenge.js',
   './js/12-event-editor.js',
+  './js/13-preview.js',
   './js/10-app.js',
 ];
 
@@ -66,6 +67,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // 只對同源做快取：跨域（例如 CDN 的 Chart.js）直接放給瀏覽器，不然離線時會用到
+  // 舊的 CDN 回應，而且跨域快取不在我們控制範圍。
+  let sameOrigin = false;
+  try { sameOrigin = new URL(req.url).origin === self.location.origin; } catch(_){}
+  if (!sameOrigin) return;
   e.respondWith(
     caches.match(req).then((hit) => {
       const net = fetch(req)
