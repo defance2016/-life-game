@@ -676,6 +676,87 @@ function eventPreviewStickerImage(s){
   }
   return null;
 }
+// ---- 分享主題（自訂）：把編輯好的預覽圖排好（文字／位置／貼圖／色系／對齊）存下來重用 ----
+// 存在 challenges.customThemes[]（不升 SCHEMA_VERSION，非破壞性新增）。
+// 一筆 theme: { key, name, kicker, title, desc, periodText, progressText, footNote,
+//   theme, dark, align, qr, pos, stickers, ico }
+// pos / stickers 是 0–1 相對座標，跟 eventPreview 同形狀；套用時直接覆蓋 eventPreview。
+function challengeThemeStore(){
+  const st = challengeStore();
+  return Array.isArray(st.customThemes) ? st.customThemes : [];
+}
+function saveChallengeThemeStore(list){
+  const st = challengeStore();
+  st.customThemes = list;
+  saveChallengeStore(st);
+}
+// 目前預覽狀態 → 一筆可存的 theme；name 由使用者給（空就 fallback）
+function eventThemeSnapshot(name){
+  const nm = String(name || '').trim().slice(0, 20);
+  if(!nm) return null;
+  return {
+    key: 'th_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+    name: nm,
+    kicker: eventPreview.kicker, title: eventPreview.title, desc: eventPreview.desc,
+    periodText: eventPreview.periodText, progressText: eventPreview.progressText, footNote: eventPreview.footNote,
+    theme: eventPreview.theme, dark: eventPreview.dark, align: eventPreview.align,
+    qr: eventPreview.qr,
+    // pos / stickers 深拷貝（不改到目前預覽的活物件）
+    pos: JSON.parse(JSON.stringify(eventPreview.pos || {})),
+    stickers: JSON.parse(JSON.stringify(eventPreview.stickers || [])),
+  };
+}
+// 存目前樣式為主題（按鈕呼叫）
+function eventPreviewSaveTheme(){
+  const nm = (typeof prompt === 'function' ? prompt(t('challenge.previewThemeName')) : '') || '';
+  if(!String(nm).trim()) return;
+  const snap = eventThemeSnapshot(nm);
+  if(!snap) return;
+  const list = challengeThemeStore().slice();
+  // 同名就覆蓋（避免一直堆重複）
+  const i = list.findIndex(x => x && x.name === snap.name);
+  if(i >= 0) list[i] = snap; else list.push(snap);
+  if(list.length > 20) list.splice(0, list.length - 20);
+  saveChallengeThemeStore(list);
+  renderEventEditor();
+  eventLog(t('challenge.previewThemeSaved'));
+}
+// 套用自訂主題到目前預覽（複製一份，之後改預覽不會動到主題）
+function eventPreviewApplyTheme(key){
+  const th = challengeThemeStore().find(x => x && x.key === key);
+  if(!th) return;
+  eventPreview.kicker = th.kicker || ''; eventPreview.title = th.title || ''; eventPreview.desc = th.desc || '';
+  eventPreview.periodText = th.periodText || ''; eventPreview.progressText = th.progressText || ''; eventPreview.footNote = th.footNote || '';
+  eventPreview.theme = (th.theme === undefined) ? null : th.theme;
+  eventPreview.dark = (th.dark === undefined) ? null : th.dark;
+  eventPreview.align = (th.align === undefined) ? null : th.align;
+  eventPreview.qr = (th.qr !== false);
+  eventPreview.pos = JSON.parse(JSON.stringify(th.pos || {}));
+  eventPreview.stickers = JSON.parse(JSON.stringify(th.stickers || []));
+  renderEventEditor();
+  eventLog(t('challenge.previewThemeApplied'));
+}
+function eventPreviewDeleteTheme(key){
+  const list = challengeThemeStore().filter(x => x && x.key !== key);
+  saveChallengeThemeStore(list);
+  renderEventEditor();
+}
+// 下拉選擇：有 key 就套用，選「管理」就把目前選到的再按一次選項？
+// 這裡做兩段：選一台主題→套用；選「管理」→ prompt 要刪哪一顆（同名數少，直接列出編號）
+function eventPreviewMyThemePick(v){
+  if(!v) return;
+  if(v === '__del__'){
+    const list = challengeThemeStore();
+    if(!list.length) return;
+    const names = list.map((x, i) => (i + 1) + '. ' + x.name).join('\n');
+    const ans = (typeof prompt === 'function' ? prompt(t('challenge.previewThemeDelHint') + '\n' + names) : '') || '';
+    const i = Math.round(Number(ans)) - 1;
+    if(i >= 0 && i < list.length) eventPreviewDeleteTheme(list[i].key);
+    else renderEventEditor();
+    return;
+  }
+  eventPreviewApplyTheme(v);
+}
 // overlay DOM（拖曳方塊）：canvas 上面疊可拖的絕對定位 div；座標用 0–1 相對
 // 位置一律對齊 canvas 實際顯示框（stage 可能比 canvas 寬），handle 的中心對到文字 baseline 的視覺中心
 function eventPreviewLayoutOverlay(W, H, def){
@@ -854,6 +935,15 @@ function eventPreviewPanelHtml(){
   const alignVal = eventPreview.align || 'auto';
   const alignOpts = ['auto','left','center'].map(v => `<option value="${v}"${alignVal === v ? ' selected' : ''}>${escapeHtml(t('challenge.previewAlign.' + v))}</option>`).join('');
   const qrVal = eventPreview.qr ? 'on' : 'off';
+  // 自訂分享主題：存下來的樣式（下拉套用＋刪）
+  const myThemes = challengeThemeStore();
+  const myThemeOpts = `<option value="">${escapeHtml(t('challenge.previewThemePick'))}</option>` +
+    myThemes.map(x => `<option value="${escapeHtml(x.key)}">${escapeHtml(x.name)}</option>`).join('') +
+    (myThemes.length ? `<option value="__del__">${escapeHtml(t('challenge.previewThemeManage'))}</option>` : '');
+  const myThemeHtml = `<div class="ev-preview-mytheme">
+    <label class="ev-field"><span>${escapeHtml(t('challenge.previewMyThemes'))}</span>
+      <select id="evPreviewMyThemeSel" onchange="eventPreviewMyThemePick(this.value)">${myThemeOpts}</select></label>
+  </div>`;
   const stickerHtml = (eventPreview.stickers || []).map(s => `<div class="ev-preview-sticker">${s.src ? `
       <img class="ev-preview-sticker-thumb" src="${escapeHtml(s.src)}" alt="${escapeHtml(t('challenge.previewStickerImage'))}">
       <span class="ev-preview-sticker-img-label">${escapeHtml(t('challenge.previewStickerImage'))}</span>
@@ -893,6 +983,7 @@ function eventPreviewPanelHtml(){
         </select></label>
     </div>
     <div class="ev-preview-hint">${escapeHtml(t('challenge.previewDragHint'))}</div>
+    ${myThemeHtml}
     <div class="ev-preview-stage" id="evPreviewStage">
       <canvas id="evPreviewCanvas" class="ev-preview-canvas" aria-label="${escapeHtml(t('challenge.previewTitle'))}"></canvas>
     </div>
@@ -901,6 +992,7 @@ function eventPreviewPanelHtml(){
       <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewAddSticker()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewAddSticker'))}</button>
       <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewAddImage()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewAddImage'))}</button>
       <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewDraw()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewRender'))}</button>
+      <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewSaveTheme()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewSaveTheme'))}</button>
       <button type="button" class="btn btn-primary ev-btn ev-preview-draw-btn" onclick="eventPreviewDownload()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewDownload'))}</button>
       <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewResetAll()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewReset'))}</button>
     </div>
