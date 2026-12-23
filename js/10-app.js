@@ -409,6 +409,13 @@ function reloadAppState(){
   // V3.2：打卡升級挑戰賽
   safeRender('challenge', renderChallenge);
   challengeOnDataChange();
+  // 賽事連結（?ev=EV1-…）：先收藏到「我的賽事」，不必進編輯器（?ch= 邀請連結走下方流程）
+  try {
+    const collected = challengeCollectFromUrl();
+    if(collected === 'ok'){ renderChallenge(); log(t('challenge.imported')); }
+    else if(collected === 'exists'){ log(t('challenge.importExists')); }
+    if(collected){ return; }
+  } catch(e){}
   // 邀請連結（?ch=）：開頁時自動加入
   try { if(challengeJoinFromUrl()){ renderChallenge(); renderChallengeSwitch(); renderHeaderLevel(); } } catch(e){}
 }

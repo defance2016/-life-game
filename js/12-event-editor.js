@@ -364,22 +364,9 @@ function eventImportCommit(){
   const ed = challengeEditorDraft();
   const def = ed.importPreview;
   if(!def){ eventLog(t('challenge.importInvalid')); return; }
-  const custom = challengeCustoms().slice();
-  const dup = custom.find(c => c && c.name === def.name && c.type === def.type && c.target === def.target && c.days === def.days);
-  if(dup){ eventLog(t('challenge.importExists')); ed.importPreview = null; renderEventEditor(); return; }
-  const key = 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
-  // 用 challengeDraftToRaw 統一算 xp/tier（不信任碼上的；欄位與本地建立一致）
-  const d = Object.assign(challengeCustomNewDraft(), {
-    ico: def.ico, name: def.name, type: def.type, target: String(def.target), days: String(def.days),
-    quad: def.quad || 'body', subKey: def.subKey || '', habitId: '',
-    moodMin: String(def.moodMin || CHALLENGE_MOOD_MIN_DEFAULT),
-    theme: def.theme || '', from: def.from || '', to: def.to || '',
-  });
-  custom.push(challengeDraftToRaw(d, key));
-  if(custom.length > 20) custom.splice(0, custom.length - 20);
-  const st = challengeStore();
-  st.custom = custom;
-  saveChallengeStore(st);
+  const res = challengeCollectDef(def);
+  if(res === 'exists'){ eventLog(t('challenge.importExists')); ed.importPreview = null; renderEventEditor(); return; }
+  if(res !== 'ok'){ eventLog(t('challenge.importInvalid')); return; }
   ed.importPreview = null;
   ed.importText = '';
   renderEventEditor();

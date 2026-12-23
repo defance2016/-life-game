@@ -595,6 +595,65 @@ function challengeJoinFromUrl(){
   } catch(e){}
   return true;
 }
+// ---- 收藏賽事（不開戰）：主站連結 ?ev=／?ch= 與編輯器「匯入」共用 ----
+// def 欄位與 challengeCustomUnpack 同一份（ico/name/type/target/days/…）；
+// 重算 xp/tier 而非信任來源，避免有人在碼上塞高 XP 刷分。
+// 回傳 'ok'（新收藏）、'exists'（同類型＋同名＋同參數已存在）、'invalid'。
+function challengeCollectDef(def){
+  if(!def || typeof def !== 'object') return 'invalid';
+  const type = String(def.type || '');
+  if(CHALLENGE_CUSTOM_TYPES.indexOf(type) < 0) return 'invalid';
+  const target = Math.round(Number(def.target)), days = Math.round(Number(def.days));
+  if(!(target >= 1 && target <= 999)) return 'invalid';
+  if(!(days >= 0 && days <= 365)) return 'invalid';
+  const name = String(def.name || '').trim().slice(0, 20);
+  if(!name) return 'invalid';
+  const custom = challengeCustoms().slice();
+  const dup = custom.find(c => c && c.name === name && c.type === type && c.target === target && c.days === days);
+  if(dup) return 'exists';
+  const raw = {
+    key: 'custom_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+    ico: String(def.ico || '🎯').trim().slice(0, 4) || '🎯',
+    name, type, target, days,
+  };
+  if(type === 'quadSubs') raw.quad = def.quad;
+  if(CHALLENGE_SUB_TYPES.indexOf(type) >= 0 && def.subKey && SUB_INDEX[def.subKey]){
+    raw.subKey = String(def.subKey);
+    raw.quad = SUB_INDEX[raw.subKey].quad.key;
+  }
+  if(type === 'moodDays') raw.moodMin = challengeMoodMinOf(def);
+  if(def.theme && CHALLENGE_THEME_MAP[def.theme]) raw.theme = def.theme;
+  if(def.from && /^\d{2}-\d{2}$/.test(String(def.from))) raw.from = String(def.from);
+  if(def.to && /^\d{2}-\d{2}$/.test(String(def.to))) raw.to = String(def.to);
+  const score = target * Math.max(1, days || 30);
+  raw.xp = Math.max(10, Math.min(60, Math.round(score / 5)));
+  raw.tier = challengeTierFromScore(score);
+  custom.push(raw);
+  if(custom.length > 20) custom.splice(0, custom.length - 20);
+  const st = challengeStore();
+  st.custom = custom;
+  saveChallengeStore(st);
+  return 'ok';
+}
+// 主站開頁連結（?ev=EV1-…）：把賽事收藏到「我的賽事」而不直接開戰。
+// 這樣收到連結的人不必進編輯器就可以先收著；想打再自己去清單開。
+// 不動 ?ch=：那是邀請連結（點開即加入比賽），仍由 challengeJoinFromUrl 處理。
+// 回傳 'ok' | 'exists' | ''（沒有參數或解析失敗）。
+function challengeCollectFromUrl(){
+  let raw = '';
+  try { raw = (new URLSearchParams(location.search)).get('ev') || ''; } catch(e){ raw = ''; }
+  if(!raw || !/^(EV1-|CH[1-5]-)/.test(raw)) return '';
+  const def = (typeof challengeTextToEventDef === 'function') ? challengeTextToEventDef(raw) : null;
+  const out = challengeCollectDef(def);
+  // 不管成敗都把參數拿掉，重整才不會一直重提示
+  if(out === 'ok' || out === 'exists'){
+    try {
+      const clean = location.pathname + (location.search.replace(/([?&])ev=[^&]*/, '').replace(/^&/, '?') || '') + location.hash;
+      history.replaceState(null, '', clean);
+    } catch(e){}
+  }
+  return out;
+}
 function challengeJoinInvite(parsed){
   const st = challengeStore();
   if(st.active) return false;
