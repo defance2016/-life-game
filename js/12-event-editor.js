@@ -776,7 +776,8 @@ function eventPreviewBindDrag(el, it, box){
 function eventPreviewAddSticker(){
   const id = 'st' + Date.now().toString(36);
   eventPreview.stickers.push({ id, text: '✨ 加油', x: 0.5, y: 0.5, size: 72, color: '' });
-  eventPreviewDraw();
+  // 貼圖清單是 DOM，新增後要重繪面板才看得到輸入框
+  renderEventEditor();
 }
 // 新增圖片貼圖：選圖 → 縮圖轉 dataUrl 存進 sticker（不存原檔，只存縮圖，避免 LocalStorage 撐爆）
 const EVENT_PREVIEW_IMG_MAX = 512;
