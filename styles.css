@@ -580,6 +580,10 @@
   .ev-preview-handle:hover { border-color:#0f766e; background:rgba(15,118,110,.08); }
   .ev-preview-handle:active { cursor:grabbing; }
   .ev-preview-handle-sticker { font-weight:800; }
+  /* 圖片貼圖：handle 用縮圖當背景（與 canvas 同尺寸），隱藏文字 */
+  .ev-preview-handle-img { color:transparent; font-size:0; background-size:contain; background-repeat:no-repeat; background-position:center; padding:0; }
+  .ev-preview-sticker-thumb { width:34px; height:34px; object-fit:contain; border-radius:6px; background:#f1f5f9; flex:none; }
+  .ev-preview-sticker-img-label { font-size:11px; color:#6b7280; flex:1; min-width:0; }
   .ev-preview-hint { font-size:11px; color:#6b7280; margin-top:2px; }
   .ev-preview-stickers { display:flex; flex-direction:column; gap:6px; }
   .ev-preview-sticker { display:flex; gap:6px; align-items:center; }

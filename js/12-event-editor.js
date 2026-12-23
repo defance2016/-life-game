@@ -636,17 +636,45 @@ function eventPreviewOverlayPaint(g, W, H, def){
     }
     g.restore();
   });
-  // 自訂貼圖（可拖的 emoji／文字）：大字形、置中對齊，顏色自選
+  // 自訂貼圖（可拖的 emoji／文字／自己的圖片）：置中對齊
   eventPreview.stickers.forEach(s => {
+    const sz = s.size || 72;
+    if(s.src){
+      // 圖片貼圖：以「寬或高＝size」等比縮放，中心點 = (x,y)
+      // 用全域圖片快取（下方 load 時建立）— 尚未載完就略過，載完會再重繪
+      const im = eventPreviewStickerImage(s);
+      if(!im) return;
+      const k = sz / Math.max(im.width || 1, im.height || 1);
+      const w = im.width * k, h = im.height * k;
+      g.save();
+      g.drawImage(im, s.x * W - w / 2, s.y * H - h / 2, w, h);
+      g.restore();
+      return;
+    }
     const txt = String(s.text || '').trim();
     if(!txt) return;
     g.save();
     g.fillStyle = s.color || pal.fg;
-    g.font = `800 ${s.size || 72}px ${EVENT_PREVIEW_FONT}`;
+    g.font = `800 ${sz}px ${EVENT_PREVIEW_FONT}`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(txt, s.x * W, s.y * H);
     g.restore();
   });
+}
+// 貼圖圖片快取：src（dataUrl）→ Image；載入後觸發一次預覽重繪
+const _eventPreviewImgs = {};
+function eventPreviewStickerImage(s){
+  const src = s && s.src;
+  if(!src) return null;
+  const c = _eventPreviewImgs[src];
+  if(c && c.complete && c.naturalWidth) return c;
+  if(!c){
+    const im = new Image();
+    im.onload = () => { try { eventPreviewDraw(); } catch(e){} };
+    im.src = src;
+    _eventPreviewImgs[src] = im;
+  }
+  return null;
 }
 // overlay DOM（拖曳方塊）：canvas 上面疊可拖的絕對定位 div；座標用 0–1 相對
 // 位置一律對齊 canvas 實際顯示框（stage 可能比 canvas 寬），handle 的中心對到文字 baseline 的視覺中心
@@ -678,16 +706,27 @@ function eventPreviewLayoutOverlay(W, H, def){
     items.push({ k, label: txt, x: p.x, y: p.y, size: EVENT_PREVIEW_SIZE[k], align: p.align });
   });
   (eventPreview.stickers || []).forEach((s) => {
-    items.push({ k: 'sticker:' + s.id, label: s.text || '✳', x: s.x, y: s.y, size: s.size || 72, sticker: s });
+    const label = s.src ? (t('challenge.previewStickerImage') || '🖼') : (s.text || '✳');
+    items.push({ k: 'sticker:' + s.id, label: label, x: s.x, y: s.y, size: s.size || 72, sticker: s });
   });
   items.forEach(it => {
     const d = document.createElement('div');
     d.className = 'ev-preview-handle' + (it.sticker ? ' ev-preview-handle-sticker' : '');
-    d.textContent = it.label;
+    if(it.sticker && it.sticker.src){
+      // 圖片貼圖：handle 用縮圖當背景，大小同 canvas 的繪製尺寸
+      d.classList.add('ev-preview-handle-img');
+      const pxSize = Math.max(16, Math.round(it.size * sc));
+      d.style.width = pxSize + 'px';
+      d.style.height = pxSize + 'px';
+      d.style.backgroundImage = 'url(' + JSON.stringify(it.sticker.src) + ')';
+      d.textContent = '';
+    } else {
+      d.textContent = it.label;
+    }
     d.style.left = (it.x * 100) + '%';
     // baseline → middle：offset = -0.35em（em 用實際顯示字級）
     const px = Math.max(10, Math.round(it.size * sc));
-    d.style.fontSize = px + 'px';
+    if(!(it.sticker && it.sticker.src)) d.style.fontSize = px + 'px';
     d.style.top = (it.y * 100) + '%';
     // 靠左對齊：handle 從字首往右長，transform 不置中 x，避免左邊被撐出 canvas
     d.style.transform = (it.sticker || it.align === 'center') ? 'translate(-50%, calc(-50% - 0.35em))' : 'translate(0, calc(-50% - 0.35em))';
@@ -739,11 +778,50 @@ function eventPreviewAddSticker(){
   eventPreview.stickers.push({ id, text: '✨ 加油', x: 0.5, y: 0.5, size: 72, color: '' });
   eventPreviewDraw();
 }
+// 新增圖片貼圖：選圖 → 縮圖轉 dataUrl 存進 sticker（不存原檔，只存縮圖，避免 LocalStorage 撐爆）
+const EVENT_PREVIEW_IMG_MAX = 512;
+function eventPreviewAddImage(){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if(!f) return;
+    if(f.size > 6 * 1024 * 1024){ log(t('challenge.previewImgTooBig')); return; }
+    const fr = new FileReader();
+    fr.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const k = Math.min(1, EVENT_PREVIEW_IMG_MAX / Math.max(im.width || 1, im.height || 1));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * k));
+          c.height = Math.max(1, Math.round(im.height * k));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          const src = c.toDataURL('image/png');
+          const id = 'st' + Date.now().toString(36);
+          eventPreview.stickers.push({ id, src, x: 0.5, y: 0.5, size: 160 });
+          _eventPreviewImgs[src] = im;
+          renderEventEditor();
+        } catch(e){ log(t('challenge.previewImgFail')); }
+      };
+      im.onerror = () => log(t('challenge.previewImgFail'));
+      im.src = fr.result;
+    };
+    fr.onerror = () => log(t('challenge.previewImgFail'));
+    fr.readAsDataURL(f);
+  };
+  inp.click();
+}
 // 貼圖編輯（改字／字級）：即時重繒
 function eventPreviewStickerEdit(id, field, v){
   const s = eventPreview.stickers.find(z => z.id === id);
   if(!s) return;
-  s[field] = (field === 'size') ? Math.max(24, Math.min(240, Math.round(Number(v) || 72))) : v;
+  if(field === 'size'){
+    const max = s.src ? 480 : 240;
+    s.size = Math.max(24, Math.min(max, Math.round(Number(v) || 72)));
+  } else {
+    s[field] = v;
+  }
   eventPreviewDraw();
 }
 function eventPreviewStickerRemove(id){
@@ -775,9 +853,13 @@ function eventPreviewPanelHtml(){
   const alignVal = eventPreview.align || 'auto';
   const alignOpts = ['auto','left','center'].map(v => `<option value="${v}"${alignVal === v ? ' selected' : ''}>${escapeHtml(t('challenge.previewAlign.' + v))}</option>`).join('');
   const qrVal = eventPreview.qr ? 'on' : 'off';
-  const stickerHtml = (eventPreview.stickers || []).map(s => `<div class="ev-preview-sticker">
+  const stickerHtml = (eventPreview.stickers || []).map(s => `<div class="ev-preview-sticker">${s.src ? `
+      <img class="ev-preview-sticker-thumb" src="${escapeHtml(s.src)}" alt="${escapeHtml(t('challenge.previewStickerImage'))}">
+      <span class="ev-preview-sticker-img-label">${escapeHtml(t('challenge.previewStickerImage'))}</span>
+    ` : `
       <input type="text" maxlength="20" value="${escapeHtml(s.text || '')}" oninput="eventPreviewStickerEdit('${escapeHtml(s.id)}','text',this.value)" aria-label="${escapeHtml(t('challenge.previewStickerText'))}">
-      <input type="number" min="24" max="240" value="${escapeHtml(String(s.size || 72))}" oninput="eventPreviewStickerEdit('${escapeHtml(s.id)}','size',this.value)" aria-label="${escapeHtml(t('challenge.previewStickerSize'))}">
+    `}
+      <input type="number" min="24" max="${s.src ? 480 : 240}" value="${escapeHtml(String(s.size || 72))}" oninput="eventPreviewStickerEdit('${escapeHtml(s.id)}','size',this.value)" aria-label="${escapeHtml(t('challenge.previewStickerSize'))}">
       <button type="button" class="chal-del" onclick="eventPreviewStickerRemove('${escapeHtml(s.id)}')" title="${escapeHtml(t('challenge.previewStickerRemove'))}" aria-label="${escapeHtml(t('challenge.previewStickerRemove'))}">🗑</button>
     </div>`).join('');
   const noDef = !def;
@@ -816,6 +898,7 @@ function eventPreviewPanelHtml(){
     ${noDef ? `<div class="chal-custom-hint">${escapeHtml(t('challenge.previewNeedDef'))}</div>` : ''}
     <div class="ev-item-actions">
       <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewAddSticker()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewAddSticker'))}</button>
+      <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewAddImage()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewAddImage'))}</button>
       <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewDraw()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewRender'))}</button>
       <button type="button" class="btn btn-primary ev-btn ev-preview-draw-btn" onclick="eventPreviewDownload()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewDownload'))}</button>
       <button type="button" class="btn btn-secondary ev-btn ev-preview-draw-btn" onclick="eventPreviewResetAll()"${noDef ? ' disabled' : ''}>${escapeHtml(t('challenge.previewReset'))}</button>
