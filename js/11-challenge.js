@@ -960,11 +960,16 @@ function drawChallengeQr(g, url, x, y, size, fg, bg, muted, labelRightX, labelY,
 }
 // 邀請分享圖：挑戰名 + 條件 + 期間 + 邀請碼 + QR（QR 帶 ?ch=，掃了直接加入）
 // opts 供賽事編輯器「分享圖預覽」使用：可帶入未開戰的 def（opt.def）、假想期間（opt.startDate/endDate）、
-// 假想進度（opt.progress）與預覽圖可編輯欄位（opt.preview = { kicker, title, desc, theme }）；
+// 假想進度（opt.progress）與預覽圖可編輯欄位（opt.preview = { kicker, title, desc, theme,
+// periodText, progressText, footNote, qr, qrUrl, dark, align, scale }）；
 // 不傳 opts 時完全照舊走 challengeActive()。
 function challengeShareImage(opts){
   opts = opts || {};
   const preview = opts.preview || null;
+  // omit：預覽拖曳 overlay 用——把指定文字從底圖省掉（由 overlay 自己畫在自訂座標，避免重複兩層）
+  const omit = (opts.omit && opts.omit.length) ? opts.omit : [];
+  const isOmit = (k) => omit.indexOf(k) >= 0;
+  const pv = (k) => (preview && preview[k] !== undefined && preview[k] !== null && preview[k] !== '') ? preview[k] : null;
   const a = opts.def ? { defKey: opts.def.key, startDate: opts.startDate || today(), endDate: opts.endDate || '' } : challengeActive();
   const def = opts.def ? Object.assign({}, opts.def) : (a && challengeDef(a.defKey));
   if(!def) return;
@@ -976,7 +981,8 @@ function challengeShareImage(opts){
   const roster = opts.def ? { rows: [], partyN: 1 } : challengePeerRows();
   const rosterRows = roster.rows.slice(0, 8);
   const W = 1080;
-  const dark = isDark();
+  // 預覽可強制明／暗（不傳照系統）；不影響主站呼叫
+  const dark = (preview && (preview.dark === true || preview.dark === false)) ? !!preview.dark : isDark();
   const pal = sharePaletteFor(def, dark);
   const { bg, cardBg, fg, muted, accent, accentFill, divider } = pal;
   const family = '"Segoe UI", "Noto Sans TC", sans-serif';
@@ -986,33 +992,31 @@ function challengeShareImage(opts){
   const g = c.getContext('2d');
   const fr = shareThemeFrame(g, def.theme, W, H, pal, dark, family, 252);
   let y = fr.y;
+  // align：預覽可選「左／中」（不選就用主題預設：center 版型置中）
+  const pvAlign = (preview && (preview.align === 'center' || preview.align === 'left')) ? preview.align : null;
+  const kPos = pvAlign ? { x: pvAlign === 'center' ? innerX + innerW / 2 : innerX, align: pvAlign } : shareThemeKickerPos(def.theme, innerX, innerW, W - innerX);
   // kicker：有主題時用主題文案（例如「🎄 聖誕限定 · 邀請你一起挑戰」）；
   // center 版型（情人節）置中，其餘照舊左對齊（不影響一般版型）
-  const kPos = shareThemeKickerPos(def.theme, innerX, innerW, W - innerX);
   g.textAlign = kPos.align;
   g.fillStyle = accent; g.font = `700 30px ${family}`;
-  g.fillText((preview && preview.kicker) ? preview.kicker : t(shareThemeKickerKey('challenge.inviteKicker', def.theme)), kPos.x, y);
+  if(!isOmit('kicker')) g.fillText(pv('kicker') || t(shareThemeKickerKey('challenge.inviteKicker', def.theme)), kPos.x, y);
   g.textAlign = 'left';
   // center 版型把 kicker 置中、標題置中；其餘內文（多行 desc / 期間 / 進度）保持左對齊，
   // 因為 wrapText 是多行靠左繪製，硬置中反而會錯位。
   y += 70;
   g.textAlign = kPos.align; g.fillStyle = fg; g.font = `800 56px ${family}`;
-  const preTitle = (preview && preview.title) ? preview.title : '';
-  g.fillText(preTitle ? preTitle : shareThemeTitle(def, challengeDisplayName(def)), kPos.x, y);
+  const preTitle = pv('title') || '';
+  if(!isOmit('title')) g.fillText(preTitle ? preTitle : shareThemeTitle(def, challengeDisplayName(def)), kPos.x, y);
   g.textAlign = 'left';
   y += 64;
   g.fillStyle = muted; g.font = `400 30px ${family}`;
-  wrapText(g, (preview && preview.desc) ? preview.desc : challengeDesc(def), innerX, y, innerW, 42, 2, false);
+  if(!isOmit('desc')) wrapText(g, pv('desc') || challengeDesc(def), innerX, y, innerW, 42, 2, false);
   y += 96;
   g.fillStyle = fg; g.font = `700 34px ${family}`;
-  g.fillText(t('challenge.invitePeriod', { from: a.startDate, to: a.endDate || '∞' }), innerX, y);
+  if(!isOmit('periodText')) g.fillText(pv('periodText') || t('challenge.invitePeriod', { from: a.startDate, to: a.endDate || '∞' }), innerX, y);
   y += 56;
   g.fillStyle = accent; g.font = `700 34px ${family}`;
-  if(opts.def){
-    g.fillText(t('challenge.inviteProgressLine', { cur: 0, goal: pr.goal }), innerX, y);
-  } else {
-    g.fillText(t('challenge.inviteProgressLine', { cur: pr.cur, goal: pr.goal }), innerX, y);
-  }
+  if(!isOmit('progressText')) g.fillText(pv('progressText') || t('challenge.inviteProgressLine', { cur: opts.def ? 0 : pr.cur, goal: pr.goal }), innerX, y);
   y += 56;
   if(rosterRows.length > 1){
     // 圓點頭像列：最多 8 個，重疊 10px 像團體照；後面接人數文字
@@ -1044,17 +1048,18 @@ function challengeShareImage(opts){
   g.fillText(t('challenge.inviteScanHint'), innerX, y);
   y += 48;
   g.fillStyle = muted; g.font = `400 24px ${family}`;
-  wrapText(g, opts.def ? t('challenge.previewInviteNote') : (inviteUrl || ''), innerX, y, innerW - 200, 36, 2, false);
+  if(!isOmit('footNote')) wrapText(g, pv('footNote') || (opts.def ? t('challenge.previewInviteNote') : (inviteUrl || '')), innerX, y, innerW - 200, 36, 2, false);
   y += 80;
   g.fillStyle = muted; g.font = `400 24px ${family}`;
   g.fillText(t('challenge.inviteHowTo'), innerX, y);
   // 底部 QR 連到「帶 ?ch= 的邀請連結」：掃碼即加入
-  // （inviteUrl 在上面已算好）
-  if(typeof window.qrDraw === 'function'){
+  // （inviteUrl 在上面已算好）；預覽可關 QR（preview.qr === false）或自訂掃碼網址（preview.qrUrl）
+  const showQr = !(preview && preview.qr === false);
+  if(showQr && typeof window.qrDraw === 'function'){
     const size = 156, qrX = W - pad - 44 - size, qrY = H - pad - 40 - size;
     g.fillStyle = muted;
-    // 預覽模式沒有真實邀請連結 → QR 用網站首頁（與一般分享圖的退路一致）
-    drawChallengeQr(g, inviteUrl || SHARE_SITE_URL, qrX, qrY, size, fg, cardBg, muted, W - pad - 44, qrY - 10, family);
+    // 預覽模式沒有真實邀請連結 → QR 用網站首頁（與一般分享圖的退路一致）；可自訂 qrUrl
+    drawChallengeQr(g, pv('qrUrl') || inviteUrl || SHARE_SITE_URL, qrX, qrY, size, fg, cardBg, muted, W - pad - 44, qrY - 10, family);
   }
   // 預覽模式（opts.def）：只回傳 dataUrl，不開 shareMask 彈層；由編輯器自行畫在預覽區
   if(opts.def) return c.toDataURL('image/png');

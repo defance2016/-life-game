@@ -570,12 +570,26 @@
   .ev-preview-panel { display:flex; flex-direction:column; gap:8px; border:1px dashed #cbd5e1; border-radius:10px; padding:10px; margin-top:8px; }
   .ev-preview-panel input, .ev-preview-panel select { width:100%; min-width:0; box-sizing:border-box; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#ffffff; color:#111827; font-family:inherit; }
   .ev-preview-fields { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; }
-  .ev-preview-stage { display:flex; justify-content:center; background:#f1f5f9; border-radius:10px; padding:10px; min-height:80px; }
-  .ev-preview-img { display:none; max-width:100%; height:auto; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.15); }
-  .ev-preview-img.ev-preview-show { display:block; }
+  .ev-preview-stage { position:relative; display:flex; justify-content:center; background:#f1f5f9; border-radius:10px; padding:10px; min-height:80px; }
+  .ev-preview-canvas { display:none; max-width:100%; height:auto; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.15); }
+  .ev-preview-canvas.ev-preview-show { display:block; }
+  /* B：疊在 canvas 上層的可拖文字方塊；透明底、hover 顯示邊框，手機拖曳不選字。
+     位置與大小由 JS 對齊 canvas 實際顯示框（stage 可能比 canvas 寬），inset 不用固定值 */
+  .ev-preview-ov { position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; }
+  .ev-preview-handle { position:absolute; transform:translate(-50%, -50%); pointer-events:auto; cursor:grab; white-space:nowrap; color:transparent; border:1px dashed rgba(15,118,110,.35); border-radius:6px; padding:2px 4px; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .ev-preview-handle:hover { border-color:#0f766e; background:rgba(15,118,110,.08); }
+  .ev-preview-handle:active { cursor:grabbing; }
+  .ev-preview-handle-sticker { font-weight:800; }
+  .ev-preview-hint { font-size:11px; color:#6b7280; margin-top:2px; }
+  .ev-preview-stickers { display:flex; flex-direction:column; gap:6px; }
+  .ev-preview-sticker { display:flex; gap:6px; align-items:center; }
+  .ev-preview-sticker input[type=text] { flex:1; min-width:0; }
+  .ev-preview-sticker input[type=number] { width:72px; flex:none; }
   @media (prefers-color-scheme: dark) {
     .ev-preview-panel input, .ev-preview-panel select { background:#0f172a; color:#e2e8f0; border-color:#334155; }
     .ev-preview-stage { background:#0f172a; }
+    .ev-preview-handle { border-color:rgba(94,234,212,.35); }
+    .ev-preview-handle:hover { border-color:#5eead4; background:rgba(94,234,212,.10); }
   }
   .ev-form, .ev-import, .ev-share, .ev-preview { display:flex; flex-direction:column; gap:8px; border:1px dashed #cbd5e1; border-radius:10px; padding:10px; margin-top:8px; }
   .ev-form-title, .ev-preview-title { font-size:13px; font-weight:700; color:#374151; }
