@@ -97,6 +97,16 @@
   .btn { display:block; width:100%; padding:14px; border:none; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px; }
   .btn-primary { background:#0f766e; color:#fff; }
   .btn-secondary { background:#e2e8f0; color:#334155; }
+  /* 按鈕點擊回饋：按下縮小＋微暗，放開彈回；桌面另外有 hover 浮起。
+     用 transform/opacity 不動 layout；reduced-motion 由後面 media 統一關掉動畫。 */
+  .btn { -webkit-tap-highlight-color: transparent; transition: transform .12s ease, filter .12s ease, box-shadow .18s ease; }
+  .btn:active:not(:disabled) { transform: scale(.965); filter: brightness(.94); }
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 4px 12px -4px rgba(15,118,110,.55); }
+    .btn-secondary:hover:not(:disabled) { filter: brightness(.97); }
+  }
+  .btn:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+  .btn:disabled { cursor: default; opacity: .55; }
 
   .section-title { font-size:16px; font-weight:700; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
   .collapse { display:none; }
@@ -1160,6 +1170,8 @@
     .tabbar-btn.active::after, .tabbar-btn.active::before { animation: none !important; }
     .tabbar-btn.active::before { opacity: 0; }
     .badge, .badge .ico, .badge.unlocked::after { transition: none !important; animation: none !important; }
+    .btn { transition: none !important; }
+    .btn:active:not(:disabled) { transform: none; filter: brightness(.9); }
     html { scroll-behavior: auto; }
   }
 
@@ -1168,6 +1180,7 @@
     .tabbar-btn { color: #64748b; }
     .tabbar-btn.active { color: #5eead4; }
     .tabbar-btn:focus-visible { outline-color: #2dd4bf; }
+    .btn:focus-visible { outline-color: #2dd4bf; }
     .card { border-color: rgba(148,163,184,.08); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5); }
     .tabbar-btn.active { background: rgba(45,212,191,.12); }
     .tabbar-btn.active::before { background: linear-gradient(105deg, transparent 33%, rgba(253,224,71,.22) 42%, rgba(255,255,255,.36) 50%, rgba(253,224,71,.22) 58%, transparent 67%); box-shadow: inset 0 0 0 1px rgba(45,212,191,.22); }
