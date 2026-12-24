@@ -304,10 +304,25 @@ function challengeEventUnpack(code){
 //   EV1-...                        → 直接解 EV1
 //   ?ev=... / ?ch=...（整段連結）     → 拿參數再解
 //   CH5-...（含定義的邀請碼）        → 用 challengeParseInvite 取 customDef
+// 也接受整段分享文字（LINE 常見「賽事名 ＋ 換行 ＋ 碼／連結」），自行從中撈出碼或連結。
 // 一律回「可放進 editors draft 的欄位」；失敗回 null
 function challengeTextToEventDef(text){
   const raw = String(text || '').trim();
   if(!raw) return null;
+  // 整段分享文字（LINE 常見「賽事名 ＋ 換行 ＋ 碼／連結」）：先把 EV1-/CHx- 碼或帶參數的連結撈出來再解析。
+  // 判斷「純碼」或「純連結」：整段就是碼（EV1-/CHx-）、或是沒有空白的單一網址，才不撈。
+  // 含空白（換行、全形空白也算）或中文標題→ 當整段文字撈。
+  const pureCode = /^(EV1-|CH[1-5]-)\S*$/.test(raw);
+  const pureUrl = /^https?:\/\/\S+$/.test(raw);
+  if(!pureCode && !pureUrl){
+    const m = raw.match(/(?:https?:\/\/\S*[?&](?:ev|ch)=\S+|(?:^|[\s「」『』（）()【】,:])((?:EV1-|CH[1-5]-)\S+))/);
+    const hit = m ? (m[1] || m[0]) : '';
+    if(hit){
+      const out = challengeTextToEventDef(hit);
+      if(out) return out;
+    }
+    return null;
+  }
   // 連結：先找參數，再遞迴處理（呼叫時參數已是 EV1/CH5）
   let param = '';
   try {
@@ -318,6 +333,14 @@ function challengeTextToEventDef(text){
     const out = challengeTextToEventDef(param);
     if(out) return out;
   }
+  // 連結參數可能被 URL 編碼（%2D 等），解一次再試
+  try {
+    const dec = decodeURIComponent(raw);
+    if(dec !== raw){
+      const out = challengeTextToEventDef(dec);
+      if(out) return out;
+    }
+  } catch(e){}
   if(CHALLENGE_EVENT_PREFIX.test(raw)) return challengeEventUnpack(raw);
   if(CHALLENGE_INVITE_PREFIX.test(raw)){
     const parsed = challengeParseInvite(raw);
@@ -350,6 +373,32 @@ function eventImportInput(v){
     // 清空：按鈕區塊大家一起收掉
     renderEventEditor();
   }
+}
+// 貼上就自動解析：從 LINE/訊息貼過來常常就是「賽事名＋換行＋碼」，少按一次「解析」
+// （直接從剪貼簿或 textarea 的值跑；解析失敗不吵，使用者還是能按「解析」）
+function eventImportPaste(e){
+  // 等瀏覽器貼完再讀 textarea 的值（Paste 事件的 clipboardData 不一定有值）
+  setTimeout(() => {
+    const ta = document.getElementById('evImportInput');
+    const v = ta ? ta.value : '';
+    const ed = challengeEditorDraft();
+    ed.importText = v;
+    const def = challengeTextToEventDef(v);
+    if(def){ ed.importPreview = def; ed.importText = ''; renderEventEditor(); }
+    else if(v){ renderEventEditor(); }
+  }, 0);
+}
+// 「匯入」捷徑：從清單上方點進來 → 滾到匯入框並聚焦（手機不用滑很久才找到）
+function eventImportFocus(){
+  // 等下一轍再繪/布局完才卷
+  setTimeout(() => {
+    try {
+      const box = document.getElementById('evImport');
+      if(box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const ta = document.getElementById('evImportInput');
+      if(ta){ ta.focus(); }
+    } catch(e){}
+  }, 40);
 }
 // 「解析預覽」→ 記下 preview（不寫任何資料）；使用者確認才收藏
 function eventImportPreview(){
@@ -553,7 +602,15 @@ function renderEventEditor(){
         <div class="ev-note">${escapeHtml(t('challenge.editorNote'))}</div>
       </div>
     </div>
-    <div class="ev-list-title">${escapeHtml(t('challenge.myEvents', { n: customs.length }))}</div>
+    <div class="ev-list-title ev-list-title-row">${escapeHtml(t('challenge.myEvents', { n: customs.length }))}
+      <button type="button" class="btn btn-secondary ev-btn ev-import-jump" onclick="eventImportFocus()">${escapeHtml(t('challenge.importTitle'))}</button>
+    </div>
+    <div class="ev-import" id="evImport">
+      <div class="ev-list-title">${escapeHtml(t('challenge.importTitle'))}</div>
+      <div class="ev-note">${escapeHtml(t('challenge.importNote'))}</div>
+      <textarea id="evImportInput" class="ev-import-input" rows="2" placeholder="${escapeHtml(t('challenge.importPh'))}" oninput="eventImportInput(this.value)" onpaste="eventImportPaste(event)">${escapeHtml(ed.importText || '')}</textarea>
+      ${importPreviewHtml}
+    </div>
     ${listHtml}
     <div class="ev-form" id="evForm">
       <div class="ev-form-title">${escapeHtml(isEdit ? t('challenge.editTitle') : t('challenge.newTitle'))}</div>
@@ -593,12 +650,6 @@ function renderEventEditor(){
       <div class="ev-list-title">${escapeHtml(t('challenge.previewTitle'))}</div>
       <div class="ev-note">${escapeHtml(t('challenge.previewNote'))}</div>
       ${eventPreviewPanelHtml()}
-    </div>
-    <div class="ev-import">
-      <div class="ev-list-title">${escapeHtml(t('challenge.importTitle'))}</div>
-      <div class="ev-note">${escapeHtml(t('challenge.importNote'))}</div>
-      <textarea id="evImportInput" class="ev-import-input" rows="2" placeholder="${escapeHtml(t('challenge.importPh'))}" oninput="eventImportInput(this.value)">${escapeHtml(ed.importText || '')}</textarea>
-      ${importPreviewHtml}
     </div>`;
   // 預覽圖要等 DOM 插進去才能塞 src（canvas 繪圖在 eventPreviewDraw）
   eventPreviewDraw();
