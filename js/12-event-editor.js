@@ -437,11 +437,11 @@ function eventShareChallenge(key){
   const code = challengeEventPack(c);
   const base = shareBaseUrl();
   const url = base ? base + (base.indexOf('?') >= 0 ? '&' : '?') + 'ev=' + encodeURIComponent(code) : '';
-  // 有原生分享（手機）就直接跳出系統分享面板；否則複製並在頁面下顯示碼
+  // 手機系統分享面板只有「分享到 App」，沒有「複製」選項；桌面則沒有原生分享。
+  // 兩邊都先寫進剪貼簿，這樣不管關掉面板還是直接貼都有東西能粘。
+  eventShareCopyText(code, url);
   if(navigator.share){
     navigator.share({ title: `${c.ico || '🎯'} ${c.name || ''}`, text: `${c.name || ''}\n${code}`, url: url || undefined }).then(() => {}, () => {});
-  } else {
-    eventShareCopyText(code, url);
   }
   eventSharePreview = { code, url, name: c.name || '', ico: c.ico || '🎯' };
   renderEventEditor();
