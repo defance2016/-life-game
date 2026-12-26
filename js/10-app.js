@@ -191,7 +191,7 @@ async function installApp(){
 
 // ============ 回報問題 ============
 // 開 Issue / 寄信時自動附帶環境資訊，省得用戶弄不清版本、瀏覽器、螢幕寬
-const FEEDBACK_REPO = 'defance2016/-life-game';
+const FEEDBACK_REPO = 'defance2016/life-game';
 const FEEDBACK_EMAIL = '943999980@qq.com';
 
 // 環境資訊：版本（取畫面上的 #appVersion，與 SW CACHE 一致）、語言、UA、螢幕、是否 standalone

@@ -231,7 +231,7 @@ function drawShareRibbon(g, themeKey, W, pad, pal, dark, family, label){
 
 // ============ 分享成圖片 ============
 // 分享圖角落的 QR 連到這個網站；放成全域常數，方便日後網址變更只改一處。
-const SHARE_SITE_URL = 'https://defance2016.github.io/-life-game/life-game.html';
+const SHARE_SITE_URL = 'https://defance2016.github.io/life-game/life-game.html';
 // 分享圖是否顯示 QR 碼：預設開啟；可在設定頁關閉（某些社群平台限制圖片內二維碼）。
 function shareQrEnabled(){
   const p = (typeof getProfile === 'function') ? getProfile() : {};

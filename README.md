@@ -1,6 +1,6 @@
 # 人生升級手冊 · Life Upgrade Handbook
 
-[![Live Demo](https://img.shields.io/badge/▶_線上體驗-GitHub_Pages-0f766e?style=for-the-badge)](https://defance2016.github.io/-life-game/life-game.html)
+[![Live Demo](https://img.shields.io/badge/▶_線上體驗-GitHub_Pages-0f766e?style=for-the-badge)](https://defance2016.github.io/life-game/life-game.html)
 [![PWA](https://img.shields.io/badge/PWA-可安裝_·_離線可用-0f766e?style=flat-square)](#-安裝到手機)
 [![Zero Build](https://img.shields.io/badge/build-無_·_純前端_·_零依賴-2dd4bf?style=flat-square)](#-專案結構)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e?style=flat-square)](LICENSE)
@@ -126,7 +126,7 @@
 
 ### 方法零：直接線上體驗（最快）
 
-開 [https://defance2016.github.io/-life-game/life-game.html](https://defance2016.github.io/-life-game/life-game.html)，手機可直接「加到主畫面」。
+開 [https://defance2016.github.io/life-game/life-game.html](https://defance2016.github.io/life-game/life-game.html)，手機可直接「加到主畫面」。
 
 ### 方法一：直接用本機 http server 開啟（推薦）
 

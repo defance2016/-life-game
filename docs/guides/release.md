@@ -61,8 +61,8 @@ git push origin main
 
 > 本地 `main` 直接對應遠端 `main`（舊的 `v2/master` 分支已改名／合併）。
 
-推送後到 <https://github.com/defance2016/-life-game/actions> 看 CI 是否全綠；
-Pages 約 1 分鐘後更新到 <https://defance2016.github.io/-life-game/>。
+推送後到 <https://github.com/defance2016/life-game/actions> 看 CI 是否全綠；
+Pages 約 1 分鐘後更新到 <https://defance2016.github.io/life-game/>。
 
 ---
 
