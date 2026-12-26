@@ -603,6 +603,10 @@
   /* 「我的賽事」小標題旁的「匯入」捷徑：點下去滾到匯入框並聚焦 */
   .ev-list-title-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .ev-import-jump { width:auto; margin-top:0; padding:4px 10px; font-size:11px; }
+  /* 設定頁「挑戰賽」裡嵌的匯入面板：沿用 .ev-import 樣式，只微調它和上方說明文字的距離 */
+  .chal-import .ev-import { margin-top:8px; }
+  .chal-import .ev-import .ev-list-title { margin-top:0; }
+  .chal-import .ev-preview-title { font-size:12px; font-weight:700; color:#374151; }
   .ev-list { display:flex; flex-direction:column; gap:8px; }
   .ev-item { border:1px solid #e5e7eb; border-radius:12px; padding:10px 12px; background:#f8fafc; }
   .ev-item-editing { border-color:#0f766e; background:#f0fdfa; }

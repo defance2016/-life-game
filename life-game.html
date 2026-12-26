@@ -370,7 +370,8 @@
         <input type="text" id="challengeNameInput" maxlength="30" onchange="setChallengeName(this.value)" data-i18n-ph="challenge.namePh">
       </div>
       <div class="settings-note" data-i18n="challenge.switchNote">關閉後今日頁不顯示挑戰賽；比賽名稱只影響進行中的挑戰。</div>
-      <button class="btn btn-secondary ev-open-btn" onclick="location.href='event-editor.html'" data-i18n="challenge.eventEditorEntryShort">📋 自訂賽事編輯器</button>
+      <!-- 匯入別人的賽事：解析預覽→收藏到我的賽事；與賽事編輯器的匯入共用同一套解析函式 -->
+      <div class="chal-import" id="challengeImportBox"></div>
     </div>
 
     <!-- 分享設定 -->

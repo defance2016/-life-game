@@ -193,6 +193,8 @@ function renderChallengeSwitch(){
     nameInput.disabled = !challengeEnabled() || !a;
     nameInput.placeholder = a ? t('challenge.namePh') : t('challenge.namePhNoActive');
   }
+  // 設定頁的匯入賽事面板：跟著同一輪重繪（只不在沒掛包容器時才自己無動作）
+  try { renderChallengeImport(); } catch(e){}
 }
 // 設定頁改比賽名：寫入當前進行中的挑戰
 function setChallengeName(v){
@@ -203,6 +205,102 @@ function setChallengeName(v){
   saveChallengeStore(st);
   try { renderChallenge(); } catch(e){}
   try { log(t('challenge.nameSaved')); } catch(e){}
+}
+
+// ---- 設定頁「匯入賽事」面板 ----
+// 與賽事編輯器的匯入共用 challengeTextToEventDef / challengeCollectDef（12-event-editor.js，
+// 兩頁都會載入），只是草稿狀態獨立放這裡，不碰編輯器的 challengeEditor。
+let settingsImport = { text:'', preview:null };
+function renderChallengeImport(){
+  const box = document.getElementById('challengeImportBox');
+  if(!box) return;
+  const st = settingsImport;
+  // 匯入是看懂別人分享的賽事；沒開挑戰賽也吃得到清單，不跟著開關藏
+  let body;
+  if(st.preview){
+    const p = st.preview;
+    const previewDef = Object.assign({ badge:null, custom:true, ico:p.ico, name:p.name, target:Number(p.target), days:Number(p.days), moodMin: Number(p.moodMin || CHALLENGE_MOOD_MIN_DEFAULT) }, p);
+    const pt = challengeTierFromScore(p.target * Math.max(1, p.days || 30));
+    const pth = p.theme ? challengeThemeOf(p) : null;
+    body = `<div class="ev-preview${pth ? ' chal-theme chal-theme-' + pth.key : ''}">
+      <div class="ev-preview-title">${escapeHtml(t('challenge.importPreviewTitle'))}</div>
+      <div class="ev-item-head"><span class="chal-ico">${escapeHtml(p.ico || '🎯')}</span><span class="chal-name">${pth ? pth.emoji + ' ' : ''}${escapeHtml(p.name)}</span><span class="chal-tier chal-tier-${pt}">${challengeTierSvg(pt, 12)} ${t('challenge.tier.' + pt)}</span></div>
+      <div class="chal-item-desc">${escapeHtml(challengeDesc(previewDef))}${(p.from || p.to) ? ` · ${escapeHtml(t('challenge.periodRange', { from: p.from || '01-01', to: p.to || '12-31' }))}` : ''}</div>
+      <div class="ev-item-actions">
+        <button class="btn btn-primary ev-btn" onclick="challengeImportCommit()">${escapeHtml(t('challenge.importConfirm'))}</button>
+        <button class="btn btn-secondary ev-btn" onclick="challengeImportCancel()">${escapeHtml(t('challenge.importCancel'))}</button>
+      </div>
+    </div>`;
+  } else if(st.text){
+    body = `<div class="ev-item-actions">
+      <button class="btn btn-secondary ev-btn" onclick="challengeImportParse()">${escapeHtml(t('challenge.importParse'))}</button>
+      <button class="btn btn-secondary ev-btn" onclick="challengeImportClear()">${escapeHtml(t('challenge.importClear'))}</button>
+    </div>`;
+  } else {
+    body = '';
+  }
+  box.innerHTML = `<div class="ev-import" id="chalImport">
+    <div class="ev-list-title">${escapeHtml(t('challenge.importTitle'))}</div>
+    <div class="ev-note">${escapeHtml(t('challenge.importNote'))}</div>
+    <textarea id="challengeImportInput" class="ev-import-input" rows="2" placeholder="${escapeHtml(t('challenge.importPh'))}" oninput="challengeImportInput(this.value)" onpaste="challengeImportPaste(event)">${escapeHtml(st.text || '')}</textarea>
+    ${body}
+  </div>`;
+}
+// 輸入：重繪會讓 textarea 失焦 → 把捲撇到末尾（同編輯器匯入框的做法）
+function challengeImportInput(v){
+  const st = settingsImport;
+  const hadPreview = !!st.preview;
+  const hadBtns = !!(document.querySelector('#challengeImportBox .ev-item-actions'));
+  st.text = v;
+  st.preview = null;
+  if(v && (!hadBtns || hadPreview)){
+    renderChallengeImport();
+    const ta = document.getElementById('challengeImportInput');
+    if(ta){ try { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; } catch(e){} }
+  } else if(!v && hadBtns){
+    renderChallengeImport();
+  }
+}
+// 貼上就自動解析（LINE 常是「賽事名 + 換行 + 碼」）
+function challengeImportPaste(){
+  // 等瀏覽器貼完再讀 textarea 的值（Paste 事件的 clipboardData 不一定有值）
+  setTimeout(() => {
+    const ta = document.getElementById('challengeImportInput');
+    const v = ta ? ta.value : '';
+    settingsImport.text = v;
+    const def = (typeof challengeTextToEventDef === 'function') ? challengeTextToEventDef(v) : null;
+    if(def){ settingsImport.preview = def; settingsImport.text = ''; }
+    renderChallengeImport();
+  }, 0);
+}
+function challengeImportParse(){
+  const st = settingsImport;
+  const def = (typeof challengeTextToEventDef === 'function') ? challengeTextToEventDef(st.text) : null;
+  if(!def){ st.preview = null; try { log(t('challenge.importInvalid')); } catch(e){} renderChallengeImport(); return; }
+  st.preview = def;
+  renderChallengeImport();
+}
+function challengeImportCommit(){
+  const st = settingsImport;
+  const def = st.preview;
+  if(!def){ try { log(t('challenge.importInvalid')); } catch(e){} return; }
+  const res = challengeCollectDef(def);
+  if(res === 'exists'){ try { log(t('challenge.importExists')); } catch(e){} st.preview = null; renderChallengeImport(); return; }
+  if(res !== 'ok'){ try { log(t('challenge.importInvalid')); } catch(e){} return; }
+  st.preview = null;
+  st.text = '';
+  renderChallengeImport();
+  try { renderChallenge(); } catch(e){}
+  try { log(t('challenge.imported')); } catch(e){}
+}
+function challengeImportCancel(){
+  settingsImport.preview = null;
+  renderChallengeImport();
+}
+function challengeImportClear(){
+  settingsImport.text = '';
+  settingsImport.preview = null;
+  renderChallengeImport();
 }
 
 // ---- 期間工具（日期一律 YYYY-MM-DD）----
