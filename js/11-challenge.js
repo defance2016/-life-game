@@ -962,7 +962,8 @@ function renderChallenge(){
         ${d.custom ? `<button class="chal-del" onclick="removeCustomChallenge('${d.key}')" title="${escapeHtml(t('challenge.customDelete'))}" aria-label="${escapeHtml(t('challenge.customDelete'))}">🗑</button>` : ''}
       </div>`;
     }).join('')}</div>`;
-    html += renderCustomChallengeForm();
+    // 賽事編輯器的入口先隱藏（設定頁已不放按鈕，這裡也只留匯入在設定頁）；要開放再打開這行
+    // html += renderCustomChallengeForm();
   }
   // 同場好友進度：零後端，數字來自加入時分享連結裡帶的當下進度（本月/本週更新需要對方再分享）
   // 以「同場好友的進度」呈現，不算真排行榜；自己那筆從底下 anchor 那行讀
