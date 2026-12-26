@@ -271,6 +271,8 @@ const EN = {
         'header.hi': 'Hi', 'header.hiName': 'Hi, {name}',
         'header.agePct': 'Age {age} · Life progress <span class="pct">{pct}%</span>',
         'header.lifebarTitle': '{y} years lived / of {e} years',
+        'header.lifebarLived': '<b>{y}</b> years lived',
+        'header.lifebarLeft': '<b>{left}</b> years to go',
         'profileNote.done': 'You\u2019ve lived {y} years (~{d} days); about {left} more years to live well (based on {e} years).',
         'profileNote.needBirth': 'Add your birthday to show your age and life progress in the header.',
         'profileNote.badDate': 'Couldn\u2019t parse the birthday. Please pick again.',

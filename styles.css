@@ -49,8 +49,24 @@
   .header .hello { font-size:15px; font-weight:700; color:#0f766e; text-align:center; }
   .header .hello .pct { color:#f97316; }
   .header-mission { text-align:center; font-size:12px; font-style:italic; color:#6b7280; padding:0 12px; }
-  .lifebar { height:10px; border-radius:6px; background:#e5e7eb; overflow:hidden; }
-  .lifebar > i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#0f766e,#22c55e,#f97316); transition:width .4s; }
+  /* 人生進度：左右標籤 + 每 10 年一個刻度的色帶（從暖色走到淺灰，像走完一段路） */
+  .lifebar { margin-top:2px; }
+  .lifebar .lb-labels { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; font-size:11px; line-height:1; color:#6b7280; }
+  .lifebar .lb-labels b { font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .lifebar .lb-lived { color:#0f766e; }
+  .lifebar .lb-lived b { color:#0f766e; }
+  .lifebar .lb-left { color:#9ca3af; }
+  .lifebar .lb-left b { color:#6b7280; }
+  .lifebar .lb-track { position:relative; height:12px; border-radius:8px; background:#eef2f5; box-shadow:inset 0 0 0 1px light-dark(rgba(15,23,42,.04), rgba(148,163,184,.07)); }
+  .lifebar .lb-track > i { position:absolute; left:0; top:0; bottom:0; display:block; border-radius:8px;
+    background:linear-gradient(90deg,#0f766e 0%,#22c55e 55%,#f97316 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+    transition:width .6s cubic-bezier(.23,1,.32,1); }
+  /* 刻度：未走過的十年在空軌上畫深線，已走過的疊在色帶上畫白線（1px + 微蔭影看得見） */
+  .lifebar .lb-mark { position:absolute; top:0; bottom:0; width:1px; transform:translateX(-.5px); pointer-events:none;
+    background:light-dark(rgba(15,23,42,.18), rgba(203,213,225,.4)); }
+  .lifebar .lb-mark.passed { background:rgba(255,255,255,.85); box-shadow:0 0 0 .5px rgba(15,23,42,.06); }
+  .lifebar .lb-track { overflow:hidden; }
   .lifebar-hide { display:none; }
 
   /* ===== 個人資料 ===== */
@@ -325,12 +341,29 @@
 
   /* Header 等級列 */
   .header-level { margin-top:2px; }
-  .header-level .hl-top { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; font-weight:700; }
-  .header-level .hl-lv { color:#0f766e; }
-  .header-level .hl-xp { color:#94a3b8; font-weight:600; }
-  .header-level .hl-bar { height:6px; border-radius:4px; background:#e5e7eb; overflow:hidden; margin:4px 0 3px; }
-  .header-level .hl-bar > i { display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#0f766e,#22c55e); transition:width .4s; }
+  .header-level .hl-top { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; }
+  .header-level .hl-badge { flex:none; display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%;
+    background:linear-gradient(145deg,#0f766e,#0d9488); color:#fff; font-size:11px; font-weight:800; line-height:1;
+    box-shadow:0 0 0 2px light-dark(#fff, #1e293b), 0 0 0 3px light-dark(rgba(15,118,110,.35), rgba(45,212,191,.35)); }
+  .header-level .hl-badge b { font-variant-numeric:tabular-nums; }
+  .header-level .hl-lv { color:#0f766e; display:inline-flex; align-items:center; gap:3px; }
+  .header-level .hl-xp { color:#94a3b8; font-weight:600; margin-left:auto; font-variant-numeric:tabular-nums; }
+  .header-level .hl-bar { position:relative; height:8px; border-radius:5px; background:#e5e7eb; overflow:hidden; margin:6px 0 4px; }
+  .header-level .hl-bar > i { position:relative; display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,#0f766e,#22c55e); transition:width .6s cubic-bezier(.23,1,.32,1); }
+  /* 光掃：位移用 transform 走合成層，不觸發重繪（同 tabShine 的語言） */
+  .header-level .hl-bar > i::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(100deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+    background-size:250% 100%; background-position:130% 0; opacity:0; }
+  @keyframes hlShine { from { background-position:130% 0; opacity:1; } to { background-position:-30% 0; opacity:1; } }
+  /* 差不到 20% 升等：條轉金＋光掃，「就要到了」的臨門一腳 */
+  .header-level .hl-bar.hl-near > i { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+  .header-level .hl-bar.hl-near > i::after { animation:hlShine .8s cubic-bezier(.25,.6,.3,1) .1s 1; }
+  .header-level .hl-bar.hl-max > i { background:linear-gradient(90deg,#d97706,#fbbf24); }
+  .header-level .hl-near-txt { color:#b45309; font-weight:700; }
   .header-level .hl-hint { font-size:11px; color:#9ca3af; text-align:center; }
+  @media (hover: hover) and (pointer: fine) {
+    .header-level .hl-bar:hover > i::after { animation:hlShine .8s cubic-bezier(.25,.6,.3,1) 1; }
+  }
 
   /* 徽章牆 */
   .badge-wall { flex-direction:column; gap:14px; align-items:stretch; }
@@ -888,6 +921,8 @@
     .header-level .hl-bar { background:#334155; }
     .header-level .hl-lv { color:#5eead4; }
     .header-level .hl-xp, .header-level .hl-hint { color:#64748b; }
+    .header-level .hl-badge { background:linear-gradient(145deg,#0f766e,#2dd4bf); color:#042f2e; }
+    .lifebar .lb-track { background:#0f172a; box-shadow:inset 0 0 0 1px rgba(148,163,184,.10); }
     .badge-modal .bm-desc { color:#94a3b8; }
     .focus-step, .weekly-line { color:#cbd5e1; }
     .focus-done-sub, .weekly-range, .focus-hint { color:#94a3b8; }
@@ -1018,7 +1053,11 @@
     .prof-field label, .subdetail-sec { color:#94a3b8; }
     .prof-field input, .prof-field textarea { background:#0f172a; color:#e2e8f0; border-color:#334155; }
     .birth-row select { background:#0f172a; color:#e2e8f0; border-color:#334155; }
-    .lifebar { background:#334155; }
+    .lifebar { background:transparent; }
+    .lifebar .lb-lived { color:#5eead4; }
+    .lifebar .lb-lived b { color:#5eead4; }
+    .lifebar .lb-left { color:#64748b; }
+    .lifebar .lb-left b { color:#94a3b8; }
     .header-mission { color:#94a3b8; }
     .entry-list { border-color:#334155; }
     .entry-row { border-bottom-color:#334155; }
@@ -1172,6 +1211,9 @@
     .badge, .badge .ico, .badge.unlocked::after { transition: none !important; animation: none !important; }
     .btn { transition: none !important; }
     .btn:active:not(:disabled) { transform: none; filter: brightness(.9); }
+    /* Header 的人生進度與 XP 條：保留顏色與透明度轉變，去掉位移與光掃 */
+    .lifebar .lb-track > i, .header-level .hl-bar > i { transition: none !important; }
+    .header-level .hl-bar.hl-near > i::after, .header-level .hl-bar:hover > i::after { animation: none !important; opacity: .35; }
     html { scroll-behavior: auto; }
   }
 

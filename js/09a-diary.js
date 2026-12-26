@@ -139,15 +139,19 @@ function renderHeaderLevel(){
   const el = document.getElementById('headerLevel');
   if(!el) return;
   const p = computeProgress();
-  const nextTxt = p.next ? `${p.totalXP}/${p.next.xp}` : `${p.totalXP} XP`;
-  const right = p.next ? t('hl.need', { d: Math.max(0, p.next.xp - p.totalXP), lv: p.next.lv }) : t('hl.max');
+  const needXP = p.next ? Math.max(0, p.next.xp - p.totalXP) : 0;
+  const nextTxt = p.next ? `${p.totalXP}/${p.next.xp} XP` : `${p.totalXP} XP`;
+  const right = p.next ? t('hl.need', { d: needXP, lv: p.next.lv }) : t('hl.max');
+  // 差不到 20% 就升等：條變金色＋光掃，給「就要到了」的臨門一腳
+  const near = !!p.next && p.levelProgress >= 80;
   el.innerHTML = `
     <div class="hl-top">
+      <span class="hl-badge"><b>${p.level.lv}</b></span>
       <span class="hl-lv">${uiIcon('ch-xp', 14)} Lv${p.level.lv} ${p.level.name}</span>
-<span class="hl-xp">${nextTxt} XP</span>
+      <span class="hl-xp">${nextTxt}</span>
     </div>
-    <div class="hl-bar"><i style="width:${p.levelProgress.toFixed(1)}%"></i></div>
-    <div class="hl-hint">${right} · ${t('hl.badges', { n: p.unlockedCount, total: p.totalCount })}</div>`;
+    <div class="hl-bar${near ? ' hl-near' : ''}${p.next ? '' : ' hl-max'}"><i style="width:${p.levelProgress.toFixed(1)}%"></i></div>
+    <div class="hl-hint${near ? ' hl-near-txt' : ''}">${right} · ${t('hl.badges', { n: p.unlockedCount, total: p.totalCount })}</div>`;
 }
 
 // 解鎖彈層

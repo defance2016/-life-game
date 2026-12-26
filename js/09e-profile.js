@@ -43,8 +43,21 @@ function renderHeader(){
   }
   if(info){
     bar.classList.remove('lifebar-hide');
-    bar.innerHTML = `<i style="width:${info.pct.toFixed(1)}%"></i>`;
-    bar.title = t('header.lifebarTitle', { y: info.years.toFixed(1), e: lifeExpectancy() });
+    const e = lifeExpectancy();
+    // 每 10 年一個節點，刻度靠百分比定位（不用絕對寬度，窄螢幕也不會累積誤差）
+    // passed：已走過的十年線，疊在色帶上改畫白線才看得見
+    let marks = '';
+    for(let y = 10; y < e; y += 10){
+      const m = y / e * 100;
+      marks += `<span class="lb-mark${m <= info.pct ? ' passed' : ''}" style="left:${m.toFixed(2)}%"></span>`;
+    }
+    bar.innerHTML = `
+      <div class="lb-labels">
+        <span class="lb-lived">${t('header.lifebarLived', { y: Math.max(0, Math.floor(info.years)) })}</span>
+        <span class="lb-left">${t('header.lifebarLeft', { left: Math.max(0, Math.ceil(e - info.years)) })}</span>
+      </div>
+      <div class="lb-track"><i style="width:${info.pct.toFixed(1)}%"></i>${marks}</div>`;
+    bar.title = t('header.lifebarTitle', { y: info.years.toFixed(1), e });
   } else {
     bar.classList.add('lifebar-hide');
   }

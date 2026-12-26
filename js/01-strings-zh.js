@@ -282,6 +282,8 @@ const ZH = {
         'header.hi': 'Hi', 'header.hiName': 'Hi, {name}',
         'header.agePct': '{age} 歲 · 人生進度 <span class="pct">{pct}%</span>',
         'header.lifebarTitle': '已度過 {y} 年 / 以 {e} 年計',
+        'header.lifebarLived': '已度過 <b>{y}</b> 年',
+        'header.lifebarLeft': '還有 <b>{left}</b> 年',
         'profileNote.done': '已走過 {y} 年人生（約 {d} 天），還有 {left} 年可以好好活（以 {e} 年計）。',
         'profileNote.needBirth': '填入生日後，標題會顯示你的年齡與人生進度。',
         'profileNote.badDate': '生日日期無法解析，請重新選擇。',
